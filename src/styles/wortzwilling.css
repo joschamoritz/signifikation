@@ -90,8 +90,16 @@
   font-size: 0.88rem;
   font-family: var(--font-serif);
   font-weight: 400;
+  /* Ohne eigene Farbe faerbt iOS (Safari/WKWebView) <button>-Text systemblau. */
+  color: var(--text);
+  -webkit-appearance: none;
+  appearance: none;
   cursor: grab;
+  /* Safari kennt nur die Praefix-Variante; sonst markiert der Long-Press
+     zum Ziehen das Wort blau und blendet das Kontextmenue ein. */
+  -webkit-user-select: none;
   user-select: none;
+  -webkit-touch-callout: none;
   transition: border-color 0.15s, background 0.15s, opacity 0.15s, transform 0.1s, box-shadow 0.15s;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
