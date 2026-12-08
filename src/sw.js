@@ -20,8 +20,10 @@ precacheAndRoute(self.__WB_MANIFEST)
 // /archiv, /wort/:slug, /sitemap.xml werden server-seitig gerendert (kein
 // Precache-File) – ohne Denylist wuerde der NavigationRoute dafuer die SPA-Shell
 // ausliefern (Klick landet auf der Startseite; nur ein Hard-Reload umgeht den SW).
+// /nokus/ sind statische Seiten einer anderen App (Hilfe und Datenschutz von NoKuS,
+// in App Store Connect und in der App verlinkt) – nie durch die SPA-Shell ersetzen.
 registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html'), {
-  denylist: [/^\/admin/, /^\/api\//, /^\/socket\.io\//, /^\/archiv/, /^\/wort\//, /^\/sitemap\.xml/],
+  denylist: [/^\/admin/, /^\/api\//, /^\/socket\.io\//, /^\/archiv/, /^\/wort\//, /^\/sitemap\.xml/, /^\/nokus(\/|$)/],
 }))
 
 // ── Runtime Caching ───────────────────────────────────────────────────────────
