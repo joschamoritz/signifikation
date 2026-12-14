@@ -8,10 +8,45 @@ on:
   workflow_dispatch:
 
 jobs:
+  # Nur bei workflow_dispatch: dist bauen. Bewusst ein eigener Job ohne
+  # Environment und ohne Secrets – `npm ci` führt Installskripte fremder Pakete
+  # aus, und die sollen nie im selben Job laufen wie der SSH-Schlüssel.
+  build:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: dist als Build-Artefakt hochladen
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dist-dispatch
+          path: dist/
+          retention-days: 1
+          if-no-files-found: error
+
   deploy:
+    needs: build
     # Nur Verify-Läufe aus einem Push in dieses Repo: Verify läuft auch für Pull Requests
     # (inkl. Forks), deren Artefakt und SHA dürfen nie in die Produktion. Von Hand nur von main.
-    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository)
+    # !cancelled() statt des impliziten success(): Bei workflow_run ist `build` übersprungen,
+    # und ein übersprungenes needs würde den Deploy sonst mit überspringen.
+    if: >-
+      !cancelled() && (
+        (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && needs.build.result == 'success') ||
+        (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository)
+      )
     # Auf Job-Ebene: übersprungene Läufe (z. B. aus PRs) verdrängen keinen wartenden Deploy.
     concurrency:
       group: deploy-production
@@ -25,24 +60,40 @@ jobs:
     env:
       DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ env.DEPLOY_SHA }}
+          persist-credentials: false
 
       # Bei workflow_run: verifizierten dist aus dem Verify-Run laden
       - name: Build-Artefakt aus Verify-Run laden
         if: github.event_name == 'workflow_run'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: dist-build
           path: dist/
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      # Bei workflow_dispatch: lokal bauen (Fallback ohne Artefakt)
-      - name: Lokal bauen (workflow_dispatch Fallback)
+      # Bei workflow_dispatch: dist aus dem build-Job dieses Laufs laden
+      - name: Build-Artefakt aus build-Job laden (workflow_dispatch)
         if: github.event_name == 'workflow_dispatch'
-        run: npm ci && npm run build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: dist-dispatch
+          path: dist/
+
+      # Ohne Fingerprint prüfen die appleboy-Actions den Host-Key nicht (MITM).
+      # Wert: auf dem Server `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`,
+      # den Teil "SHA256:…" als Secret SERVER_HOST_FINGERPRINT hinterlegen.
+      # Solange es fehlt, nur Warnung – danach auf ::error:: + exit 1 umstellen.
+      - name: Host-Key-Fingerprint vorhanden?
+        env:
+          FP: ${{ secrets.SERVER_HOST_FINGERPRINT }}
+        run: |
+          if [ -z "$FP" ]; then
+            echo "::warning::Secret SERVER_HOST_FINGERPRINT fehlt – der SSH-Host-Key des Servers wird nicht geprüft."
+          fi
 
       - name: dist als Tarball packen
         run: tar czf signifikation-dist.tar.gz dist/
@@ -53,6 +104,7 @@ jobs:
           host: ${{ secrets.SERVER_IP }}
           username: deploy
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+          fingerprint: ${{ secrets.SERVER_HOST_FINGERPRINT }}
           source: signifikation-dist.tar.gz
           target: /tmp/
 
@@ -61,6 +113,7 @@ jobs:
           host: ${{ secrets.SERVER_IP }}
           username: deploy
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+          fingerprint: ${{ secrets.SERVER_HOST_FINGERPRINT }}
           envs: DEPLOY_SHA
           script: |
             set -euo pipefail
@@ -197,6 +250,7 @@ jobs:
           host: ${{ secrets.SERVER_IP }}
           username: deploy
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+          fingerprint: ${{ secrets.SERVER_HOST_FINGERPRINT }}
           script: |
             set -e
             export NVM_DIR="/opt/nvm"

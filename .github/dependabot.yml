@@ -1,0 +1,14 @@
+# Hält die auf Commit-SHA gepinnten Actions aktuell (Kommentar „# v4“ wird
+# mitgezogen). Nur Actions – npm-Updates laufen weiter von Hand.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns:
+          - '*'
+    commit-message:
+      prefix: 'CI'

@@ -12,7 +12,9 @@ jobs:
     runs-on: macos-26
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Select Xcode
         # Xcode fest waehlen statt den Standard des Runner-Images zu nehmen:
@@ -34,13 +36,18 @@ jobs:
           xcodebuild -showsdks | grep -i iphoneos
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
           cache: 'npm'
 
+      # --ignore-scripts: Installskripte fremder Pakete sollen nicht im selben
+      # Job laufen wie Zertifikat, Profil und App-Store-Schluessel (ein
+      # Hintergrundprozess aus einem postinstall koennte sie spaeter abgreifen).
+      # Build und `cap sync` brauchen keins der Skripte (better-sqlite3, esbuild,
+      # sharp, fsevents) – geprueft 2026-12-14.
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Build web assets
         env:
@@ -64,7 +71,9 @@ jobs:
           security create-keychain -p "$KEYCHAIN_PASSWORD" $KEYCHAIN_PATH
           security set-keychain-settings -lut 21600 $KEYCHAIN_PATH
           security unlock-keychain -p "$KEYCHAIN_PASSWORD" $KEYCHAIN_PATH
-          security import $CERTIFICATE_PATH -P "$P12_PASSWORD" -A -t cert -f pkcs12 -k $KEYCHAIN_PATH
+          # Nur codesign und security duerfen den Schluessel nutzen (statt -A = jedes Programm)
+          security import $CERTIFICATE_PATH -P "$P12_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security -t cert -f pkcs12 -k $KEYCHAIN_PATH
+          rm -f "$CERTIFICATE_PATH"
           security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASSWORD" $KEYCHAIN_PATH
           security list-keychain -d user -s $KEYCHAIN_PATH
 
@@ -84,6 +93,8 @@ jobs:
           security cms -D -i "$PP_PATH" | grep -A1 '<key>Name</key>'
           echo "=== Entitlements ==="
           security cms -D -i "$PP_PATH" | sed -n '/<key>Entitlements<\/key>/,/<\/dict>/p'
+          # Kopie unter ~/Library bleibt fuer xcodebuild, die Temp-Datei wird nicht mehr gebraucht
+          rm -f "$PP_PATH"
 
       - name: Set Version and Build Number
         run: |
@@ -166,8 +177,8 @@ jobs:
             # altool sucht den Schluessel unter ~/.appstoreconnect/private_keys
             KEY_DIR=~/.appstoreconnect/private_keys
             mkdir -p "$KEY_DIR"
-            printf '%s\n' "$ASC_API_KEY_P8" > "$KEY_DIR/AuthKey_${ASC_API_KEY_ID}.p8"
-            chmod 600 "$KEY_DIR/AuthKey_${ASC_API_KEY_ID}.p8"
+            # umask im Subshell: die Datei entsteht gleich mit 600, nicht erst 644
+            ( umask 077; printf '%s\n' "$ASC_API_KEY_P8" > "$KEY_DIR/AuthKey_${ASC_API_KEY_ID}.p8" )
             xcrun altool --upload-app \
               --type ios \
               --file "$IPA_PATH" \
@@ -190,3 +201,6 @@ jobs:
         run: |
           security delete-keychain $RUNNER_TEMP/app-signing.keychain-db || true
           rm -rf ~/.appstoreconnect/private_keys
+          # Falls ein Schritt vor dem eigenen Loeschen abbrach
+          rm -f "$RUNNER_TEMP/build_certificate.p12" "$RUNNER_TEMP/build_pp.mobileprovision"
+          rm -f ~/Library/MobileDevice/Provisioning\ Profiles/build_pp.mobileprovision
