@@ -365,6 +365,27 @@ public class IAPPlugin extends Plugin implements PurchasesUpdatedListener {
         });
     }
 
+    /**
+     * Bezahlte, noch unbestätigte Käufe – gleiche Schnittstelle wie unter iOS (Transaction.unfinished).
+     * JS gleicht sie nach dem Login und bei Netz erneut ab; anders als melde() auch Käufe, die schon
+     * über purchase() an JS gingen, deren Bestätigung aber scheiterte.
+     */
+    @PluginMethod
+    public void getUnfinishedTransactions(PluginCall call) {
+        alleKaeufe(liste -> {
+            JSArray offen = new JSArray();
+            if (liste != null) {
+                for (Purchase p : liste) {
+                    if (p.getPurchaseState() != Purchase.PurchaseState.PURCHASED || p.isAcknowledged()) continue;
+                    for (String produkt : p.getProducts()) offen.put(transaktion(p, produkt));
+                }
+            }
+            JSObject ret = new JSObject();
+            ret.put("transactions", offen);
+            call.resolve(ret);
+        });
+    }
+
     @PluginMethod
     public void restorePurchases(PluginCall call) {
         alleKaeufe(liste -> {

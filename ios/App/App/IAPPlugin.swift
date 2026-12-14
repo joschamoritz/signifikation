@@ -13,6 +13,7 @@ public class IAPPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "purchase",          returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "restorePurchases",  returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "finishTransaction", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "getUnfinishedTransactions", returnType: CAPPluginReturnPromise),
     ]
 
     private var updatesTask: Task<Void, Never>?
@@ -153,6 +154,26 @@ public class IAPPlugin: CAPPlugin, CAPBridgedPlugin {
                 iapLog.warning("finishTransaction: keine offene Transaktion \(transactionId) gefunden")
             }
             call.resolve()
+        }
+    }
+
+    // Noch offene (nicht abgeschlossene) Transaktionen. Transaction.updates
+    // liefert sie nur einmal beim Start; scheitert die Server-Bestaetigung dann
+    // (kein Netz, nicht angemeldet), gleicht JS sie hierueber erneut ab: bei
+    // Rueckkehr in die App, bei Netz und nach dem Login.
+    @objc func getUnfinishedTransactions(_ call: CAPPluginCall) {
+        Task {
+            var offen: [[String: Any]] = []
+            for await result in Transaction.unfinished {
+                if case .verified(let transaction) = result {
+                    offen.append([
+                        "productId":         transaction.productID,
+                        "transactionId":     String(transaction.id),
+                        "jwsRepresentation": result.jwsRepresentation,
+                    ])
+                }
+            }
+            call.resolve(["transactions": offen])
         }
     }
 

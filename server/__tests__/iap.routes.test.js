@@ -19,6 +19,7 @@ const {
   unlockForUser,
   isEntitlementActive,
   verarbeiteAppStoreBenachrichtigung,
+  erfasseWiderrufVomGeraet,
 } = await import('../routes/iap.js')
 const { default: db } = await import('../db.js')
 
@@ -562,6 +563,40 @@ describe('App-Store-Benachrichtigungen (Erstattung)', () => {
     } finally {
       db.prepare('DELETE FROM payments WHERE id IN (?, ?)').run(fremd, fremdTx)
     }
+  })
+
+  it('Rückfall: ein widerrufenes JWS vom Gerät erfasst die Erstattung, wenn die Meldung fehlt', () => {
+    const geraet = (felder = {}) => ({
+      bundleId: 'de.signifikation.app', environment: 'Production', transactionId: txId, originalTransactionId: origId,
+      revocationDate: 1_700_000_000_000, revocationReason: 0, signedDate: 10_000, ...felder,
+    })
+    try {
+      expect(erfasseWiderrufVomGeraet(geraet(), user)).toBe('erstattet')
+      expect(statusVon()).toBe('refunded')
+      expect(isEntitlementActive(user)).toBe(false)
+      // Die spätere Apple-Meldung findet nichts mehr zu tun, die Rücknahme wirkt wie gewohnt
+      expect(verarbeiteAppStoreBenachrichtigung({ ...meldung('REFUND'), signedDate: 11_000 }, tx()).ergebnis).toBe('kein passender Kauf')
+      expect(verarbeiteAppStoreBenachrichtigung({ ...meldung('REFUND_REVERSED'), signedDate: 12_000 }, tx()).ergebnis).toBe('zurückgenommen')
+      expect(isEntitlementActive(user)).toBe(true)
+      // Ein älteres JWS vom Gerät erstattet die zurückgenommene Erstattung nicht erneut
+      expect(erfasseWiderrufVomGeraet(geraet(), user)).toBe('veraltet')
+      expect(statusVon()).toBe('paid')
+    } finally {
+      db.prepare('DELETE FROM app_store_meldung_stand WHERE kauf_id = ?').run(origId)
+      db.prepare(`DELETE FROM payments WHERE id = ? AND status = 'gesperrt'`).run(txId)
+    }
+  })
+
+  it('Rückfall greift nicht für Familienfreigabe, fremde Apps, Sandbox ohne Freigabe oder nicht widerrufene Käufe', () => {
+    const geraet = (felder = {}) => ({
+      bundleId: 'de.signifikation.app', environment: 'Production', transactionId: txId, originalTransactionId: origId,
+      revocationDate: 1_700_000_000_000, ...felder,
+    })
+    expect(erfasseWiderrufVomGeraet(geraet({ inAppOwnershipType: 'FAMILY_SHARED' }), user)).toBe('übersprungen')
+    expect(erfasseWiderrufVomGeraet(geraet({ bundleId: 'com.fremd.app' }), user)).toBe('übersprungen')
+    expect(erfasseWiderrufVomGeraet(geraet({ environment: 'Sandbox' }), user)).toBe('übersprungen')
+    expect(erfasseWiderrufVomGeraet(geraet({ revocationDate: undefined }), user)).toBe('übersprungen')
+    expect(statusVon()).toBe('paid')
   })
 
   it('ignoriert andere Typen und Sandbox ohne Freigabe, lehnt fremde Apps ab', () => {

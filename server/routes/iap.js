@@ -440,6 +440,9 @@ router.post('/api/v1/iap/verify', iapVerifyLimiter, requireAuthUser, validate(ia
     // Endgültig abgelehnt: 200 mit `abschliessen`, damit der Client finish() ruft und Apple die
     // Transaktion nicht bei jedem Start erneut liefert. Freigeschaltet wird nichts.
     if (abschliessbareAblehnung(payload, productId)) {
+      // Widerrufen: zugleich Rückfall, falls die REFUND-Meldung von Apple nie ankam. Wirft bei einem
+      // DB-Fehler (500) – dann schließt der Client nicht ab und versucht es später erneut.
+      if (payload.revocationDate != null) erfasseWiderrufVomGeraet(payload, userId)
       return res.json({ success: true, unlocked: false, abschliessen: true })
     }
     return res.status(400).json({ error: 'Transaktion konnte nicht verifiziert werden' })
@@ -527,6 +530,61 @@ const merkeMeldungStandStmt = db.prepare(`
   ON CONFLICT(kauf_id) DO UPDATE SET signed_date = MAX(signed_date, excluded.signed_date)
 `)
 
+/**
+ * Erstattung bzw. ihre Rücknahme auf einen Kauf anwenden – für App-Store-Meldungen und für ein
+ * widerrufenes JWS vom Gerät. Apple wiederholt Meldungen und liefert sie nicht garantiert in Reihenfolge:
+ * Ein Stand, der nicht jünger ist als der zuletzt verarbeitete (`gezeichnet` = signedDate), ändert nichts
+ * mehr (sonst überschriebe ein verspätetes REFUND ein schon verarbeitetes REFUND_REVERSED).
+ * Stand prüfen, Kauf ändern und Stand merken in einer Transaktion (Security-Audit run-2): Bräche der
+ * Prozess dazwischen ab, liefe Apples Wiederholung ein zweites Mal und ließe einen Sperreintrag zurück.
+ * @returns {{ veraltet: number } | { zeile: object|null, gesperrt: number, entsperrt: number }}
+ */
+function wendeErstattungsstandAn({ erstattet, original, transaktion, gezeichnet }) {
+  const mitStand = Number.isFinite(gezeichnet) && gezeichnet > 0
+  return db.transaction(() => {
+    const stand = mitStand ? meldungStandStmt.get(original)?.signedDate : null
+    if (stand != null && gezeichnet <= stand) return { veraltet: stand }
+    // Gespeichert ist die originalTransactionId (unlockForUser), ältere Zeilen ggf. die transactionId
+    const zeile = erstattet
+      ? erfasseErstattung(original, { zweiteId: transaktion })
+      : nimmErstattungZurueck(original, { zweiteId: transaktion })
+    // Unbekannter Kauf: sperren, damit ein später eingereichter Beleg nichts freischaltet. Eine
+    // zurückgenommene Erstattung hebt Sperreinträge immer auf, auch neben einem bekannten Kauf.
+    const gesperrt = erstattet && !zeile ? sperreUnbekanntenKauf(original, { zweiteId: transaktion }) : 0
+    const entsperrt = erstattet ? 0 : hebeSperreAuf(original, { zweiteId: transaktion })
+    if (mitStand) merkeMeldungStandStmt.run(original, gezeichnet)
+    return { zeile, gesperrt, entsperrt }
+  }).immediate()
+}
+
+/**
+ * Rückfall für eine verpasste REFUND-Meldung: Meldet das Gerät eine signierte, widerrufene Transaktion
+ * (Transaction.updates), wird die Erstattung genauso erfasst. Der Stand (signedDate) schützt davor, dass
+ * ein älteres JWS eine schon zurückgenommene Erstattung erneut auslöst. Familienfreigaben und nicht
+ * freigegebene Umgebungen bleiben außen vor (wie bei den Meldungen). Exportiert für Tests.
+ * @param {object} payload  verifizierter JWS-Payload mit revocationDate
+ * @returns {string}  'erstattet' | 'veraltet' | 'kein passender Kauf' | 'übersprungen'
+ */
+export function erfasseWiderrufVomGeraet(payload, userId) {
+  if (payload.revocationDate == null || payload.bundleId !== APP_BUNDLE_ID) return 'übersprungen'
+  if (payload.inAppOwnershipType === 'FAMILY_SHARED') return 'übersprungen'
+  if (payload.environment !== 'Production' && !(payload.environment === 'Sandbox' && sandboxAllowed())) return 'übersprungen'
+  const transaktion = String(payload.transactionId ?? payload.originalTransactionId ?? '')
+  const original = String(payload.originalTransactionId ?? payload.transactionId ?? '')
+  if (!transaktion) return 'übersprungen'
+
+  const ergebnis = wendeErstattungsstandAn({ erstattet: true, original, transaktion, gezeichnet: Number(payload.signedDate) })
+  if (ergebnis.veraltet != null) return 'veraltet'
+  if (!ergebnis.zeile) return 'kein passender Kauf'
+  const { zeile } = ergebnis
+  logger.info({ ...zeile, meldendesKonto: userId }, 'Apple IAP: Widerruf vom Gerät als Erstattung erfasst')
+  auditSecurity('PAYMENT_REFUNDED', {
+    paymentId: zeile.paymentId, userId: zeile.userId ?? undefined, quelle: 'apple-geraet', entzogen: zeile.entzogen,
+    ...(payload.revocationReason != null ? { grund: payload.revocationReason } : {}),
+  })
+  return 'erstattet'
+}
+
 export const IAP_NOTIFICATIONS_PFAD = '/api/v1/iap/notifications'
 export const IAP_NOTIFICATIONS_BODY_LIMIT = '64kb'
 
@@ -553,29 +611,9 @@ export function verarbeiteAppStoreBenachrichtigung(notification, pruefeJws = ver
   const original = String(tx.originalTransactionId ?? tx.transactionId ?? '')
   if (!transaktion) return { status: 400, ergebnis: 'Transaktions-ID fehlt' }
 
-  // Apple wiederholt Meldungen und liefert sie nicht garantiert in Reihenfolge: Eine Meldung, die nicht
-  // jünger ist als die zuletzt verarbeitete, ändert nichts mehr (sonst überschriebe ein verspätetes
-  // REFUND ein schon verarbeitetes REFUND_REVERSED).
-  const gezeichnet = Number(notification.signedDate)
-  const mitStand = Number.isFinite(gezeichnet) && gezeichnet > 0
   const erstattet = typ === 'REFUND'
-
-  // Stand prüfen, Kauf ändern und Stand merken in einer Transaktion (Security-Audit run-2): Bräche der
-  // Prozess dazwischen ab, liefe Apples Wiederholung ein zweites Mal und ließe einen Sperreintrag zurück.
-  const ergebnis = db.transaction(() => {
-    const stand = mitStand ? meldungStandStmt.get(original)?.signedDate : null
-    if (stand != null && gezeichnet <= stand) return { veraltet: stand }
-    // Gespeichert ist die originalTransactionId (unlockForUser), ältere Zeilen ggf. die transactionId
-    const zeile = erstattet
-      ? erfasseErstattung(original, { zweiteId: transaktion })
-      : nimmErstattungZurueck(original, { zweiteId: transaktion })
-    // Unbekannter Kauf: sperren, damit ein später eingereichter Beleg nichts freischaltet. Eine
-    // zurückgenommene Erstattung hebt Sperreinträge immer auf, auch neben einem bekannten Kauf.
-    const gesperrt = erstattet && !zeile ? sperreUnbekanntenKauf(original, { zweiteId: transaktion }) : 0
-    const entsperrt = erstattet ? 0 : hebeSperreAuf(original, { zweiteId: transaktion })
-    if (mitStand) merkeMeldungStandStmt.run(original, gezeichnet)
-    return { zeile, gesperrt, entsperrt }
-  }).immediate()
+  const gezeichnet = Number(notification.signedDate)
+  const ergebnis = wendeErstattungsstandAn({ erstattet, original, transaktion, gezeichnet })
 
   if (ergebnis.veraltet != null) {
     logger.info({ typ, transactionId: transaktion, gezeichnet, stand: ergebnis.veraltet }, 'App Store: veraltete Erstattungsmeldung ignoriert')

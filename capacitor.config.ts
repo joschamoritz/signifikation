@@ -6,7 +6,10 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   plugins: {
     PushNotifications: {
-      presentationOptions: ['badge', 'sound', 'alert'],
+      // Ohne 'badge': Kommt die Erinnerung bei offener App, bliebe die 1 am
+      // Icon stehen, bis die App das nächste Mal aktiv wird (der Badge-Reset
+      // liegt in SceneDelegate.sceneDidBecomeActive).
+      presentationOptions: ['sound', 'alert'],
     },
   },
   ios: {

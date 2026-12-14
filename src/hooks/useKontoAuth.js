@@ -159,6 +159,10 @@ export function useKontoAuth({ onAuthStateChange = () => {} }) {
         setAccountData(null)
         return
       }
+      // Angemeldet: offene Store-Käufe erneut abgleichen, deren Bestätigung ohne
+      // Anmeldung scheiterte (ANGEMELDET_EVENT in utils/iapTransactionListener.js;
+      // als Text, damit dieser Hook das Kauf-Plugin nicht mitlädt).
+      window.dispatchEvent(new CustomEvent('signifikation:angemeldet'))
 
       const accountRes = await apiFetch(`${API}/account/me`, {
         credentials: 'include',

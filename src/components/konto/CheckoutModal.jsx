@@ -112,7 +112,7 @@ export default function CheckoutModal({ isOpen, onClose, onSuccess }) {
     if (result.status === 'pending') {
       setCheckoutError(IS_PLAY
         ? 'Die Zahlung ist noch nicht abgeschlossen. Sobald Google Play sie bestätigt, wird die Gesamtausgabe beim nächsten Öffnen der App freigeschaltet.'
-        : 'Kauf wartet auf Bestätigung (z. B. Familienfreigabe). Du erhältst eine Mitteilung, sobald er abgeschlossen ist.')
+        : 'Der Kauf wartet noch auf Bestätigung, z. B. durch die Familienfreigabe. Danach wird die Gesamtausgabe automatisch freigeschaltet.')
       return
     }
     // Der Store hat hier bereits abgebucht. Reißt jetzt das Netz ab, bleibt die
