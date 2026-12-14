@@ -167,7 +167,7 @@ export default function KontoPremiumBlock({ auth, gesamtausgabePermanent, onEnti
               </button>
               {loginHint && (
                 <p className="konto-login-hint" role="alert">
-                  Bitte oben anmelden, um den Kauf abzuschließen.
+                  Bitte oben anmelden – die Gesamtausgabe wird deinem Konto zugeordnet und gilt dann auf all deinen Geräten.
                 </p>
               )}
               {IS_NATIVE && (
