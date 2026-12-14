@@ -118,7 +118,11 @@ public class IAPPlugin: CAPPlugin, CAPBridgedPlugin {
         }
         Task {
             var found = false
-            for await result in Transaction.currentEntitlements {
+            // Transaction.unfinished statt currentEntitlements: enthaelt genau
+            // die noch offenen Transaktionen, auch widerrufene oder erstattete,
+            // die in currentEntitlements fehlen und sonst nie abgeschlossen
+            // wuerden.
+            for await result in Transaction.unfinished {
                 if case .verified(let tx) = result, tx.id == transactionId {
                     await tx.finish()
                     found = true
@@ -130,7 +134,7 @@ public class IAPPlugin: CAPPlugin, CAPBridgedPlugin {
             // stummer Erfolg waere hier irrefuehrend beim Debuggen von
             // haengenden Kaeufen - daher geloggt statt komplett stumm.
             if !found {
-                iapLog.warning("finishTransaction: keine passende Transaktion \(transactionId) in currentEntitlements gefunden")
+                iapLog.warning("finishTransaction: keine offene Transaktion \(transactionId) gefunden")
             }
             call.resolve()
         }

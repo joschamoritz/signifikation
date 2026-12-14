@@ -14,6 +14,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Select Xcode
+        # Xcode fest waehlen statt den Standard des Runner-Images zu nehmen:
+        # Wechselt GitHub den Standard auf Xcode 27, wuerde die App still mit
+        # dem iOS-27-SDK gebaut, und das verlangt den Scene-Lifecycle (sonst
+        # Absturz beim Start). Umstellen bewusst ueber die Repository-Variable
+        # IOS_XCODE_VERSION. Verfuegbare Versionen: Readme des Runner-Images.
+        env:
+          XCODE_VERSION: ${{ vars.IOS_XCODE_VERSION || '26.6' }}
+        run: |
+          XCODE_APP="/Applications/Xcode_${XCODE_VERSION}.app"
+          if [ ! -d "$XCODE_APP" ]; then
+            echo "::error::$XCODE_APP fehlt auf diesem Runner. Vorhanden:"
+            ls -d /Applications/Xcode*.app
+            exit 1
+          fi
+          sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i iphoneos
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -129,20 +148,45 @@ jobs:
             -exportPath $RUNNER_TEMP/export
 
       - name: Upload to TestFlight
+        # Bevorzugt ein App-Store-Connect-API-Key (kein persoenliches
+        # Apple-ID-Passwort in den Secrets). Solange die drei
+        # ASC_API_*-Secrets fehlen, bleibt der bisherige Weg mit Apple-ID und
+        # App-spezifischem Passwort aktiv.
         env:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
         run: |
           IPA_PATH=$(find $RUNNER_TEMP/export -name "*.ipa" | head -1)
           echo "IPA found: $IPA_PATH"
-          xcrun altool --upload-app \
-            --type ios \
-            --file "$IPA_PATH" \
-            --username "$APPLE_ID" \
-            --password "$APPLE_APP_SPECIFIC_PASSWORD" \
-            --team-id ${{ secrets.APPLE_TEAM_ID }} \
-            --output-format json
+          if [ -n "$ASC_API_KEY_ID" ] && [ -n "$ASC_API_ISSUER_ID" ] && [ -n "$ASC_API_KEY_P8" ]; then
+            echo "Upload mit App-Store-Connect-API-Key"
+            # altool sucht den Schluessel unter ~/.appstoreconnect/private_keys
+            KEY_DIR=~/.appstoreconnect/private_keys
+            mkdir -p "$KEY_DIR"
+            printf '%s\n' "$ASC_API_KEY_P8" > "$KEY_DIR/AuthKey_${ASC_API_KEY_ID}.p8"
+            chmod 600 "$KEY_DIR/AuthKey_${ASC_API_KEY_ID}.p8"
+            xcrun altool --upload-app \
+              --type ios \
+              --file "$IPA_PATH" \
+              --apiKey "$ASC_API_KEY_ID" \
+              --apiIssuer "$ASC_API_ISSUER_ID" \
+              --output-format json
+          else
+            echo "Upload mit Apple-ID (ASC_API_*-Secrets nicht gesetzt)"
+            xcrun altool --upload-app \
+              --type ios \
+              --file "$IPA_PATH" \
+              --username "$APPLE_ID" \
+              --password "$APPLE_APP_SPECIFIC_PASSWORD" \
+              --team-id ${{ secrets.APPLE_TEAM_ID }} \
+              --output-format json
+          fi
 
       - name: Clean up keychain
         if: always()
-        run: security delete-keychain $RUNNER_TEMP/app-signing.keychain-db
+        run: |
+          security delete-keychain $RUNNER_TEMP/app-signing.keychain-db || true
+          rm -rf ~/.appstoreconnect/private_keys
