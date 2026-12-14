@@ -49,6 +49,24 @@ vi.mock('../wortprofil.js', () => ({
         ] }
       : { total: 0, patterns: [] }),
   fetchSecondaryCollocates: vi.fn(() => []),
+  fetchRegisterProfil: vi.fn(() => []),
+  fetchBeziehungsProfil: vi.fn((lemma) =>
+    lemma === 'Öl'
+      ? { total: 500, relationen: [
+          { code: 'ATTR', name: 'Adjektivattribut', n: 40, frequency: 300, anteil: 60, stellung: 'vor',
+            top: [{ kollokator: 'flüssig', pos: 'Adjektiv', prep: '', muster: 'Adjektivattribut', frequency: 210, logDice: 9.1, anteil: 42 }] },
+        ] }
+      : { total: 0, relationen: [] }),
+  fetchKollokatorVerlauf: vi.fn((lemma) =>
+    lemma === 'Öl'
+      ? { von: 1800, bis: 2020, dichte: { 1900: 12 }, reihen: [{ kollokator: 'Lampe', pos: 'Substantiv', mitte: 1890, werte: { 1900: [12, 7.5] } }] }
+      : { von: 1800, bis: 1800, dichte: {}, reihen: [] }),
+}))
+
+vi.mock('../belegPruefung/index.js', () => ({
+  fetchBelegeGeprueft: vi.fn((lemma, k) => [
+    { tokens: [{ w: 'Flüssiges', ws: false, hl: true }, { w: 'Öl', ws: true, hl: true }], quelle: `Paar ${lemma}+${k}` },
+  ]),
 }))
 
 const { default: archiveRouter } = await import('../routes/archive.js')
@@ -171,6 +189,45 @@ describe('SEO-Archiv-Routen', () => {
     expect(json.detail.belege[0].kwic.keyword).toBe('Öl')
     // Keine internen Felder im Detail-JSON.
     expect(JSON.stringify(json)).not.toContain('GEHEIMLOESUNG')
+  })
+
+  it('GET /api/v1/woerter/:slug liefert Profil, Verlauf und Nachbarn, die alten Felder bleiben', async () => {
+    const json = await (await fetch(`${baseUrl}/api/v1/woerter/oel`)).json()
+    expect(json.detail.profil.relationen[0].top[0].kollokator).toBe('flüssig')
+    expect(json.detail.verlauf.reihen[0].kollokator).toBe('Lampe')
+    // Aeltere App-Versionen (gebuendelte Web-Assets) lesen weiter patterns/netz.
+    expect(Array.isArray(json.detail.patterns)).toBe(true)
+    expect(Array.isArray(json.detail.netz)).toBe(true)
+    expect(json.nachbarn).toEqual({ vor: { slug: 'haus', lemma: 'Haus' }, nach: { slug: 'haus', lemma: 'Haus' } })
+  })
+
+  it('die SSR-Seite rechnet Profil und Verlauf nicht mit', async () => {
+    const { fetchBeziehungsProfil } = await import('../wortprofil.js')
+    const calls = fetchBeziehungsProfil.mock.calls.length
+    await fetch(`${baseUrl}/wort/haus`)
+    expect(fetchBeziehungsProfil.mock.calls.length).toBe(calls)
+  })
+
+  it('GET /api/v1/woerter/:slug/belege liefert Belege nur fuer Kollokatoren des Eintrags', async () => {
+    const { fetchBelegeGeprueft } = await import('../belegPruefung/index.js')
+    const ok = await fetch(`${baseUrl}/api/v1/woerter/oel/belege?k=${encodeURIComponent('Flüssig')}`)
+    expect(ok.status).toBe(200)
+    const json = await ok.json()
+    expect(json.belege[0].quelle).toBe('Paar Öl+flüssig')
+    // Auch Kollokatoren aus dem Verlauf sind erlaubt.
+    expect((await fetch(`${baseUrl}/api/v1/woerter/oel/belege?k=lampe`)).status).toBe(200)
+
+    const calls = fetchBelegeGeprueft.mock.calls.length
+    // Kein Kollokator des Eintrags → keine freie Korpussuche.
+    expect((await fetch(`${baseUrl}/api/v1/woerter/oel/belege?k=geheim`)).status).toBe(404)
+    // Wort nicht im Archiv (nur zukuenftig geplant) → 404, keine Abfrage.
+    expect((await fetch(`${baseUrl}/api/v1/woerter/zukunftswort/belege?k=flüssig`)).status).toBe(404)
+    // Ungueltige Zeichen → 400 aus der Validierung.
+    expect((await fetch(`${baseUrl}/api/v1/woerter/oel/belege?k=${encodeURIComponent('a b;')}`)).status).toBe(400)
+    expect((await fetch(`${baseUrl}/api/v1/woerter/oel/belege`)).status).toBe(400)
+    // Wiederholter Abruf kommt aus dem Cache.
+    await fetch(`${baseUrl}/api/v1/woerter/oel/belege?k=flüssig`)
+    expect(fetchBelegeGeprueft.mock.calls.length).toBe(calls)
   })
 
   it('GET /api/v1/woerter/:slug liefert 404-JSON fuer Unbekanntes', async () => {

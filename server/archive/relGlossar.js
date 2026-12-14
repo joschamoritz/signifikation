@@ -73,6 +73,29 @@ const REL_EXPLAIN = {
 }
 
 /**
+ * Erklärungen für Gruppen-Etiketten des Archiv-Eintrags, die es als
+ * Zeilen-Etikett nicht gibt. „ist Objekt von“ fasst dort alle Verben zusammen,
+ * zu denen die Basis Objekt ist; der Zeilentext („… geben die Korpusdaten nicht
+ * eindeutig her“) wäre für die Gruppe falsch.
+ */
+const GRUPPE_EXPLAIN = {
+  'ist Objekt von': 'Umgekehrte Beziehung: „%lemma%“ ist selbst ein Objekt zu diesem Verb. In welchem Fall es steht, hängt vom Verb ab.',
+}
+
+/**
+ * Erklärung zu EINER Beziehung des Archiv-Eintrags (Reiter „Profil“).
+ * @param {string} code  Relationscode (ATTR, ~OBJA …)
+ * @param {string} name  Etikett, wie es angezeigt wird
+ * @returns {string} leer, wenn es zu dieser Beziehung keine Erklärung gibt
+ */
+export function erklaerungZurBeziehung(code, name, lemma) {
+  const tpl = GRUPPE_EXPLAIN[name]
+    || (KASUS_RELATIONEN.has(code) && OBJEKT_EXPLAIN[name])
+    || REL_EXPLAIN[code]
+  return tpl ? tpl.replaceAll('%lemma%', lemma) : ''
+}
+
+/**
  * Baut eine deduplizierte Liste { label, text } NUR für die Beziehungen, die
  * in den übergebenen patterns tatsächlich vorkommen (kein globales Glossar,
  * sondern eins passend zum jeweiligen Wort), in der Reihenfolge ihres ersten

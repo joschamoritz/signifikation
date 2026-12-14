@@ -137,6 +137,21 @@ export function getArchiveSiblings(slug, n = 6) {
   return out.map((e) => ({ slug: e.slug, lemma: e.lemma }))
 }
 
+/**
+ * Alphabetischer Vorgaenger und Nachfolger (mit Umlauf) zum Blaettern im
+ * App-Tab. Bei nur einem Eintrag beide null.
+ */
+export function getArchiveNeighbours(slug) {
+  const { entries } = getIndex()
+  const idx = entries.findIndex((e) => e.slug === slug)
+  if (idx === -1 || entries.length <= 1) return { vor: null, nach: null }
+  const kurz = (e) => ({ slug: e.slug, lemma: e.lemma })
+  return {
+    vor: kurz(entries[(idx - 1 + entries.length) % entries.length]),
+    nach: kurz(entries[(idx + 1) % entries.length]),
+  }
+}
+
 /** Nur fuer Tests: Cache verwerfen. */
 export function _resetArchiveCache() {
   _cache = null

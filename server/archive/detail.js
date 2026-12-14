@@ -17,7 +17,10 @@
  * Alle Aufrufe sind fehlertolerant: fehlt eine DB (belege.db/wortprofil.db),
  * bleibt der jeweilige Block leer, die Seite rendert trotzdem.
  */
-import { fetchSyntagmaticPatterns, fetchSecondaryCollocates, fetchRegisterProfil } from '../wortprofil.js'
+import {
+  fetchSyntagmaticPatterns, fetchSecondaryCollocates, fetchRegisterProfil,
+  fetchBeziehungsProfil, fetchKollokatorVerlauf,
+} from '../wortprofil.js'
 import { fetchBelegeForLemma } from '../belege.js'
 import { getCachedQuery } from '../query-cache.js'
 import logger from '../logger.js'
@@ -30,9 +33,16 @@ function normalizePos(wortart) {
 /**
  * Baut das vollständige Detail-Datenpaket für ein Lemma.
  * @param {{lemma:string, wortart?:string}} entry  public entry (toPublicEntry)
- * @returns {{ pos:string, total:number, patterns:Array, netz:Array, belege:Array, register:Array }}
+ *
+ * `erweitert` (App-Tab): zusätzlich `profil` (Verteilung nach Beziehung mit den
+ * stärksten Kollokatoren) und `verlauf` (Kollokatoren über die Jahrzehnte). Die
+ * SSR-Seite braucht beides nicht. `patterns` und `netz` bleiben in der Antwort:
+ * ältere App-Versionen (gebündelte Web-Assets) lesen sie weiter.
+ *
+ * @returns {{ pos:string, total:number, patterns:Array, netz:Array, belege:Array, register:Array,
+ *   profil?: object, verlauf?: object }}
  */
-export function buildWortDetail(entry, { patternLimit = 10, belegLimit = 2 } = {}) {
+export function buildWortDetail(entry, { patternLimit = 10, belegLimit = 2, erweitert = false } = {}) {
   const pos = normalizePos(entry.wortart)
   let patterns = []
   let total = 0
@@ -66,7 +76,31 @@ export function buildWortDetail(entry, { patternLimit = 10, belegLimit = 2 } = {
     logger.warn({ err, lemma: entry.lemma }, 'buildWortDetail: Registerprofil fehlgeschlagen')
   }
 
-  return { pos, total, patterns, netz, belege, register }
+  if (!erweitert) return { pos, total, patterns, netz, belege, register }
+
+  let profil = { total: 0, relationen: [] }
+  let verlauf = { reihen: [], dichte: {} }
+  try {
+    profil = fetchBeziehungsProfil(entry.lemma, pos)
+  } catch (err) {
+    logger.warn({ err, lemma: entry.lemma }, 'buildWortDetail: Beziehungsprofil fehlgeschlagen')
+  }
+  try {
+    verlauf = fetchKollokatorVerlauf(entry.lemma, pos)
+  } catch (err) {
+    logger.warn({ err, lemma: entry.lemma }, 'buildWortDetail: Verlauf fehlgeschlagen')
+  }
+  return { pos, total, patterns, netz, belege, register, profil, verlauf }
+}
+
+/** Kollokatoren, zu denen der Eintrag Belege je Verbindung anbietet (klein geschrieben). */
+export function kollokatorenImEintrag(detail) {
+  const namen = new Set()
+  for (const r of detail?.profil?.relationen || []) {
+    for (const k of r.top) namen.add(k.kollokator.toLowerCase())
+  }
+  for (const z of detail?.verlauf?.reihen || []) namen.add(z.kollokator.toLowerCase())
+  return namen
 }
 
 /**
@@ -80,8 +114,8 @@ export function buildWortDetail(entry, { patternLimit = 10, belegLimit = 2 } = {
  * der Routen. Bewusst auch leere Ergebnisse cachen: Lemmata ohne
  * Wortprofil-Treffer sollen nicht bei jedem Hit neu rechnen.
  */
-export function buildWortDetailCached(entry, { patternLimit = 10, belegLimit = 2 } = {}) {
+export function buildWortDetailCached(entry, { patternLimit = 10, belegLimit = 2, erweitert = false } = {}) {
   const pos = normalizePos(entry.wortart)
-  const key = `wortdetail:${String(entry.lemma).toLowerCase()}:${pos}:${patternLimit}:${belegLimit}`
-  return getCachedQuery(key, () => buildWortDetail(entry, { patternLimit, belegLimit }))
+  const key = `wortdetail:${String(entry.lemma).toLowerCase()}:${pos}:${patternLimit}:${belegLimit}:${erweitert ? 'e' : 's'}`
+  return getCachedQuery(key, () => buildWortDetail(entry, { patternLimit, belegLimit, erweitert }))
 }

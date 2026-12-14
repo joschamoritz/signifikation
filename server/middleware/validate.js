@@ -114,6 +114,11 @@ export const woerterQuerySchema = z.object({
   q: z.string().max(60).optional(),
 })
 
+/** GET /api/v1/woerter/:slug/belege (Belege zu einer Verbindung des Eintrags, k = Kollokator) */
+export const wortBelegeQuerySchema = z.object({
+  k: z.string().min(1).max(60).regex(WORT_REGEX, 'k enthält ungültige Zeichen'),
+})
+
 /** GET /api/bonus (query: id=) */
 export const bonusQuerySchema = z.object({
   id: z.string().min(1, 'id erforderlich'),

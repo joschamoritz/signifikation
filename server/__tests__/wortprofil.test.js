@@ -438,3 +438,35 @@ describe('Kollokationen-Rangfolge (frequency × logDice + Filter, Blindvergleich
     }
   })
 })
+
+describe('Archiv-Eintrag: Beziehungsprofil und Verlauf', () => {
+  it('fasst die Verbindungen je Beziehung zusammen und filtert wie das Spiel', async () => {
+    const { fetchBeziehungsProfil } = await ladeModul({ hideAux: true })
+    const profil = fetchBeziehungsProfil('Erfolg', 'Substantiv')
+    // total zählt ALLE Verbindungen, auch die mit Hilfsverben.
+    expect(profil.total).toBe(3900)
+    expect(profil.relationen).toHaveLength(1)
+    const [rel] = profil.relationen
+    expect(rel).toMatchObject({ code: '~OBJA', name: 'ist Objekt von', anteil: 100, n: 6 })
+    const namen = rel.top.map((k) => k.kollokator)
+    expect(namen.slice(0, 2)).toEqual(['erzielen', 'feiern'])
+    // haben/sein/werden sind als Kollokator nichtssagend und fehlen.
+    expect(namen).not.toContain('haben')
+    expect(namen).not.toContain('sein')
+    expect(rel.top[0]).toMatchObject({ frequency: 800, logDice: 9.1, pos: 'Verb' })
+    expect(rel.top[0].anteil).toBeCloseTo(20.5, 1)
+  })
+
+  it('liefert für unbekannte Wörter ein leeres Profil', async () => {
+    const { fetchBeziehungsProfil } = await ladeModul({ hideAux: true })
+    expect(fetchBeziehungsProfil('Gibtesnicht', 'Substantiv')).toEqual({ total: 0, relationen: [] })
+  })
+
+  it('lässt den Verlauf leer, wenn der zeitreise-Tabelle Spalten fehlen', async () => {
+    // Die Test-DB hat `zeitreise` ohne pos/freq – das darf die übrigen Abfragen
+    // nicht mitreißen (alle Statements werden gemeinsam vorbereitet).
+    const { fetchKollokatorVerlauf, fetchBeziehungsProfil } = await ladeModul({ hideAux: true })
+    expect(fetchKollokatorVerlauf('Erfolg', 'Substantiv').reihen).toEqual([])
+    expect(fetchBeziehungsProfil('Erfolg', 'Substantiv').total).toBe(3900)
+  })
+})

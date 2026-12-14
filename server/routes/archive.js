@@ -13,10 +13,12 @@
  * (Reihenfolge der Middleware), liefert also die um Archiv-URLs erweiterte Sitemap.
  */
 import express from 'express'
-import { getArchiveEntries, getArchiveEntry, getArchiveSiblings, getArchiveSlugs } from '../archive/index.js'
+import { getArchiveEntries, getArchiveEntry, getArchiveSiblings, getArchiveNeighbours, getArchiveSlugs } from '../archive/index.js'
 import { renderWortPage, renderArchivIndex, renderSitemap, renderNotFound, slugifyLemma } from '../archive/render.js'
-import { buildWortDetailCached } from '../archive/detail.js'
-import { validate, woerterQuerySchema } from '../middleware/validate.js'
+import { buildWortDetailCached, kollokatorenImEintrag } from '../archive/detail.js'
+import { fetchBelegeGeprueft } from '../belegPruefung/index.js'
+import { getCachedQuery } from '../query-cache.js'
+import { validate, woerterQuerySchema, wortBelegeQuerySchema } from '../middleware/validate.js'
 import { archiveDetailLimiter } from '../middleware/rateLimiter.js'
 import logger from '../logger.js'
 
@@ -25,6 +27,10 @@ const router = express.Router()
 // Eine Stunde Public-Cache: Inhalte aendern sich hoechstens taeglich; entlastet
 // Origin und CDN/Browser, ohne dass neue Tage tagelang unsichtbar bleiben.
 const CACHE_CONTROL = 'public, max-age=3600'
+
+// Detail-Paket des App-Tabs. Beide JSON-Routen müssen dieselben Optionen nutzen,
+// sonst rechnet die Belege-Route ein zweites, anders geschlüsseltes Paket.
+const APP_DETAIL = { patternLimit: 10, belegLimit: 8, erweitert: true }
 
 router.get('/archiv', (_req, res) => {
   try {
@@ -99,8 +105,9 @@ router.get('/api/v1/woerter/:slug', archiveDetailLimiter, (req, res) => {
     if (!entry) {
       return res.status(404).set('Cache-Control', 'public, max-age=300').json({ error: 'Wort nicht im Archiv', code: 'NOT_FOUND' })
     }
-    // Mehr Belege fürs Aufklappmenü im App-Tab (zeigt 3, „Mehr anzeigen“ enthüllt Rest).
-    const detail = buildWortDetailCached(entry, { patternLimit: 10, belegLimit: 8 })
+    // `erweitert`: Profil nach Beziehung und Verlauf über die Jahrzehnte für die
+    // Reiter des App-Tabs. `patterns`/`netz` bleiben für ältere App-Versionen.
+    const detail = buildWortDetailCached(entry, APP_DETAIL)
     res.set('Cache-Control', CACHE_CONTROL).json({
       slug: entry.slug,
       lemma: entry.lemma,
@@ -111,10 +118,31 @@ router.get('/api/v1/woerter/:slug', archiveDetailLimiter, (req, res) => {
       thema: entry.thema || null,
       detail,
       siblings: getArchiveSiblings(slug, 8),
+      nachbarn: getArchiveNeighbours(slug),
     })
   } catch (err) {
     logger.error({ err, slug: req.params.slug }, 'Wort-Detail (API) fehlgeschlagen')
     res.status(500).json({ error: 'Archiv derzeit nicht verfügbar', code: 'INTERNAL_ERROR' })
+  }
+})
+
+// GET /api/v1/woerter/:slug/belege?k= – Belege zu EINER Verbindung des Eintrags
+// (Basis + Kollokator), nachgeladen beim Antippen. Nur für Kollokatoren, die der
+// Eintrag selbst zeigt: Die Route ist keine freie Korpussuche, und jede Abfrage
+// ist ein synchroner FTS5-Zugriff (kalt bis ~1 s).
+router.get('/api/v1/woerter/:slug/belege', archiveDetailLimiter, validate(wortBelegeQuerySchema, 'query'), (req, res) => {
+  try {
+    const slug = slugifyLemma(req.params.slug)
+    const entry = getArchiveEntry(slug)
+    const k = String(req.query.k).toLowerCase()
+    if (!entry || !kollokatorenImEintrag(buildWortDetailCached(entry, APP_DETAIL)).has(k)) {
+      return res.status(404).set('Cache-Control', 'public, max-age=300').json({ error: 'Verbindung nicht im Archiv', code: 'NOT_FOUND' })
+    }
+    const belege = getCachedQuery(`wortbelege:${slug}:${k}`, () => fetchBelegeGeprueft(entry.lemma, k, { limit: 5 }))
+    res.set('Cache-Control', CACHE_CONTROL).json({ kollokator: k, belege })
+  } catch (err) {
+    logger.error({ err, slug: req.params.slug }, 'Wort-Belege (API) fehlgeschlagen')
+    res.status(502).json({ error: 'Belege derzeit nicht verfügbar', code: 'BELEGE_UNAVAILABLE' })
   }
 })
 

@@ -8,8 +8,7 @@
    viewport maximum-scale erhalten – Accessibility). Harmlos auf Desktop. */
 .archiv-page button,
 .archiv-page input,
-.archiv-page a,
-.archiv-page .mn-node-g { touch-action: manipulation; }
+.archiv-page a { touch-action: manipulation; }
 
 /* Innerer Scroll-Container – auf Desktop ein neutraler Block (die ganze Seite
    scrollt normal), erst mobil (siehe @media unten) wird er zum flex:1-Scroller. */
@@ -58,16 +57,6 @@
    der absoluten .back-btn (sonst springt sie in die Viewport-Ecke). */
 .av-detail-bar { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; margin-bottom: 16px; }
 
-/* Abstand der Zurück-Leiste zur Oberkante. Stand frueher als `padding-top: 8px`
-   in @media (max-width: 767px) — ab 768px (iPad) fehlte er damit komplett und
-   der Pfeil sass 4px unter dem Bildschirmrand. Jetzt breitenunabhaengig und
-   safe-area-bewusst; die Ansicht liegt in .app--home (padding: 0), es gibt also
-   keinen Rahmen, der das sonst uebernaehme.
-   Doppelte Klasse fuer die Spezifitaet: die mobile Regel weiter unten setzt
-   `padding` als Shorthand und wuerde eine gleichspezifische Zeile schlagen. */
-.archiv-page .av-scroll.av-scroll--detail {
-  padding-top: var(--overlay-top-inset);
-}
 .av-detail-badge {
   display: inline-block; font-family: var(--font-sans); font-size: 0.7rem; font-weight: 700;
   letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
@@ -88,19 +77,12 @@
 /* „Heutiges Wort spielen“ (wechselt zum Spielmodi-Tab) */
 .av-play { margin: 16px 0 0; }
 .av-play-link {
-  background: none; border: none; cursor: pointer; padding: 0;
+  background: none; border: none; cursor: pointer; padding: 0; min-height: 44px;
   font-family: var(--font-sans); font-size: 0.9rem; color: var(--primary);
-  border-bottom: 1px solid transparent;
 }
-.av-play-link:hover { border-bottom-color: var(--primary); }
+.av-play-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-.av-block { margin-top: 24px; padding-top: 16px; border-top: 0.9px solid var(--border); }
-.av-block-label { font-family: var(--font-sans); font-size: 0.6rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
-
-/* Kollokationen-Erklärtext (Template pro Wortart, aus blurb.js) */
-.av-koll-blurb { font-family: var(--font-sans); font-size: 0.9rem; line-height: 1.6; color: var(--text); margin: 0 0 14px; }
-
-/* „Mehr Belege anzeigen“-Aufklapper */
+/* Textknopf (Fehlerzustand: „Erneut versuchen“) */
 .av-more {
   display: inline-block; margin-top: 10px; background: none; border: none; cursor: pointer;
   font-family: var(--font-sans); font-size: 0.82rem; color: var(--primary);
@@ -111,105 +93,240 @@
 .av-detail-fail { text-align: center; }
 .av-detail-fail .av-empty { margin-bottom: 0; }
 
-/* Muster-Tabelle */
-.av-muster-intro { font-family: var(--font-sans); font-size: 0.9rem; color: var(--text); margin: 0; }
-.av-mt-scroll { margin-top: 10px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.av-muster-tabelle { border-collapse: collapse; width: 100%; font-family: var(--font-sans); font-size: 0.82rem; }
-.av-muster-tabelle th, .av-muster-tabelle td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 0.5px solid var(--border-lt); white-space: nowrap; }
-.av-muster-tabelle thead th { font-size: 0.66rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); border-bottom: 0.9px solid var(--border); }
-.av-muster-tabelle td.av-mt-num, .av-muster-tabelle th.av-mt-num { text-align: right; font-variant-numeric: tabular-nums; }
-.av-mt-koll { font-family: var(--font-serif); font-size: 1.02rem; font-weight: 700; color: var(--primary); }
-.av-mt-rel { color: var(--text); }
-.av-mt-rel-pill {
-  display: inline-block; background: var(--surface2); border: 0.5px solid var(--border-lt);
-  border-radius: 4px; padding: 2px 9px; font-size: 0.78rem; white-space: nowrap;
-}
-.av-mt-prep { color: var(--primary); }
-.av-mt-pos { color: var(--muted); }
-.av-mt-num { color: var(--text); }
-.av-mt-legende { margin-top: 10px; font-family: var(--font-sans); font-size: 0.72rem; line-height: 1.55; color: var(--muted); }
-.av-mt-legende strong { color: var(--text); font-weight: 600; }
-
-/* Registerprofil („Typisch für") – spiegelt .arc-register-* aus static.css,
-   damit App-Tab und SSR-Seite identisch aussehen. Der Wert steht direkt hinter
-   dem Namen (nicht rechtsbündig) und darf auf schmalen Geräten umbrechen. */
-.av-register-liste { list-style: none; margin: 0; padding: 0; }
-.av-register-liste li {
-  display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; row-gap: 2px;
-  padding: 8px 0; border-bottom: 0.5px solid var(--border-lt);
-}
-.av-register-liste li:last-child { border-bottom: none; }
-.av-register-name { font-family: var(--font-serif); font-size: 1.02rem; color: var(--text); }
-.av-register-wert {
-  font-family: var(--font-sans); font-size: 0.78rem;
-  font-variant-numeric: tabular-nums; color: var(--primary);
-}
-.av-register-methodik { font-family: var(--font-sans); font-size: 0.8rem; line-height: 1.55; color: var(--muted); margin: 0; }
-
-/* Anm.-Glossar der grammatischen Beziehungen (unterhalb der Muster-Tabelle) */
-.av-rel-glossar-list { display: flex; flex-direction: column; gap: 10px; margin: 0; }
-.av-rel-glossar-item dt { font-family: var(--font-serif); font-weight: 700; font-size: 0.85rem; color: var(--text); margin: 0 0 2px; }
-.av-rel-glossar-item dd { font-family: var(--font-sans); font-size: 0.8rem; line-height: 1.5; color: var(--muted); margin: 0; }
-
-/* KWiC-Belege */
-.av-beleg { margin: 0 0 14px; }
-.av-beleg:last-child { margin-bottom: 0; }
-.av-beleg-satz { font-family: var(--font-serif); font-style: italic; font-size: 1rem; line-height: 1.55; color: var(--text); margin: 0; padding-left: 14px; border-left: 2px solid var(--accent); }
-.av-kwic-line { display: flex; align-items: baseline; gap: 6px; font-family: var(--font-serif); font-size: 1rem; line-height: 1.55; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.av-kwic-left { flex: 1 1 0; text-align: right; color: var(--muted); white-space: nowrap; }
-.av-kwic-key { flex: 0 0 auto; font-weight: 700; color: var(--primary); padding: 0 2px; }
-.av-kwic-right { flex: 1 1 0; text-align: left; color: var(--muted); white-space: nowrap; }
-.av-beleg-quelle { display: block; font-family: var(--font-sans); font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
-
-/* Lange, unbrechbare Tokens (URLs, Komposita, Quellennamen) umbrechen, statt den
+/* Lange, unbrechbare Tokens (Komposita, Quellennamen) umbrechen, statt den
    mobilen Scroll-Container horizontal aufzuziehen (.av-scroll ist durch
-   overflow-y:auto implizit auch horizontal scrollbar). KWIC-Zeilen bleiben
-   bewusst nowrap – die haben ihren eigenen internen Scroll. */
+   overflow-y:auto implizit auch horizontal scrollbar). */
 .av-headword,
 .av-defs li,
-.av-koll-blurb,
-.av-beleg-satz,
-.av-beleg-quelle,
 .av-index-def {
   overflow-wrap: anywhere;
 }
 /* Langes Lemma soll schrumpfen/umbrechen dürfen (Basis: flex:0 0 auto). */
 .av-index-word { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
 
-/* ── Musternetz (Variante B) ───────────────────────────────── */
-/* Logo-Grautöne als scoped Tokens (globals.css hat sie nicht). */
-.mn-net { position: relative; margin-top: 10px; --gray-node: #a8a29e; --gray-line: #c4bfbc; }
-@media (prefers-color-scheme: dark) { .mn-net { --gray-node: #6b6460; --gray-line: #6b6460; } }
-:root[data-theme="dark"] .mn-net { --gray-node: #6b6460; --gray-line: #6b6460; }
-:root[data-theme="light"] .mn-net { --gray-node: #a8a29e; --gray-line: #c4bfbc; }
-.mn-net-svg { width: 100%; max-width: 500px; height: auto; display: block; margin: 0 auto; touch-action: none; cursor: grab; }
-.mn-net-svg:active { cursor: grabbing; }
-.mn-edge { stroke: var(--primary); }
-.mn-edge--gray { stroke: var(--gray-line, var(--border)); }
-.mn-sector { font-family: var(--font-sans); font-size: 8px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; fill: var(--muted); }
-.mn-node { fill: var(--primary); cursor: pointer; transition: fill 0.12s; }
-.mn-node--active { fill: var(--accent-dk, var(--accent)); }
-.mn-node-g:focus { outline: none; }
-.mn-node-g:focus .mn-node { stroke: var(--accent); stroke-width: 2; }
-.mn-node-g:hover .mn-node { fill: var(--primary-hi, var(--primary)); }
-.mn-node-label { font-family: var(--font-sans); font-size: 8.5px; fill: var(--text); pointer-events: none; }
-.mn-node-sec { fill: var(--gray-node, var(--muted)); }
-.mn-node-sec-label { font-family: var(--font-sans); font-size: 6.5px; fill: var(--muted); pointer-events: none; transition: opacity 0.15s; }
-.mn-center { fill: var(--primary); }
-.mn-center-label { font-family: var(--font-serif); font-size: 12px; font-weight: 700; fill: #fff; pointer-events: none; }
-.mn-caption { font-family: var(--font-sans); font-size: 0.75rem; color: var(--muted); text-align: center; margin: 8px 0 0; line-height: 1.5; min-height: 2.2em; }
-.mn-caption strong { color: var(--text); }
+/* ── Eintragsansicht (Präfix ae-) ──────────────────────────────
+   Vier Reiter: Profil, Karte, Wandel, Belege. Schmal (< 768px) steht die
+   Zurück-Leiste fest und nur .av-scroll--detail scrollt; die Reiterleiste klebt
+   darin oben. Ab 768px scrollt die Seite. Ab 1000px (BREIT_AB in
+   eintragHelfer.js) wird der Eintrag breiter als die übliche 680-px-Spalte und
+   stellt Liste und Auswahl nebeneinander.
+   Rot = gewählt/antippbar, Gold nur als Unterstreichung der Kollokatoren. */
+.av-detail-kopf { padding-top: var(--overlay-top-inset); }
+.archiv-page--eintrag .av-detail-bar { margin-bottom: 6px; }
 
-.mn-net-controls { position: absolute; top: 4px; right: 4px; display: flex; gap: 4px; }
-.mn-zoom-btn {
-  width: 26px; height: 26px; padding: 0; border-radius: 50%;
-  border: 1px solid var(--border); background: var(--surface); color: var(--text);
-  font-family: var(--font-sans); font-size: 0.95rem; line-height: 1;
-  display: flex; align-items: center; justify-content: center; cursor: pointer;
+.ae { min-width: 0; }
+/* :where() hält die Rücksetzung bei Spezifität 0,0,1 – jede Klassenregel gewinnt. */
+:where(.ae) button {
+  font: inherit; color: inherit; background: none; border: none; border-radius: 0;
+  padding: 0; margin: 0; cursor: pointer; text-align: left;
+  -webkit-tap-highlight-color: transparent;
 }
-.mn-zoom-btn:disabled { opacity: 0.35; cursor: default; }
-.mn-zoom-btn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
-.mn-zoom-reset { font-size: 0.8rem; }
+.ae button:focus-visible, .ae-pkt-g:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+.ae-kopf { max-width: 680px; }
+.ae-meta { font-family: var(--font-sans); font-size: 0.76rem; line-height: 1.5; color: var(--muted); margin-top: 10px; overflow-wrap: anywhere; }
+
+/* Reiterleiste */
+.ae-reiter {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; gap: 24px;
+  margin-top: 14px;
+  background: var(--bg);
+  border-bottom: 0.9px solid var(--border);
+}
+.ae-reiter-knopf.ae-reiter-knopf {
+  min-height: 44px; min-width: 44px;
+  font-family: var(--font-sans); font-size: 0.92rem; color: var(--muted);
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.ae-reiter-knopf[aria-selected="true"] { color: var(--primary); font-weight: 600; border-bottom-color: var(--primary); }
+
+.ae-feld { min-width: 0; display: flow-root; } /* flow-root: der Abstand der ersten Überschrift bleibt im Feld */
+.ae-label { font-family: var(--font-sans); font-size: 0.62rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); margin: 20px 0 4px; }
+.ae-hint { font-family: var(--font-sans); font-size: 0.8rem; line-height: 1.5; color: var(--muted); margin: 0 0 10px; max-width: 680px; }
+.ae-hint--unten { margin: 10px 0 0; }
+.ae-erkl { font-family: var(--font-sans); font-size: 0.86rem; line-height: 1.55; color: var(--text); margin: 8px 0 0; max-width: 680px; }
+.ae-erkl--leise { color: var(--muted); font-size: 0.8rem; }
+.ae-zahl { font-family: var(--font-sans); font-size: 0.82rem; font-variant-numeric: tabular-nums; text-align: right; color: var(--text); }
+.ae-rechts { text-align: right; }
+.ae-nur-breit { display: none; }
+
+/* Balken (grau; rot, sobald die Zeile gewählt ist) */
+.ae-balken { display: block; height: 8px; background: var(--border-lt); }
+.ae-balken i { display: block; height: 100%; background: var(--disabled); }
+.ae-balken.ist-aktiv i { background: var(--primary); }
+
+/* ── Profil ── */
+.ae-rel-liste { border-top: 0.5px solid var(--border-lt); }
+.ae-rel.ae-rel {
+  display: grid; grid-template-columns: minmax(0, 1fr) 96px 44px; column-gap: 10px; align-items: center;
+  width: 100%; min-height: 46px; padding-left: 9px;
+  border-left: 3px solid transparent; border-bottom: 0.5px solid var(--border-lt);
+}
+.ae-rel.ist-offen { border-left-color: var(--primary); background: color-mix(in srgb, var(--primary) 5%, transparent); }
+.ae-rel-name { font-family: var(--font-serif); font-size: 1.06rem; color: var(--text); overflow-wrap: anywhere; }
+.ae-rel.ist-offen .ae-rel-name { font-weight: 700; color: var(--primary); }
+
+.ae-rel-feld {
+  border-left: 3px solid var(--primary);
+  background: color-mix(in srgb, var(--primary) 5%, transparent);
+  padding: 6px 12px 12px 9px;
+  border-bottom: 0.5px solid var(--border-lt);
+}
+.ae-bauplan { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 2px; font-family: var(--font-serif); font-size: 1.12rem; color: var(--text); }
+.ae-bauplan-basis { font-weight: 700; }
+.ae-bauplan-platz { border: 1px dashed var(--primary); border-radius: var(--radius); padding: 1px 8px; color: var(--primary); font-family: var(--font-sans); font-size: 0.74rem; font-weight: 600; letter-spacing: 0.04em; }
+.ae-bauplan-fuell { color: var(--muted); font-style: italic; }
+.ae-bauplan small { font-family: var(--font-sans); font-size: 0.72rem; color: var(--muted); margin-left: 4px; }
+
+.ae-kol-kopf, .ae-kol.ae-kol { display: grid; grid-template-columns: minmax(0, 1fr) 96px 44px; column-gap: 10px; align-items: center; width: 100%; }
+.ae-kol-kopf { font-family: var(--font-sans); font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-top: 12px; padding-bottom: 3px; border-bottom: 0.5px solid var(--border); }
+.ae-kol.ae-kol { min-height: 44px; border-bottom: 0.5px solid var(--border-lt); }
+.ae-kol-wort { font-family: var(--font-serif); font-size: 1.08rem; color: var(--text); overflow-wrap: anywhere; }
+.ae-kol-wort small { font-family: var(--font-sans); font-size: 0.74rem; color: var(--muted); }
+.ae-kol.ist-offen .ae-kol-wort { font-weight: 700; color: var(--primary); }
+.ae-kol-auf { padding: 6px 0 10px; border-bottom: 0.5px solid var(--border-lt); }
+.ae-kol-zahlen { font-family: var(--font-sans); font-size: 0.78rem; line-height: 1.5; color: var(--muted); margin: 0 0 4px; }
+
+/* ── Filter (Karte, Belege): eine Zeile, seitlich wischbar ── */
+.ae-chips { display: flex; gap: 20px; margin: 0 0 8px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; border-bottom: 0.5px solid var(--border-lt); }
+.ae-chips::-webkit-scrollbar { display: none; }
+.ae-chip.ae-chip { flex: none; min-height: 44px; min-width: 44px; text-align: center; font-family: var(--font-sans); font-size: 0.86rem; color: var(--muted); border-bottom: 2px solid transparent; }
+.ae-chip[aria-pressed="true"] { color: var(--primary); font-weight: 600; border-bottom-color: var(--primary); }
+
+/* ── Karte ── */
+.ae-karte { display: block; width: 100%; height: auto; cursor: pointer; touch-action: manipulation; }
+.ae-karte text { font-family: var(--font-sans); font-size: 10px; fill: var(--muted); }
+.ae-karte .ae-karte-ecke { font-size: 9.5px; font-style: italic; }
+.ae-karte-raster { stroke: var(--border-lt); stroke-width: 0.6; }
+.ae-karte-achse { stroke: var(--border); stroke-width: 0.9; }
+.ae-pkt { fill: var(--primary); fill-opacity: 0.8; }
+.ae-pkt--aus { fill: var(--disabled); fill-opacity: 0.45; }
+.ae-pkt-g { outline: none; }
+.ae-pkt-g.ist-gewaehlt .ae-pkt { fill-opacity: 1; stroke: var(--text); stroke-width: 1.4; }
+.ae-karte .ae-karte-name { font-family: var(--font-serif); font-size: 12px; fill: var(--text); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.ae-pkt-g.ist-gewaehlt .ae-karte-name { font-weight: 700; fill: var(--primary); }
+/* Punkte ohne festen Namen zeigen ihn erst bei Hover, Fokus oder Auswahl. */
+.ae-karte .ae-karte-name--schwebend { display: none; }
+.ae-pkt-g.ist-gewaehlt .ae-karte-name--schwebend,
+.ae-pkt-g:focus-visible .ae-karte-name--schwebend { display: block; }
+@media (hover: hover) {
+  .ae-pkt-g:hover .ae-karte-name--schwebend { display: block; }
+  .ae-pkt-g:hover .ae-pkt { fill-opacity: 1; }
+}
+
+/* Auswahl (Karte): Kennzahlen und Belege des gewählten Punkts */
+.ae-wahl { border-left: 3px solid var(--primary); background: color-mix(in srgb, var(--primary) 5%, transparent); padding: 10px 12px 12px; margin-top: 8px; }
+.ae-wahl h3 { font-family: var(--font-serif); font-size: 1.15rem; font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
+.ae-wahl-rel { font-family: var(--font-sans); font-size: 0.78rem; color: var(--muted); margin-top: 1px; }
+.ae-wahl-zahlen { display: flex; flex-wrap: wrap; column-gap: 22px; row-gap: 4px; margin: 8px 0 4px; }
+.ae-wahl-zahlen div { display: flex; flex-direction: column-reverse; }
+.ae-wahl-zahlen dd { font-family: var(--font-sans); font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
+.ae-wahl-zahlen dt { font-family: var(--font-sans); font-size: 0.68rem; color: var(--muted); }
+
+/* ── Wandel ── */
+.ae-zeit-zeile, .ae-zeit-zeile.ae-zeit-zeile { display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 8px; align-items: center; width: 100%; }
+button.ae-zeit-zeile { min-height: 44px; border-bottom: 0.5px solid var(--border-lt); }
+.ae-zeit-zeile--achse { min-height: 18px; border-bottom: 0.5px solid var(--border); }
+.ae-zeit-zeile--dichte { padding: 6px 0 2px; }
+.ae-zeit-wort { font-family: var(--font-serif); font-size: 0.98rem; color: var(--text); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ae-zeit-zeile.ist-offen .ae-zeit-wort { font-weight: 700; color: var(--primary); }
+.ae-zeit-wort--klein { font-family: var(--font-sans); font-size: 0.66rem; color: var(--muted); white-space: normal; line-height: 1.2; }
+.ae-zeit-felder { display: grid; gap: 1px; height: 20px; }
+.ae-zeit-felder i { display: block; background: var(--primary); }
+.ae-zeit-felder i.ist-leer { background: none; border-bottom: 1px dotted var(--border); }
+.ae-zeit-zeile--achse .ae-zeit-felder { height: auto; }
+.ae-zeit-jahr { font-family: var(--font-sans); font-size: 0.66rem; color: var(--muted); white-space: nowrap; }
+.ae-zeit-felder--dichte { height: 24px; align-items: end; }
+.ae-zeit-felder--dichte i { background: var(--disabled); }
+.ae-zeit-auf { font-family: var(--font-sans); font-size: 0.8rem; line-height: 1.5; color: var(--text); padding: 8px 0 10px 11px; border-left: 3px solid var(--primary); border-bottom: 0.5px solid var(--border-lt); }
+.ae-zeit .ae-anm { margin-top: 14px; }
+
+.ae-register { margin-top: 8px; }
+.ae-reg { display: grid; grid-template-columns: minmax(0, 1fr) 110px; column-gap: 12px; row-gap: 2px; align-items: center; padding: 8px 0; min-height: 44px; border-bottom: 0.5px solid var(--border-lt); }
+.ae-reg-name { font-family: var(--font-serif); font-size: 1.04rem; color: var(--text); overflow-wrap: anywhere; }
+.ae-reg-wert { grid-column: 1; font-family: var(--font-sans); font-size: 0.74rem; color: var(--primary); font-variant-numeric: tabular-nums; }
+.ae-reg-skala { grid-column: 2; grid-row: 1 / span 2; position: relative; }
+.ae-reg-skala::after { content: ''; position: absolute; top: -4px; bottom: -4px; left: var(--eins); width: 1.5px; background: var(--text); }
+.ae-register .ae-anm { margin-top: 14px; }
+
+/* ── Belege als Keyword-in-Context ── */
+.ae-kw.ae-kw {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); column-gap: 6px; align-items: center;
+  width: 100%; min-height: 44px;
+  font-family: var(--font-serif); font-size: 1rem; white-space: nowrap;
+  border-bottom: 0.5px solid var(--border-lt);
+}
+.ae-kw-l { display: flex; justify-content: flex-end; overflow: hidden; color: var(--muted); }
+.ae-kw-l > span { flex: none; }
+.ae-kw-k { font-weight: 700; color: var(--primary); }
+.ae-kw-r { overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+.ae-kw-ohne { grid-column: 1 / -1; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+.ae-kw b, .ae-satz b { font-weight: 700; color: var(--text); border-bottom: 1.5px solid var(--accent); }
+.ae-kw-voll { padding: 8px 0 12px 11px; border-left: 3px solid var(--primary); border-bottom: 0.5px solid var(--border-lt); }
+.ae-satz { font-family: var(--font-serif); font-size: 1.04rem; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; }
+.ae-satz strong { color: var(--primary); }
+.ae-quelle { font-family: var(--font-sans); font-size: 0.72rem; color: var(--muted); margin-top: 4px; overflow-wrap: anywhere; }
+.ae-kw-status { font-family: var(--font-sans); font-size: 0.8rem; color: var(--muted); padding: 12px 0; }
+
+/* ── Anmerkungen (Klappboxen im Muster .test-footnote) ── */
+.ae-anm-gruppe { margin-top: 24px; max-width: 680px; }
+.ae-anm.ae-anm { margin: 0; border-top: 0.9px solid var(--border); }
+.ae-anm-gruppe .ae-anm:last-child { border-bottom: 0.5px solid var(--border-lt); }
+.ae-anm .test-footnote-toggle { min-height: 44px; padding: 12px 0; gap: 10px; text-align: left; }
+.ae-anm .test-footnote-body { padding: 0 0 14px; border-bottom: none; }
+.ae-anm .test-footnote-body p { font-family: var(--font-sans); font-size: 0.82rem; line-height: 1.6; color: var(--muted); margin-bottom: 8px; }
+.ae-anm .test-footnote-body strong { color: var(--text); font-weight: 600; }
+.ae-glossar { display: flex; flex-direction: column; gap: 10px; }
+.ae-glossar dt { font-family: var(--font-serif); font-weight: 700; font-size: 0.9rem; color: var(--text); margin-bottom: 2px; }
+.ae-glossar dd { font-family: var(--font-sans); font-size: 0.82rem; line-height: 1.55; color: var(--muted); }
+
+/* ── Fuß: Blättern und Rückweg ins Spiel ── */
+.ae-fuss { margin-top: 28px; }
+.ae-blaettern { display: flex; justify-content: space-between; gap: 16px; border-top: 0.9px solid var(--border); }
+.ae-blaettern button.ae-blaettern-knopf, .ae-blaettern button { min-height: 44px; font-family: var(--font-serif); font-size: 1.02rem; color: var(--primary); overflow-wrap: anywhere; }
+.ae-blaettern button:last-child { text-align: right; }
+@media (hover: hover) {
+  .ae-blaettern button:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .ae-kol:hover .ae-kol-wort, .ae-rel:hover .ae-rel-name, .ae-zeit-zeile:hover .ae-zeit-wort,
+  .ae-chip:hover, .ae-reiter-knopf:hover { color: var(--primary); }
+  .ae-kw:hover .ae-kw-l, .ae-kw:hover .ae-kw-r { color: var(--text); }
+}
+
+/* ── Breit (≥ 1000px): Liste und Auswahl nebeneinander ── */
+@media (min-width: 1000px) {
+  .archiv-page--eintrag .test-wrapper { max-width: 1120px; }
+  .ae-reiter { gap: 32px; margin-top: 20px; }
+  .ae-nur-breit { display: block; }
+
+  .ae-zweispaltig { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 48px; align-items: start; }
+  .ae-zweispaltig--karte { grid-template-columns: minmax(0, 13fr) minmax(0, 7fr); column-gap: 40px; }
+  .ae-zweispaltig--wandel { grid-template-columns: minmax(0, 13fr) minmax(0, 7fr); column-gap: 48px; }
+  .ae-zweispaltig > * { min-width: 0; }
+
+  /* Profil: rechts steht das Erklärfeld frei, die rote Marke trägt die Liste links. */
+  .ae-zweispaltig .ae-rel-feld { border: none; background: none; padding: 0; position: sticky; top: 60px; }
+  .ae-zweispaltig .ae-bauplan { margin-top: 10px; font-size: 1.3rem; }
+  .ae-kol-kopf, .ae-kol.ae-kol { grid-template-columns: minmax(0, 1fr) 130px 64px 56px 56px; column-gap: 14px; }
+
+  /* Karte: Filter als Liste in der Seitenspalte. */
+  .ae-chips { flex-wrap: wrap; column-gap: 22px; row-gap: 0; overflow: visible; white-space: normal; }
+  .ae-chip.ae-chip { min-height: 36px; }
+  .ae-zweispaltig--karte .ae-chips { flex-direction: column; flex-wrap: nowrap; gap: 0; border-bottom: none; border-top: 0.5px solid var(--border-lt); margin-top: 6px; }
+  .ae-zweispaltig--karte .ae-chip.ae-chip { text-align: left; min-height: 38px; border-bottom: 0.5px solid var(--border-lt); border-left: 3px solid transparent; padding-left: 9px; font-family: var(--font-serif); font-size: 1.02rem; color: var(--text); }
+  .ae-zweispaltig--karte .ae-chip[aria-pressed="true"] { border-left-color: var(--primary); border-bottom-color: var(--border-lt); background: color-mix(in srgb, var(--primary) 5%, transparent); color: var(--primary); font-weight: 700; }
+  .ae-wahl { margin-top: 16px; }
+
+  .ae-zeit-zeile, .ae-zeit-zeile.ae-zeit-zeile { grid-template-columns: 160px minmax(0, 1fr); column-gap: 12px; }
+  button.ae-zeit-zeile { min-height: 38px; }
+  .ae-zeit-felder { height: 22px; gap: 2px; }
+  .ae-zeit-felder--dichte { height: 30px; }
+  .ae-register { margin-top: 0; }
+
+  .ae-kw.ae-kw { min-height: 40px; column-gap: 10px; font-size: 1.04rem; }
+  .ae-kol.ae-kol { min-height: 40px; }
+  .ae-rel.ae-rel { grid-template-columns: minmax(0, 1fr) 120px 44px; }
+}
 
 /* ── Mobil (<768px): eigener Scroll-Container ──────────────────
    dictionary.css macht .test-page auf Mobil zu height:100dvh; overflow:hidden
@@ -232,6 +349,13 @@
     overscroll-behavior-y: contain;
     padding: 4px 20px calc(16px + var(--tabbar-reserve));
   }
+
+  /* Eintragsansicht: Kopfleiste steht fest, der Eintrag scrollt darunter. Kein
+     Buchstabenregister, deshalb symmetrische Ränder (die 38px weiter unten
+     gelten nur der Liste). */
+  .archiv-page .av-detail-kopf { flex-shrink: 0; padding-inline: 20px; }
+  .archiv-page .av-scroll.av-scroll--detail { padding: 0 20px calc(24px + var(--tabbar-reserve)); }
+  .ae-reiter, .ae-chips { margin-inline: -20px; padding-inline: 20px; }
 
   /* Suchfeld bleibt oben stehen, nur die Liste scrollt. Horizontaler Abstand
      als MARGIN (nicht padding) – so wandert das absolut positionierte Lupen-
@@ -343,6 +467,7 @@
    scrollt → Register per position:sticky, aktiver Buchstabe mit Goldring. */
 @media (min-width: 768px) {
   .av-scroll { position: relative; padding-left: 56px; }
+  .av-scroll.av-scroll--detail { padding-left: 0; } /* Eintrag hat kein Register */
   .av-rail-bubble { display: none; } /* keine Blase am Desktop (Maus, kein Scrubbing) */
 
   .av-rail {

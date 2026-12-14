@@ -265,6 +265,37 @@ function stmts() {
         ORDER BY logDice DESC
         LIMIT ?
       `),
+      // Archiv-Eintrag (fetchBeziehungsProfil): Verteilung nach Beziehung über alle
+      // Zeilen des Lemmas (idx_lemma_pos) und die stärksten Kollokatoren je
+      // Beziehung (idx_collocations_lookup-Präfix, Sortierung über die Treffer).
+      profilRelationen: database.prepare(`
+        SELECT relation, MIN(relation_description) AS d,
+               SUM(frequency >= ?) AS n, SUM(frequency) AS f
+        FROM collocations
+        WHERE lemma = ? AND pos = ?
+        GROUP BY relation
+      `),
+      profilTop: database.prepare(`
+        SELECT dep_lemma, dep_pos, prep, relation_description, frequency, logDice
+        FROM collocations
+        WHERE lemma = ? AND pos = ? AND relation = ? AND frequency >= ? AND dep_pos != 'Pronomen'
+        ORDER BY frequency * logDice DESC
+        LIMIT ?
+      `),
+      // Verlauf je Jahrzehnt (fetchKollokatorVerlauf). `pos` und `freq` gibt es in
+      // `zeitreise` erst ab v2.
+      // Geprüft wird an den Spalten selbst, nicht am Schema-Etikett: Fehlt eine,
+      // entfällt nur der Verlauf – ein Fehler beim Vorbereiten risse sonst alle
+      // Abfragen dieser Datei mit.
+      verlauf: (() => {
+        const spalten = new Set(database.prepare(`PRAGMA table_info(zeitreise)`).all().map((c) => c.name))
+        if (!['pos', 'freq', 'score', 'jahrzehnt'].every((c) => spalten.has(c))) return null
+        return database.prepare(`
+          SELECT dep_lemma, dep_pos, jahrzehnt, freq, score
+          FROM zeitreise
+          WHERE lemma = ? AND pos = ? AND jahrzehnt >= ?
+        `)
+      })(),
       // Registerprofil (server/register.js). Beide Statements gibt es nur ab v2 —
       // `lemma_corpus_freq` ist eine v2-Tabelle.
       lemmaKorpusFreq: schema() === 'v2'
@@ -1190,6 +1221,168 @@ export function fetchSecondaryCollocates(lemma, pos = 'Substantiv', {
     }
   }
   return out
+}
+
+// ── Archiv-Eintrag: Profil nach Beziehung und Verlauf über die Jahrzehnte ────
+
+/** Beziehungen unter diesem Anteil an allen Verbindungen bleiben im Profil weg (Splitter wie ~PRED mit 8 Belegen). */
+const PROFIL_MIN_ANTEIL = 0.005
+const VERLAUF_AB = 1800
+const VERLAUF_MIN_JAHRZEHNTE = 4
+
+/**
+ * Darf dieser Kollokator im Archiv-Eintrag erscheinen? Dieselben Regeln wie in
+ * der Rangfolge des Spiels (kollokatorRangfolge): keine Funktionswörter, keine
+ * Hilfsverben, kein Gerichts- und Patentjargon, dazu die Korrekturschicht.
+ * @returns {{ lemma: string, pos: string } | null}
+ */
+function archivKollokator(basisLow, depLemma, depPos) {
+  if (!KOLLOKATOR_POS.has(depPos)) return null
+  const k = String(depLemma).toLowerCase()
+  if (FUNKTIONSWOERTER.has(k) || k === basisLow) return null
+  if (istVersteckterAux(depLemma, depPos)) return null
+  if (stmts().rangQuellen && istFachsprache(quellenVon(depLemma))) return null
+  return korrigiere(basisLow, depLemma, depPos)
+}
+
+const anzeigeForm = (lemma, pos) =>
+  schreibweise(lemma, pos, schema() === 'v2' ? { istOrtsadjektiv } : {})
+
+/**
+ * Profil eines Lemmas nach grammatischer Beziehung (Archiv-Eintrag, Reiter
+ * „Profil“ und „Karte“): je Beziehung ihr Anteil an allen erfassten Verbindungen
+ * und die stärksten Kollokatoren.
+ *
+ * Sortiert wird nach Häufigkeit × logDice wie im Spiel, nicht nach logDice
+ * allein: Reines logDice holt seltene Zufallstreffer nach oben, reine Häufigkeit
+ * Allerweltswörter („haben“). Beide Kennzahlen gehen einzeln an die Anzeige.
+ *
+ * `total` ist die Summe ALLER erfassten Frequenzen des Lemmas, also derselbe
+ * Nenner wie in fetchSyntagmaticPatterns. `n` zählt die Kollokatoren ab `minFreq`.
+ *
+ * @returns {{ total: number, relationen: Array<{
+ *   code, name, n, frequency, anteil, stellung,
+ *   top: Array<{ kollokator, pos, prep, muster, frequency, logDice, anteil }>
+ * }> }}
+ */
+export function fetchBeziehungsProfil(lemma, pos = 'Substantiv', { perRel = 10, minFreq = 5 } = {}) {
+  if (!VALID_POS.has(pos)) return { total: 0, relationen: [] }
+  try {
+    const s = stmts()
+    const low = kanonischesLemma(lemma, pos)
+    const basisLow = String(lemma).toLowerCase()
+    const gruppen = s.profilRelationen.all(minFreq, low, pos)
+    const total = gruppen.reduce((sum, g) => sum + g.f, 0)
+    if (!total) return { total: 0, relationen: [] }
+
+    const relationen = []
+    for (const g of gruppen.sort((a, b) => b.f - a.f)) {
+      if (g.f / total < PROFIL_MIN_ANTEIL) continue
+      const top = []
+      const gesehen = new Set()
+      // Überfragen: Filter und Korrekturschicht greifen erst nach dem LIMIT.
+      for (const r of s.profilTop.all(low, pos, g.relation, minFreq, perRel * 4)) {
+        const kor = archivKollokator(basisLow, r.dep_lemma, r.dep_pos)
+        if (!kor) continue
+        const key = `${kor.lemma.toLowerCase()}|${r.prep || ''}`
+        if (gesehen.has(key)) continue
+        gesehen.add(key)
+        top.push({
+          kollokator: anzeigeForm(kor.lemma, r.dep_pos),
+          pos:        r.dep_pos,
+          prep:       r.prep || '',
+          muster:     kasusBeschriftung(g.relation, r, low, r.relation_description),
+          frequency:  r.frequency,
+          logDice:    Number(r.logDice.toFixed(2)),
+          anteil:     Number((100 * r.frequency / total).toFixed(1)),
+        })
+        if (top.length >= perRel) break
+      }
+      if (!top.length) continue
+      relationen.push({
+        code:      g.relation,
+        // Rückrichtung des Objekts: Der Kasus hängt am jeweiligen Verb, die
+        // Gruppe heißt deshalb neutral; die Zeilen tragen ihr genaues Etikett.
+        name:      g.relation === '~OBJA'
+          ? `ist ${OBJ_NEUTRAL} von`
+          // „Präpositionalphrase (an)“: Die Präposition steht an den Zeilen, nicht an der Gruppe.
+          : kasusBeschriftung(g.relation, {}, low, g.d).replace(/\s*\([^)]*\)$/, ''),
+        n:         g.n,
+        frequency: g.f,
+        anteil:    Number((100 * g.f / total).toFixed(1)),
+        stellung:  REL_POSITION[g.relation] || 'variabel',
+        top,
+      })
+    }
+    return { total, relationen }
+  } catch (err) {
+    logger.warn({ err, lemma, pos }, 'fetchBeziehungsProfil fehlgeschlagen')
+    return { total: 0, relationen: [] }
+  }
+}
+
+/**
+ * Verlauf der Kollokatoren eines Lemmas über die Jahrzehnte (Archiv-Eintrag,
+ * Reiter „Wandel“). `score` in `zeitreise` ist der logDice je Jahrzehnt.
+ *
+ * Ausgewählt werden die Kollokatoren mit dem größten Gewicht (Σ Frequenz ×
+ * logDice), die in mindestens VERLAUF_MIN_JAHRZEHNTE Jahrzehnten belegt sind;
+ * sortiert nach zeitlichem Schwerpunkt, damit alte Verbindungen oben und junge
+ * unten stehen. `dichte` ist die Summe aller Paar-Frequenzen je Jahrzehnt: ohne
+ * sie sähe ein dünn belegtes Jahrzehnt aus wie ein Bedeutungswandel.
+ *
+ * `zeitreise` kennt keine Beziehung, nur das Wortpaar. Für manche Paare (vor
+ * allem Verben) fehlen die Zeilen ganz.
+ *
+ * @returns {{ von: number, bis: number, dichte: Record<number, number>,
+ *   reihen: Array<{ kollokator, pos, mitte, werte: Record<number, [number, number]> }> }}
+ */
+export function fetchKollokatorVerlauf(lemma, pos = 'Substantiv', { limit = 12 } = {}) {
+  const leer = { von: VERLAUF_AB, bis: VERLAUF_AB, dichte: {}, reihen: [] }
+  if (!VALID_POS.has(pos)) return leer
+  try {
+    const s = stmts()
+    if (!s.verlauf) return leer
+    const basisLow = String(lemma).toLowerCase()
+    const rows = s.verlauf.all(kanonischesLemma(lemma, pos), pos, VERLAUF_AB)
+    const dichte = {}
+    const jeWort = new Map()
+    let bis = VERLAUF_AB
+    for (const r of rows) {
+      dichte[r.jahrzehnt] = (dichte[r.jahrzehnt] || 0) + r.freq
+      if (r.jahrzehnt > bis) bis = r.jahrzehnt
+      const key = `${r.dep_lemma}|${r.dep_pos}`
+      let e = jeWort.get(key)
+      if (!e) {
+        e = { lemma: r.dep_lemma, pos: r.dep_pos, werte: {}, gewicht: 0, sum: 0, sumJ: 0 }
+        jeWort.set(key, e)
+      }
+      e.werte[r.jahrzehnt] = [r.freq, Number(r.score.toFixed(1))]
+      e.gewicht += r.freq * r.score
+      e.sum += r.score
+      e.sumJ += r.score * r.jahrzehnt
+    }
+    const reihen = []
+    const gesehen = new Set()
+    const kandidaten = [...jeWort.values()]
+      .filter((e) => Object.keys(e.werte).length >= VERLAUF_MIN_JAHRZEHNTE && e.sum > 0)
+      .sort((a, b) => b.gewicht - a.gewicht)
+    for (const e of kandidaten) {
+      if (reihen.length >= limit) break
+      if (e.lemma.toLowerCase().includes(basisLow)) continue
+      const kor = archivKollokator(basisLow, e.lemma, e.pos)
+      if (!kor) continue
+      const name = anzeigeForm(kor.lemma, e.pos)
+      if (gesehen.has(name.toLowerCase())) continue
+      gesehen.add(name.toLowerCase())
+      reihen.push({ kollokator: name, pos: e.pos, mitte: Math.round(e.sumJ / e.sum), werte: e.werte })
+    }
+    reihen.sort((a, b) => a.mitte - b.mitte)
+    return { von: VERLAUF_AB, bis, dichte, reihen }
+  } catch (err) {
+    logger.warn({ err, lemma, pos }, 'fetchKollokatorVerlauf fehlgeschlagen')
+    return leer
+  }
 }
 
 /**
