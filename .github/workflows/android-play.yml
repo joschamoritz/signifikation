@@ -21,6 +21,11 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Upload-Key und Play-Dienstkonto gehoeren ins Environment "release" (nur
+    # Branch main). Solange sie noch auf Repo-Ebene liegen, greifen die auch
+    # hier – das Environment legt GitHub beim ersten Lauf selbst an.
+    environment:
+      name: release
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -100,7 +105,9 @@ jobs:
         with:
           name: signifikation-${{ env.VERSION_CODE }}.aab
           path: android/app/build/outputs/bundle/release/app-release.aab
-          retention-days: 30
+          # Oeffentliches Repo: jeder angemeldete GitHub-Nutzer kann Artefakte
+          # laden. Kurz halten – fuer den Handupload in die Play Console reicht das.
+          retention-days: 3
 
       # Der allererste Upload einer neuen App muss von Hand in der Play Console
       # passieren (Artefakt von oben). Danach kann der Workflow selbst hochladen.
