@@ -22,22 +22,38 @@ public class IAPPlugin: CAPPlugin, CAPBridgedPlugin {
         updatesTask = Task.detached { [weak self] in
             for await verificationResult in Transaction.updates {
                 if case .verified(let transaction) = verificationResult {
-                    // retainUntilConsumed: Transaction.updates emittiert
-                    // unfertige Transaktionen direkt beim Kaltstart — teils
-                    // bevor die WebView den JS-Listener registriert hat. Ohne
-                    // dieses Flag verwirft Capacitor solche Ereignisse still,
-                    // und Ask-to-Buy-Freigaben gingen verloren.
-                    self?.notifyListeners("transactionUpdate", data: [
+                    self?.meldeTransaktion([
                         "productId":         transaction.productID,
                         "transactionId":     String(transaction.id),
                         "jwsRepresentation": verificationResult.jwsRepresentation,
-                    ], retainUntilConsumed: true)
+                    ])
                 }
             }
         }
     }
 
     deinit { updatesTask?.cancel() }
+
+    // retainUntilConsumed: Transaction.updates emittiert unfertige
+    // Transaktionen direkt beim Kaltstart, teils bevor die WebView den
+    // JS-Listener registriert hat. Ohne das Flag verwirft Capacitor solche
+    // Ereignisse still, und Ask-to-Buy-Freigaben gingen verloren.
+    //
+    // Auf der Bridge-Queue: Capacitor puffert zurueckgehaltene Ereignisse in
+    // nicht threadsicheren NSMutableDictionary/NSMutableArray und leert sie in
+    // addListener, das auf genau dieser Queue laeuft. Aus dem Hintergrund-Task
+    // direkt aufgerufen, konnten beide beim Kaltstart gleichzeitig zugreifen
+    // (Absturz oder verlorenes Ereignis).
+    private func meldeTransaktion(_ data: [String: Any]) {
+        let melde = { [weak self] in
+            self?.notifyListeners("transactionUpdate", data: data, retainUntilConsumed: true)
+        }
+        if let queue = (bridge as? CapacitorBridge)?.dispatchQueue {
+            queue.async(execute: melde)
+        } else {
+            DispatchQueue.main.async(execute: melde)
+        }
+    }
 
     // Verfügbare Produkte von Apple laden
     @objc func getProducts(_ call: CAPPluginCall) {

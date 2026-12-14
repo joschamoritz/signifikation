@@ -357,6 +357,23 @@ export function rejectReasonForPayload(payload, claimedProductId, userId, { allo
   return null
 }
 
+// Ablehnungen, die sich für diese Transaktion nie mehr ändern: widerrufen/erstattet, Familienfreigabe,
+// Umgebung ohne Freigabe (Sandbox ohne IAP_ALLOW_SANDBOX, Xcode-Tests). Das Gerät darf sie abschließen –
+// sonst liefert Transaction.updates sie bei jedem App-Start erneut. Nur für Belege DIESER App und des
+// gemeldeten Produkts; alles, was nach Fälschung oder Client-Fehler aussieht, und ein fremdes
+// appAccountToken (Kauf gehört evtl. einem anderen Konto, nach Kontowechsel einlösbar) bleiben offen.
+// Exportiert für Tests.
+export function abschliessbareAblehnung(payload, claimedProductId) {
+  if (payload.bundleId !== APP_BUNDLE_ID || payload.productId !== claimedProductId) return false
+  if (payload.type !== 'Non-Consumable') return false
+  if (payload.revocationDate != null) return true
+  if (payload.inAppOwnershipType === 'FAMILY_SHARED') return true
+  if (payload.environment !== 'Production') {
+    return !(payload.environment === 'Sandbox' && sandboxAllowed())
+  }
+  return false
+}
+
 // Exportiert für Tests (Cross-Account-Replay-Szenario) und für Google Play
 // (routes/iapPlay.js: transactionId = orderId, kein Original, quelle 'google-play').
 // `weitereIds`: zusätzliche IDs desselben Kaufs, die nur geprüft, nie gespeichert werden (Play: Token-Hash
@@ -420,6 +437,11 @@ router.post('/api/v1/iap/verify', iapVerifyLimiter, requireAuthUser, validate(ia
   const rejectReason = rejectReasonForPayload(payload, productId, userId)
   if (rejectReason) {
     logger.warn({ reason: rejectReason, userId }, 'Apple IAP: Payload abgelehnt')
+    // Endgültig abgelehnt: 200 mit `abschliessen`, damit der Client finish() ruft und Apple die
+    // Transaktion nicht bei jedem Start erneut liefert. Freigeschaltet wird nichts.
+    if (abschliessbareAblehnung(payload, productId)) {
+      return res.json({ success: true, unlocked: false, abschliessen: true })
+    }
     return res.status(400).json({ error: 'Transaktion konnte nicht verifiziert werden' })
   }
 

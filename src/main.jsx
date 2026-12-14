@@ -133,6 +133,13 @@ function renderApp() {
     import('./utils/iapTransactionListener.js')
       .then((m) => m.initIapTransactionListener())
       .catch(() => {})
+    // Push-Token bei jedem Start still auffrischen (nur mit erteilter
+    // Berechtigung, ohne Abfrage) – nicht erst beim Öffnen des Konto-Tabs.
+    if (Capacitor.isNativePlatform()) {
+      import('./hooks/usePushNotifications.js')
+        .then((m) => m.gleichePushAb())
+        .catch(() => {})
+    }
   } catch (err) {
     if (typeof window !== 'undefined' && window.__sigDebugPost) {
       window.__sigDebugPost('error', 'main.jsx', 'renderApp threw: ' + (err?.message || err), err?.stack)

@@ -51,6 +51,15 @@ export function initIapTransactionListener() {
       // freigeschaltet. Dann unfinished lassen, damit Transaction.updates sie
       // nach einem Kontowechsel erneut liefert (Android: unbestaetigt lassen).
       const verifyResult = await res.json().catch(() => ({}))
+      // Endgueltig abgelehnt (widerrufen, Familienfreigabe, Sandbox ohne
+      // Freigabe): abschliessen, damit Apple sie nicht bei jedem Start erneut
+      // liefert. Freigeschaltet ist dabei nichts.
+      if (!verifyResult.unlocked && verifyResult.abschliessen) {
+        await IAP.finishTransaction({ transactionId: data.transactionId }).catch((err) => {
+          logError('iapTransactionListener.finishTransaction', err)
+        })
+        return
+      }
       if (!verifyResult.unlocked) return
 
       // Erst nach der Server-Bestaetigung abschliessen — sonst gilt der Kauf

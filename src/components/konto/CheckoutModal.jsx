@@ -134,6 +134,12 @@ export default function CheckoutModal({ isOpen, onClose, onSuccess }) {
     }
     const data = await res.json().catch(() => ({}))
     if (!res.ok) throw new Error(data.error || 'Freischaltung fehlgeschlagen.')
+    // Endgültig abgelehnt (z. B. Testkauf, den der Server nicht annimmt):
+    // abschließen, damit er nicht bei jedem Start wiederkommt.
+    if (!data.unlocked && data.abschliessen) {
+      await IAP.finishTransaction({ transactionId: result.transactionId }).catch(() => {})
+      throw new Error('Dieser Kauf kann nicht freigeschaltet werden. Bitte wende dich an den Support.')
+    }
     // 200 heißt „verstanden“, nicht „freigeschaltet“: Gehört die Transaktion
     // bereits einem anderen Konto, ist nichts freigeschaltet. Dann NICHT
     // finishTransaction rufen — unfinished bleibt sie in Transaction.updates

@@ -15,6 +15,7 @@ const {
   default: iapRouter,
   deriveAppAccountToken,
   rejectReasonForPayload,
+  abschliessbareAblehnung,
   unlockForUser,
   isEntitlementActive,
   verarbeiteAppStoreBenachrichtigung,
@@ -224,6 +225,43 @@ describe('rejectReasonForPayload (Flag-Verhalten)', () => {
       .toMatch(/Familienfreigabe/)
     expect(rejectReasonForPayload(basePayload({ ...eigenes, inAppOwnershipType: 'PURCHASED' }), VALID_PRODUCT_ID, 'user-x'))
       .toBeNull()
+  })
+})
+
+describe('abschliessbareAblehnung (Transaktion trotz Ablehnung abschließen)', () => {
+  const payload = (overrides = {}) => ({
+    productId: VALID_PRODUCT_ID,
+    type: 'Non-Consumable',
+    bundleId: 'de.signifikation.app',
+    environment: 'Production',
+    transactionId: 'tx-abschluss-test',
+    ...overrides,
+  })
+
+  afterEach(() => { delete process.env.IAP_ALLOW_SANDBOX })
+
+  it('widerrufen, Familienfreigabe und Sandbox ohne Freigabe dürfen abgeschlossen werden', () => {
+    expect(abschliessbareAblehnung(payload({ revocationDate: 1_700_000_000_000, revocationReason: 0 }), VALID_PRODUCT_ID)).toBe(true)
+    expect(abschliessbareAblehnung(payload({ inAppOwnershipType: 'FAMILY_SHARED' }), VALID_PRODUCT_ID)).toBe(true)
+    expect(abschliessbareAblehnung(payload({ environment: 'Sandbox' }), VALID_PRODUCT_ID)).toBe(true)
+    expect(abschliessbareAblehnung(payload({ environment: 'Xcode' }), VALID_PRODUCT_ID)).toBe(true)
+  })
+
+  it('bleibt offen bei gültigem Kauf, freigegebener Sandbox und fremdem Konto', () => {
+    expect(abschliessbareAblehnung(payload(), VALID_PRODUCT_ID)).toBe(false)
+    process.env.IAP_ALLOW_SANDBOX = '1'
+    expect(abschliessbareAblehnung(payload({ environment: 'Sandbox' }), VALID_PRODUCT_ID)).toBe(false)
+    // Fremdes Token: Ablehnung, aber nach Anmeldung am richtigen Konto einlösbar
+    const fremd = payload({ appAccountToken: deriveAppAccountToken('anderer-user') })
+    expect(rejectReasonForPayload(fremd, VALID_PRODUCT_ID, 'user-x')).toMatch(/anderen Account/)
+    expect(abschliessbareAblehnung(fremd, VALID_PRODUCT_ID)).toBe(false)
+  })
+
+  it('schließt nichts ab, was nach fremder App, falschem Produkt oder Typ aussieht', () => {
+    const widerrufen = { revocationDate: 1_700_000_000_000 }
+    expect(abschliessbareAblehnung(payload({ ...widerrufen, bundleId: 'com.example.andere' }), VALID_PRODUCT_ID)).toBe(false)
+    expect(abschliessbareAblehnung(payload(widerrufen), 'de.signifikation.gesamtausgabe.petit')).toBe(false)
+    expect(abschliessbareAblehnung(payload({ ...widerrufen, type: 'Consumable' }), VALID_PRODUCT_ID)).toBe(false)
   })
 })
 

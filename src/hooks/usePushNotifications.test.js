@@ -24,7 +24,7 @@ vi.mock('@capacitor/push-notifications', () => ({ PushNotifications: push }))
 vi.mock('../utils/apiFetch', () => ({ apiFetch: vi.fn() }))
 
 import { apiFetch } from '../utils/apiFetch'
-import { usePushNotifications } from './usePushNotifications'
+import { usePushNotifications, gleichePushAb } from './usePushNotifications'
 
 const json = (body, status = 200) => Promise.resolve({ ok: status < 400, status, json: () => Promise.resolve(body) })
 const subscribeCalls = () => apiFetch.mock.calls.filter(([url]) => url.endsWith('/push/subscribe'))
@@ -79,5 +79,17 @@ describe('usePushNotifications', () => {
     await result.current.subscribe()
     await waitFor(() => expect(result.current.error).toMatch(/iOS-Einstellungen/))
     expect(result.current.requesting).toBe(false)
+  })
+
+  it('frischt das Token beim App-Start ohne Abfrage auf, gleichzeitige Aufrufe teilen sich einen Lauf', async () => {
+    localStorage.setItem('sig-push-subscribed', 'true')
+    push.checkPermissions.mockResolvedValue({ receive: 'granted' })
+
+    const [a, b] = await Promise.all([gleichePushAb(), gleichePushAb()])
+    expect(a).toBe('an')
+    expect(b).toBe('an')
+    await waitFor(() => expect(subscribeCalls()).toHaveLength(1))
+    expect(push.register).toHaveBeenCalledTimes(1)
+    expect(push.requestPermissions).not.toHaveBeenCalled()
   })
 })

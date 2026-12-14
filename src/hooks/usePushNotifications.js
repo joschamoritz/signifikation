@@ -90,6 +90,47 @@ function registerDevice(PushNotifications) {
   });
 }
 
+// Stiller Abgleich: Gilt die Erinnerung als eingeschaltet, wenn das Gerät es
+// sich gemerkt hat ODER der Server ein Abo zum Konto kennt (nach einer
+// Neuinstallation ist der lokale Wert weg)? Dann das Token still auffrischen –
+// aber nur mit erteilter Berechtigung, ohne je zu fragen. Läuft beim App-Start
+// (main.jsx) und beim Öffnen der Einstellungen: Apple empfiehlt die
+// Registrierung bei jedem Start, weil sich das Token ändern kann; der Server
+// löscht ein abgelaufenes Token, und ohne Abgleich fiele die Erinnerung still
+// weg. Gleichzeitige Aufrufe teilen sich einen Lauf.
+// Rückgabe: 'an', 'aus' (Berechtigung entzogen) oder null (kein Abo bekannt).
+let laufenderAbgleich = null;
+
+export function gleichePushAb() {
+  if (!isNative()) return Promise.resolve(null);
+  if (!laufenderAbgleich) {
+    laufenderAbgleich = pushAbgleich().finally(() => { laufenderAbgleich = null; });
+  }
+  return laufenderAbgleich;
+}
+
+async function pushAbgleich() {
+  let wanted = false;
+  try { wanted = localStorage.getItem(STORAGE_KEY) === 'true'; } catch { /* ignore */ }
+  try {
+    const res = await apiFetch(`${API}/push/status`, { credentials: 'include' });
+    if (res.ok) wanted = wanted || Boolean((await res.json()).subscribed);
+  } catch { /* Netzwerkfehler – lokalen Wert behalten */ }
+  if (!wanted) return null;
+
+  const PushNotifications = getPushNotifications();
+  if (!PushNotifications) return null;
+  let perm = null;
+  try { perm = (await PushNotifications.checkPermissions()).receive; } catch { /* Bridge-Fehler */ }
+  if (perm && perm !== 'granted') {
+    try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
+    return 'aus';
+  }
+  try { localStorage.setItem(STORAGE_KEY, 'true'); } catch { /* ignore */ }
+  if (perm === 'granted') registerDevice(PushNotifications).catch(() => {});
+  return 'an';
+}
+
 const DENIED_TEXT_IOS = 'Mitteilungen sind für Signifikation ausgeschaltet. Du kannst sie in den iOS-Einstellungen unter Signifikation › Mitteilungen erlauben.';
 const DENIED_TEXT_ANDROID = 'Benachrichtigungen sind für Signifikation ausgeschaltet. Du kannst sie in den Android-Einstellungen unter Apps › Signifikation › Benachrichtigungen erlauben.';
 const deniedText = () => (platform() === 'android' ? DENIED_TEXT_ANDROID : DENIED_TEXT_IOS);
@@ -128,41 +169,16 @@ export function usePushNotifications() {
     })();
   }, [supported]);
 
-  // Status beim Mount abgleichen (nur auf Native). Gilt als eingeschaltet, wenn
-  // das Gerät es sich gemerkt hat ODER der Server ein Abo zum Konto kennt (nach
-  // einer Neuinstallation ist der lokale Wert weg). Dann das Token still
-  // auffrischen — aber nur mit erteilter Berechtigung; hat jemand Mitteilungen
-  // in den System-Einstellungen abgeschaltet, zeigt der Schalter das ehrlich an.
+  // Status beim Mount abgleichen (nur auf Native, siehe gleichePushAb). Hat
+  // jemand Mitteilungen in den System-Einstellungen abgeschaltet, zeigt der
+  // Schalter das ehrlich an.
   useEffect(() => {
     if (!supported) return;
-
     let cancelled = false;
-
-    async function syncStatus() {
-      let wanted = false;
-      try { wanted = localStorage.getItem(STORAGE_KEY) === 'true'; } catch { /* ignore */ }
-      try {
-        const res = await apiFetch(`${API}/push/status`, { credentials: 'include' });
-        if (res.ok) wanted = wanted || Boolean((await res.json()).subscribed);
-      } catch { /* Netzwerkfehler – lokalen Wert behalten */ }
-      if (cancelled || !wanted) return;
-
-      const PushNotifications = getPushNotifications();
-      if (!PushNotifications) return;
-      let perm = null;
-      try { perm = (await PushNotifications.checkPermissions()).receive; } catch { /* Bridge-Fehler */ }
-      if (cancelled) return;
-      if (perm && perm !== 'granted') {
-        setSubscribed(false);
-        try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
-        return;
-      }
-      setSubscribed(true);
-      try { localStorage.setItem(STORAGE_KEY, 'true'); } catch { /* ignore */ }
-      if (perm === 'granted') registerDevice(PushNotifications).catch(() => {});
-    }
-
-    syncStatus();
+    gleichePushAb().then((stand) => {
+      if (cancelled || stand == null) return;
+      setSubscribed(stand === 'an');
+    });
     return () => { cancelled = true; };
   }, [supported]);
 
