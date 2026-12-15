@@ -7,7 +7,8 @@ import { useActiveSnapCard } from '../hooks/useActiveSnapCard'
 import { useSnapCardNav } from '../hooks/useSnapCardNav'
 import { useScrollPersist } from '../hooks/useScrollPersist'
 import { useSwipeHint } from '../hooks/useSwipeHint'
-import StationDetail from './course/StationDetail'
+import StationDetail, { LoginNotice } from './course/StationDetail'
+import Lektion, { lektionsStufe } from './course/lektion/Lektion'
 import { useCourseStation, openCourseStation, closeCourseStation } from './course/courseRouting'
 import { useGlobalNiveau } from './course/useGlobalNiveau'
 import NiveauSelect from './course/NiveauSelect'
@@ -16,7 +17,7 @@ import { API } from '../config'
 import '../styles/course.css'
 
 // Lernpfad-Stationen laut Kurs-Tab-IA.md (Ebene 1). `apiId` mappt auf die
-// course_stations-Zeile (Backend-Inhalt). Alle fünf Stationen haben seit AP10
+// course_stations-Zeile (Backend-Inhalt). Die Stationen ①–⑤ haben seit AP10
 // interaktiven Content und öffnen die Detailansicht; Druckmaterial für ②–⑤
 // folgt (AP20), die „Üben“-Aufgaben sind aber vollständig.
 // Exportiert für den Konsistenz-Test (K3): die Reihenfolge hier bestimmt die
@@ -74,6 +75,20 @@ export const KURS_MODULES = [
     category: 'Anwendung',
     definition: 'Eigene Fragestellung in einem kleinen Beispielkorpus – eine Behauptung am echten Beleg prüfen.',
   },
+  {
+    // Erste Station in der neuen Bauart (Sehen, Entdecken, Üben, Anwenden).
+    // Steht am Ende, solange die übrigen nicht umgebaut sind: Arbeitsblätter und
+    // ausgelieferte App-Versionen nennen die Nummern ① bis ⑤.
+    id: 'haeufig-und-fest',
+    apiId: 'haeufig-und-fest',
+    lektion: true,
+    glyph: '⑥',
+    marginalia: 'KORP.',
+    title: 'Häufig und fest',
+    ipa: '[ˈhɔɪ̯fɪç ʊnt ˈfɛst]',
+    category: 'Korpus',
+    definition: 'Was macht ein Paar stark? Auf einer Karte ablesen, wie oft zwei Wörter zusammenstehen und wie eng sie zusammengehören.',
+  },
 ]
 
 function KursTab({ gesamtausgabe = false, loggedIn = false, onNavigateToKonto }) {
@@ -116,7 +131,10 @@ function KursTab({ gesamtausgabe = false, loggedIn = false, onNavigateToKonto })
   }, [loggedIn, stationId])
 
   const progressFor = useCallback(
-    (apiId) => summary.find((s) => s.stationId === apiId && s.level === niveau) ?? null,
+    (mod) => {
+      const stufe = mod.lektion ? lektionsStufe(niveau) : niveau
+      return summary.find((s) => s.stationId === mod.apiId && s.level === stufe) ?? null
+    },
     [summary, niveau],
   )
 
@@ -136,6 +154,16 @@ function KursTab({ gesamtausgabe = false, loggedIn = false, onNavigateToKonto })
     // Folgestation im Lernpfad (für den Abschluss-Sprung jeder Station).
     const idx = KURS_MODULES.findIndex((m) => m.apiId === stationId)
     const next = idx >= 0 ? KURS_MODULES[idx + 1] : null
+    if (KURS_MODULES[idx]?.lektion) {
+      return (
+        <Lektion
+          stationId={stationId}
+          niveau={niveau}
+          onBack={closeCourseStation}
+          loginHinweis={<LoginNotice onNavigateToKonto={onNavigateToKonto} />}
+        />
+      )
+    }
     return (
       <StationDetail
         stationId={stationId}
@@ -183,7 +211,7 @@ function KursTab({ gesamtausgabe = false, loggedIn = false, onNavigateToKonto })
 
             {KURS_MODULES.map((mod, idx) => {
               const isFirst = idx === 0 // Schmuck-Initiale wie auf der Spielmodi-Startseite
-              const prog = loggedIn ? progressFor(mod.apiId) : null
+              const prog = loggedIn ? progressFor(mod) : null
               const started = prog && prog.attempted > 0 && prog.total > 0
               return (
                 <li key={mod.id} className={`test-entry${isFirst ? ' test-drop-cap' : ''}`}>
@@ -217,7 +245,7 @@ function KursTab({ gesamtausgabe = false, loggedIn = false, onNavigateToKonto })
                           : !summaryReady
                             ? 'Lädt …'
                             : started
-                              ? `${prog.solved}/${prog.total} gelöst`
+                              ? mod.lektion ? `${prog.done}/${prog.total} geschafft` : `${prog.solved}/${prog.total} gelöst`
                               : 'Bereit.'}
                       </span>
                       <button

@@ -43,6 +43,8 @@ export default defineConfig({
       ADMIN_KEY: process.env.ADMIN_KEY || 'dev-only',
       // Admin- und Anmelde-Limit für den seriellen Lauf anheben (wirkt nur außerhalb von production)
       E2E_LOCKERE_LIMITS: '1',
+      // Anmeldung per Kopfzeile x-dev-user-id (kurs-station.spec.js); in production wirkungslos
+      ALLOW_DEV_AUTH: '1',
     },
   },
 })

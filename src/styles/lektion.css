@@ -1,0 +1,339 @@
+/* ============================================================
+   Kursstationen in der neuen Bauart (components/course/lektion/)
+   Rahmen und Kopfzeile kommen aus course.css (.course-detail, .course-topbar).
+   ============================================================ */
+
+.lektion {
+  /* Text in Rot und Gold braucht auf kleinen Größen mehr Kontrast als die
+     Flächentöne --primary (dunkel) und --accent-dk (hell) hergeben. */
+  --lek-rot: var(--primary);
+  --lek-gold: #85621f;
+  max-width: 480px;
+  margin-inline: auto;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--text);
+}
+[data-theme="dark"] .lektion {
+  --lek-rot: #e2564f;
+  --lek-gold: var(--accent);
+}
+
+.lektion button {
+  background: none;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.lektion button:disabled { cursor: default; }
+.lektion :focus-visible { outline: 2px solid var(--lek-rot); outline-offset: 2px; border-radius: var(--radius-sm); }
+.lektion h3:focus { outline: none; }
+
+/* ── Kopf ──────────────────────────────────────────────────── */
+.lektion .course-topbar { margin-bottom: 0; border-bottom: 0; }
+.lektion .course-topbar-title { font-size: 1.3rem; }
+.lektion .course-topbar-glyph,
+.lektion .course-topbar-progress { color: var(--lek-gold); }
+.lektion .course-topbar-progress { font-size: 13px; font-variant-numeric: tabular-nums; }
+
+.lek-unterzeile { font-style: italic; color: var(--muted); font-size: 0.95rem; }
+.lek-unterzeile span { font: 600 12px var(--font-sans); margin-left: 6px; }
+
+.lek-schritte {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  border-bottom: 3px double var(--border);
+  margin-top: 4px;
+  flex: none;
+}
+.lektion .lek-schritte button {
+  min-height: 44px;
+  font: 600 13px var(--font-sans);
+  color: var(--muted);
+  text-align: center;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -3px;
+  white-space: nowrap;
+}
+.lektion .lek-schritte button[aria-current=step] { color: var(--lek-rot); border-color: var(--lek-rot); }
+.lek-schritte small { font-weight: 400; font-size: 11.5px; }
+
+/* ── Aufgabe ───────────────────────────────────────────────── */
+.lek-koerper { padding: 16px 0 26px; display: flex; flex-direction: column; gap: 16px; }
+.lek-koerper > * { flex: none; }
+.lek-koerper p, .lek-frage { text-wrap: pretty; }
+.lek-rueckplatz, .lek-rueck { scroll-margin-bottom: calc(var(--tabbar-reserve) + 74px); }
+.lek-rueckplatz:empty { display: none; }
+
+.lek-marke {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: 600 11px var(--font-sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--lek-gold);
+}
+.lektion .lek-schalter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: -10px 0;
+  font: 600 13px var(--font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+.lek-schalter i { width: 32px; height: 18px; border: 1px solid var(--muted); border-radius: 9px; position: relative; flex: none; }
+.lek-schalter i::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--muted);
+  top: 2px;
+  left: 2px;
+  transition: left 0.15s;
+}
+.lektion .lek-schalter[aria-checked=true] { color: var(--lek-rot); }
+.lek-schalter[aria-checked=true] i { border-color: var(--lek-rot); background: color-mix(in srgb, var(--lek-rot) 12%, transparent); }
+.lek-schalter[aria-checked=true] i::after { left: 16px; background: var(--lek-rot); }
+
+.lek-frage { font-size: 1.16rem; line-height: 1.45; font-weight: 400; }
+.lek-stichwort { font-size: 2.1rem; font-weight: 700; line-height: 1.1; }
+.lek-stichwort--klein { font-size: 1.7rem; }
+.lek-stichwort > span { font-weight: 400; font-size: 1rem; font-style: italic; color: var(--muted); }
+.lek-klein { font-size: 0.92rem; color: var(--muted); }
+.lek-stapel { display: grid; gap: 10px; }
+.lektion .lek-wort { border-bottom: 1.5px dotted var(--lek-rot); line-height: 1.2; display: inline; }
+
+/* ── Belege ────────────────────────────────────────────────── */
+.lek-beleg { border-left: 3px solid var(--accent); padding: 1px 0 1px 12px; }
+.lek-beleg b, .lek-kwic b { color: var(--lek-rot); }
+.lek-quelle, .lek-quellen { font: 400 12px/1.5 var(--font-sans); color: var(--muted); }
+.lek-beleg .lek-quelle { display: block; margin-top: 2px; }
+.lek-belege { border-top: 1px solid var(--border); }
+.lek-belege h4 { font: 600 12.5px var(--font-sans); color: var(--muted); padding: 8px 0 2px; }
+.lek-kwic {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) 4.7em minmax(0, 1fr);
+  column-gap: 0.35em;
+  align-items: center;
+  min-height: 38px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border-lt);
+  font-size: 1rem;
+  line-height: 1.3;
+}
+.lek-kwic > :first-child { text-align: right; }
+.lek-luecke { height: 1em; background: var(--text); opacity: 0.78; border-radius: 1px; }
+.lek-quellen summary { cursor: pointer; padding: 11px 0; text-decoration: underline; text-underline-offset: 3px; }
+.lek-quellen li { margin-left: 1.1em; }
+
+/* ── Antworten ─────────────────────────────────────────────── */
+.lek-optionen { border-top: 3px double var(--border); border-bottom: 3px double var(--border); }
+.lek-optionen > * + * { border-top: 1px solid var(--border-lt) !important; }
+.lektion .lek-opt {
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 12px;
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+@media (hover: hover) { .lek-opt:hover:not(:disabled) { background-color: var(--surface2); } }
+.lektion .lek-opt[aria-pressed=true] {
+  background: linear-gradient(var(--lek-rot), var(--lek-rot)) 0 0 / 3px 100% no-repeat color-mix(in srgb, var(--lek-rot) 6%, transparent);
+}
+.lektion .lek-opt.ist-richtig { background: linear-gradient(var(--success), var(--success)) 0 0 / 3px 100% no-repeat var(--success-bg); }
+.lektion .lek-opt.ist-falsch { background: none; color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+.lek-opt em { font: 600 12px var(--font-sans); color: var(--success); flex: none; }
+
+.lek-zeile { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 4px 0; }
+.lek-zeile--breit { grid-template-columns: 1fr; padding: 10px 0 4px; }
+.lek-zeile strong { font-size: 1.12rem; }
+.lek-ziele { display: flex; flex-wrap: wrap; gap: 0 4px; }
+.lektion .lek-ziele button {
+  min-height: 44px;
+  padding: 0 10px;
+  font: 500 13.5px var(--font-sans);
+  color: var(--muted);
+  border-bottom: 2px solid var(--border-lt);
+}
+.lektion .lek-ziele button[aria-pressed=true] {
+  color: var(--lek-rot);
+  border-color: var(--lek-rot);
+  background: color-mix(in srgb, var(--lek-rot) 6%, transparent);
+}
+.lektion .lek-ziele button.ist-richtig { color: var(--success); border-color: var(--success); background: var(--success-bg); }
+.lektion .lek-ziele button.ist-falsch { color: var(--muted); border-color: var(--border-lt); background: none; text-decoration: line-through; }
+
+/* ── Tabellen, Listen, Balken ──────────────────────────────── */
+.lek-tabelle { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.lek-tabelle th {
+  font: 600 12.5px var(--font-sans);
+  color: var(--muted);
+  text-align: right;
+  vertical-align: bottom;
+  padding: 4px 0 4px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.lek-tabelle td { text-align: right; vertical-align: top; padding: 6px 0 6px 10px; border-bottom: 1px solid var(--border-lt); }
+.lek-tabelle :is(th, td):first-child { text-align: left; padding-left: 0; }
+.lek-tabelle--links :is(th, td) { text-align: left; }
+.lek-listen { display: grid; grid-template-columns: repeat(3, auto); gap: 12px; }
+.lek-listen h4 { font: 700 1.05rem var(--font-serif); color: var(--lek-rot); border-bottom: 1px solid var(--border); }
+.lek-listen ol { list-style: none; counter-reset: n; }
+.lek-listen li { counter-increment: n; padding: 3px 0; font-size: 1rem; }
+.lek-listen li::before { content: counter(n); margin-right: 5px; font: 400 11.5px var(--font-sans); color: var(--muted); }
+.lek-balken { display: grid; grid-template-columns: auto 1fr auto; gap: 5px 10px; align-items: center; font-size: 1rem; }
+.lek-balken i { height: 9px; min-width: 2px; background: var(--lek-rot); opacity: 0.85; }
+.lek-balken span:nth-child(3n) { font: 500 13px var(--font-sans); font-variant-numeric: tabular-nums; text-align: right; }
+
+/* ── Karte ─────────────────────────────────────────────────── */
+.lek-karte { display: block; width: 100%; height: auto; touch-action: manipulation; }
+.lek-karte text { font-family: var(--font-sans); font-size: 10.5px; fill: var(--muted); }
+.lek-karte .lek-ecke { font-family: var(--font-serif); font-size: 12px; font-style: italic; }
+.lek-raster { stroke: var(--border-lt); stroke-width: 0.7; }
+.lek-achse { stroke: var(--border); stroke-width: 1; }
+.lek-teiler { stroke: var(--accent); stroke-width: 0.9; stroke-dasharray: 3 3; }
+.lek-pkt circle { fill: var(--lek-rot); fill-opacity: 0.8; }
+.lek-karte .lek-pkt text {
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  fill: var(--text);
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+}
+.lek-pkt.ist-gewaehlt circle { fill-opacity: 1; stroke: var(--text); stroke-width: 1.6; }
+.lek-karte .lek-pkt.ist-gewaehlt text { font-weight: 700; fill: var(--lek-rot); }
+.lek-pkt.ist-treffer circle { fill: var(--success); }
+.lek-karte .lek-pkt.ist-treffer text { font-weight: 700; fill: var(--success); }
+.lek-pkt.ist-blass { opacity: 0.42; }
+.lek-pkt.ist-neu { animation: lek-auf 0.35s ease-out; }
+.lek-karte.ist-waehlbar .lek-pkt { cursor: pointer; outline: none; }
+.lek-karte.ist-waehlbar .lek-pkt:focus-visible circle { stroke: var(--text); stroke-width: 2.5; }
+.lek-karte.ist-setzbar { cursor: crosshair; }
+@keyframes lek-auf { from { opacity: 0 } to { opacity: 1 } }
+.lek-werte { font: 500 14px var(--font-sans); min-height: 1.8em; color: var(--muted); }
+.lek-werte strong { font: 700 1.08rem var(--font-serif); color: var(--lek-rot); margin-right: 0.3em; }
+
+/* ── Rückmeldung ───────────────────────────────────────────── */
+.lek-rueck {
+  --ton: var(--warn);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--ton);
+  background: var(--warn-bg);
+}
+.lek-rueck > b:first-child { font: 600 13px var(--font-sans); color: var(--ton); }
+.lek-rueck--gut { --ton: var(--success); background: var(--success-bg); }
+.lek-rueck--loesung { --ton: var(--lek-gold); background: var(--surface2); }
+.lek-koerper .lek-merk {
+  border-top: 3px double var(--border);
+  border-bottom: 3px double var(--border);
+  padding: 14px 0;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+.lek-merk small { display: block; font: 600 11px var(--font-sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--lek-gold); margin-bottom: 4px; }
+
+/* ── Eingaben ──────────────────────────────────────────────── */
+.lek-feld { display: block; font: 600 13px var(--font-sans); color: var(--muted); }
+.lektion :is(textarea, input[type=text]) {
+  width: 100%;
+  background: none;
+  border: 0;
+  border-bottom: 1.5px solid var(--border);
+  border-radius: 0;
+  font: 400 1.1rem/1.6 var(--font-serif);
+  color: var(--text);
+  padding: 6px 0;
+}
+.lektion textarea { resize: vertical; min-height: 6.6em; field-sizing: content; }
+.lektion :is(textarea, input[type=text]):focus { outline: none; border-color: var(--lek-rot); }
+.lektion ::placeholder { color: var(--muted); font-style: italic; opacity: 1; }
+.lek-rechnung { display: flex; align-items: baseline; justify-content: center; gap: 10px; font-size: 1.2rem; }
+.lektion .lek-rechnung input { width: 6em; text-align: center; }
+.lek-formel { display: flex; align-items: center; justify-content: center; gap: 0.35em; padding: 8px 0; font-size: 1.14rem; }
+.lektion sub { font-size: 0.68em; line-height: 0; }
+.lek-bruch { display: inline-grid; text-align: center; line-height: 1.4; }
+.lek-bruch span:first-child { border-bottom: 1.2px solid var(--text); padding: 0 0.3em; }
+.lek-anfaenge { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.lektion .lek-anfaenge button { min-height: 44px; color: var(--lek-rot); font-style: italic; }
+.lek-haken { display: flex; gap: 12px; align-items: flex-start; min-height: 44px; padding: 9px 0; border-bottom: 1px solid var(--border-lt); cursor: pointer; }
+.lek-haken input { width: 20px; height: 20px; accent-color: var(--lek-rot); flex: none; margin-top: 3px; }
+.lektion input[type=range] { display: block; width: 100%; height: 44px; accent-color: var(--lek-rot); cursor: pointer; }
+.lek-pole { display: flex; justify-content: space-between; font: 600 13px var(--font-sans); color: var(--muted); }
+.lek-pole span:nth-child(2) { color: var(--lek-rot); }
+
+.lektion .lek-cta { font-weight: 700; color: var(--lek-rot); min-height: 44px; }
+.lektion .lek-cta:disabled { color: var(--disabled); }
+@media (hover: hover) { .lek-cta:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 4px; } }
+
+/* ── Ende ──────────────────────────────────────────────────── */
+.lek-liste { list-style: none; border-top: 1px solid var(--border); }
+.lek-liste li { border-bottom: 1px solid var(--border-lt); }
+.lektion .lek-liste button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; }
+.lek-liste em { font: 600 13px var(--font-sans); color: var(--success); flex: none; }
+.lek-liste em.ist-offen { color: var(--lek-rot); }
+
+/* ── Fuß und Worterklärung ─────────────────────────────────── */
+/* Desktop: Die Seite scrollt, der Fuß klebt über der schwebenden Reiterleiste.
+   Der Schatten deckt den Inhalt ab, der sonst darunter durchliefe. */
+.lek-fuss {
+  position: sticky;
+  bottom: calc(var(--tabbar-reserve) + 4px);
+  box-shadow: 0 40px 0 var(--bg), 0 var(--tabbar-reserve) 0 4px var(--bg);
+  clip-path: inset(0 0 -200px);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 58px;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+}
+.lektion .lek-fuss button { min-height: 48px; white-space: nowrap; }
+.lektion .lek-leise { color: var(--muted); font-size: 1rem; }
+.lektion .lek-fuss .lek-cta { margin-left: auto; font-size: 1.16rem; }
+.lek-erklaerung {
+  position: sticky;
+  bottom: calc(var(--tabbar-reserve) + 62px);
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--surface2);
+  border-top: 2px solid var(--lek-rot);
+}
+.lektion .lek-erklaerung button { font: 600 13px var(--font-sans); color: var(--muted); min-height: 44px; margin: -9px 0; flex: none; }
+
+/* Mobil scrollt nur der Aufgabenkörper; Kopf und Fuß stehen fest (wie im
+   übrigen Kurs, 699px = MOBILE_BREAKPOINT_PX). */
+@media (max-width: 699px) {
+  .lektion { max-width: none; width: 100%; }
+  .lek-unterzeile, .lek-fuss, .lek-erklaerung { flex: none; }
+  .lek-koerper { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; }
+  .lek-fuss, .lek-erklaerung { position: static; box-shadow: none; }
+  .lek-rueckplatz, .lek-rueck { scroll-margin-bottom: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lek-pkt.ist-neu { animation: none; }
+  .lek-schalter i::after { transition: none; }
+}

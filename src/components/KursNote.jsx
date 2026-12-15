@@ -86,7 +86,7 @@ export default function KursNote({ footnotesClass, loggedIn = false }) {
         )}
       </div>
       <p>
-        Der Kurs ist ein <strong>didaktischer Lernpfad</strong> in fünf Stationen:
+        Der Kurs ist ein <strong>didaktischer Lernpfad</strong> in sechs Stationen:
         von der eigenen Sprachintuition über das Korpus bis zur belegten
         Behauptung. Jede Station verbindet kurze Erklärungen, interaktive Aufgaben
         und — wo vorhanden — fertiges Unterrichtsmaterial.

@@ -14,6 +14,7 @@
  *   GET  /stations                       – Lernpfad-Stationen (geordnet)
  *   GET  /stations/:id                   – Station-Detail (+ Niveaus + Materialarten)
  *   GET  /stations/:id/tasks?level&format– Aufgaben-Items nach Station (+Niveau/Format)
+ *   GET  /stations/:id/lektion?level     – Inhalt einer Station in der neuen Bauart
  *   GET  /stations/:id/materials?level&kind – Material-Liste der Station
  *   GET  /progress                       – kontobezogener Solo-Fortschritt (+ Übersicht)
  *   PUT  /progress/:stationId            – Fortschritt setzen (optional, Solo)
@@ -32,6 +33,7 @@ import {
   validate,
   courseStationIdParamsSchema,
   courseTasksQuerySchema,
+  courseLektionQuerySchema,
   courseMaterialsQuerySchema,
   courseMaterialDownloadParamsSchema,
   courseProgressStationParamsSchema,
@@ -45,6 +47,7 @@ import * as courseStore from '../course/store.js'
 import { makeCorpusAdapter } from '../course/corpusAdapter.js'
 import { resolveItemInteractive } from '../course/resolve.js'
 import { resolveCacheKey, getResolvedTasks, setResolvedTasks } from '../course/resolveCache.js'
+import { getLektion } from '../course/lektion/index.js'
 import logger from '../logger.js'
 
 const router = express.Router()
@@ -137,6 +140,19 @@ router.get(
       logger.error({ err, id: req.params.id }, 'Kurs: Tasks laden fehlgeschlagen')
       serverError(res, err)
     }
+  },
+)
+
+/** GET /stations/:id/lektion – Inhalt einer Station in der neuen Bauart (eine Stufe). */
+router.get(
+  `${BASE}/stations/:id/lektion`,
+  requireAuthUser,
+  validate(courseStationIdParamsSchema, 'params'),
+  validate(courseLektionQuerySchema, 'query'),
+  (req, res) => {
+    const lektion = getLektion(req.params.id, req.query.level)
+    if (!lektion) return res.status(404).json({ error: 'Station nicht gefunden' })
+    res.json(lektion)
   },
 )
 

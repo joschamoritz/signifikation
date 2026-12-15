@@ -106,6 +106,7 @@ const stmts = {
            t.level                                         AS level,
            COUNT(t.id)                                     AS total,
            COALESCE(SUM(CASE WHEN r.correct = 1 THEN 1 END), 0) AS solved,
+           COUNT(CASE WHEN r.task_id IS NOT NULL AND (r.correct = 1 OR r.correct IS NULL) THEN 1 END) AS done,
            COUNT(r.task_id)                                AS attempted
     FROM course_tasks t
     LEFT JOIN course_task_result r
@@ -339,7 +340,8 @@ export const recordTaskResult = db.transaction(({ userId, stationId, taskId, lev
 
 /**
  * Stations-Übersicht je (Station, Niveau): { stationId, level, total, solved,
- * attempted }. Für die Fortschrittsanzeige auf der Kurs-Startseite. LEFT JOIN
+ * done, attempted }. done = gelöst oder als Selbstkontrolle bearbeitet (Schreib-
+ * aufgaben werden nie „solved“). Für die Fortschrittsanzeige auf der Kurs-Startseite. LEFT JOIN
  * → auch Stationen ohne Ergebnis erscheinen (solved/attempted = 0).
  */
 export function getCourseSummary(userId) {
@@ -348,6 +350,7 @@ export function getCourseSummary(userId) {
     level:     r.level,
     total:     r.total,
     solved:    r.solved,
+    done:      r.done,
     attempted: r.attempted,
   }))
 }

@@ -32,7 +32,7 @@ const KIND_META = {
 const KIND_ORDER = ['arbeitsblatt', 'loesung', 'unterrichtsentwurf', 'beamer']
 
 // Stations-Glyph aus order_no (1–5). Detail-Kopf zeigt die richtige Station.
-const STATION_GLYPHS = ['', '①', '②', '③', '④', '⑤']
+const STATION_GLYPHS = ['', '①', '②', '③', '④', '⑤', '⑥']
 
 // Ein-Satz-Lernziel je Station (niveau-übergreifend, daher OHNE logDice-Begriff —
 // gilt auch in der DaZ/SekI-Schnupper-Ansicht von ④/⑤). Keyed auf order_no.
@@ -769,7 +769,7 @@ function MaterialFormatLink({ stationId, material, kindLabel }) {
 
 // ── Login-Hinweis (401, nur per Deep-Link erreichbar) ───────────────────
 // Üben ist frei, braucht aber ein Konto (Fortschritt/Sperre kontobezogen).
-function LoginNotice({ onNavigateToKonto }) {
+export function LoginNotice({ onNavigateToKonto }) {
   return (
     <div className="course-unlock">
       <p className="course-head-category">Kurs</p>

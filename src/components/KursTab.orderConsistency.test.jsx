@@ -10,8 +10,9 @@ import station2 from '../../server/course/content/station-2.js'
 import station3 from '../../server/course/content/station-3.js'
 import station4 from '../../server/course/content/station-4.js'
 import station5 from '../../server/course/content/station-5.js'
+import { LEKTIONEN } from '../../server/course/lektion/index.js'
 
-const SERVER_STATIONS = [station1, station2, station3, station4, station5]
+const SERVER_STATIONS = [station1, station2, station3, station4, station5, ...LEKTIONEN]
   .map((s) => s.station)
   .sort((a, b) => a.orderNo - b.orderNo)
 
