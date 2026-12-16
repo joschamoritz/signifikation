@@ -46,7 +46,7 @@ public class IAPPlugin: CAPPlugin, CAPBridgedPlugin {
     // direkt aufgerufen, konnten beide beim Kaltstart gleichzeitig zugreifen
     // (Absturz oder verlorenes Ereignis).
     private func meldeTransaktion(_ data: [String: Any]) {
-        let melde = { [weak self] in
+        let melde = { [weak self] () -> Void in
             self?.notifyListeners("transactionUpdate", data: data, retainUntilConsumed: true)
         }
         if let queue = (bridge as? CapacitorBridge)?.dispatchQueue {
