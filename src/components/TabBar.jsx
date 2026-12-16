@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { hapticLight, hapticSelection, hapticSelectionStart, hapticSelectionEnd } from '../utils/haptics'
+import { USES_NATIVE_TAB_BAR, setNativeTabHandler, syncNativeTabBar } from '../plugins/nativeTabBar'
+import { useDarkTheme, useModalOpen } from '../hooks/useDocumentFlag'
 import '../styles/tabbar.css'
 
 // Outline-Icons (WhatsApp-/SF-Symbols-Linienstil) – schlanke, klare Striche.
+// `symbol` ist das passende SF Symbol für die native Leiste der iOS-App.
 const TABS = [
   {
     id: 'spielmodi',
     label: 'Spielmodi',
+    symbol: 'house',
     icon: () => (
       <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M3 11.5L12 3l9 8.5"/>
@@ -17,6 +21,7 @@ const TABS = [
   {
     id: 'archiv',
     label: 'Archiv',
+    symbol: 'magnifyingglass',
     // Lupe – Nachschlagen/Suchen, klar unterscheidbar vom Kurs-Buch.
     icon: () => (
       <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -28,6 +33,7 @@ const TABS = [
   {
     id: 'kurs',
     label: 'Kurs',
+    symbol: 'book',
     icon: () => (
       <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M12 4.5C10 3 6 3 3.5 4v14C6 17 10 17 12 18.5c2-1.5 6-1.5 8.5 0V4C18 3 14 3 12 4.5z"/>
@@ -38,6 +44,7 @@ const TABS = [
   {
     id: 'klassenraum',
     label: 'Klassenraum',
+    symbol: 'studentdesk',
     teacherOnly: true,
     icon: () => (
       <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -51,6 +58,7 @@ const TABS = [
   {
     id: 'profil',
     label: 'Konto',
+    symbol: 'person',
     icon: () => (
       <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <circle cx="12" cy="8" r="4"/>
@@ -162,8 +170,7 @@ function useLensDrag({ innerRef, count, onSelect }) {
   }
 }
 
-export default function TabBar({ activeTab, onTabChange, showClassroomTab = false }) {
-  const visibleTabs = TABS.filter((t) => !t.teacherOnly || showClassroomTab)
+function WebTabBar({ visibleTabs, activeTab, onTabChange }) {
   const activeIndex = visibleTabs.findIndex((t) => t.id === activeTab)
   const flat = useScrollEdge()
 
@@ -225,4 +232,37 @@ export default function TabBar({ activeTab, onTabChange, showClassroomTab = fals
       </div>
     </nav>
   )
+}
+
+// iOS-App: Die Leiste zeichnet das System, hier wird nur der Zustand
+// weitergereicht. Sie liegt immer über der WebView, also auch über Dialogen –
+// deshalb blendet sie sich aus, solange einer offen ist.
+function NativeTabBar({ visibleTabs, activeTab, onTabChange }) {
+  const modalOpen = useModalOpen()
+  const dark = useDarkTheme()
+
+  useEffect(() => {
+    setNativeTabHandler(onTabChange)
+    return () => setNativeTabHandler(null)
+  }, [onTabChange])
+
+  useEffect(() => {
+    syncNativeTabBar({
+      tabs: visibleTabs.map(({ id, label, symbol }) => ({ id, label, symbol })),
+      active: activeTab,
+      visible: !modalOpen,
+      dark,
+    })
+  }, [visibleTabs, activeTab, modalOpen, dark])
+
+  // Ansichten ohne Leiste (laufendes Spiel, Kiosk) hängen die Komponente aus
+  useEffect(() => () => syncNativeTabBar({ visible: false }), [])
+
+  return null
+}
+
+export default function TabBar({ activeTab, onTabChange, showClassroomTab = false }) {
+  const Bar = USES_NATIVE_TAB_BAR ? NativeTabBar : WebTabBar
+  const visibleTabs = TABS.filter((t) => !t.teacherOnly || showClassroomTab)
+  return <Bar visibleTabs={visibleTabs} activeTab={activeTab} onTabChange={onTabChange} />
 }

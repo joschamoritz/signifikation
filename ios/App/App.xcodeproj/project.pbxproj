@@ -20,6 +20,7 @@
 		AA1B2C3D4E5F0002AA000002 /* IAPPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1B2C3D4E5F0001AA000001 /* IAPPlugin.swift */; };
 		BB2C3D4E5F6A0002BB000002 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB2C3D4E5F6A0001BB000001 /* MainViewController.swift */; };
 		CC3D4E5F6A7B0002CC000002 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC3D4E5F6A7B0001CC000001 /* SceneDelegate.swift */; };
+		DD4E5F6A7B8C0002DD000002 /* NativeTabBarPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD4E5F6A7B8C0001DD000001 /* NativeTabBarPlugin.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -39,6 +40,7 @@
 		AA1B2C3D4E5F0001AA000001 /* IAPPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IAPPlugin.swift; sourceTree = "<group>"; };
 		BB2C3D4E5F6A0001BB000001 /* MainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
 		CC3D4E5F6A7B0001CC000001 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		DD4E5F6A7B8C0001DD000001 /* NativeTabBarPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeTabBarPlugin.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -77,6 +79,7 @@
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				CC3D4E5F6A7B0001CC000001 /* SceneDelegate.swift */,
 				AA1B2C3D4E5F0001AA000001 /* IAPPlugin.swift */,
+				DD4E5F6A7B8C0001DD000001 /* NativeTabBarPlugin.swift */,
 				BB2C3D4E5F6A0001BB000001 /* MainViewController.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
@@ -188,6 +191,7 @@
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				CC3D4E5F6A7B0002CC000002 /* SceneDelegate.swift in Sources */,
 				AA1B2C3D4E5F0002AA000002 /* IAPPlugin.swift in Sources */,
+				DD4E5F6A7B8C0002DD000002 /* NativeTabBarPlugin.swift in Sources */,
 				BB2C3D4E5F6A0002BB000002 /* MainViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

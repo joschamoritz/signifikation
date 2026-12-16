@@ -1593,6 +1593,8 @@
     background: var(--border-lt);
     overflow: hidden;
   }
+  /* Native iOS-Leiste reicht tiefer als die Web-Pille, die Linie liefe hinter ihr durch */
+  [data-native-tabbar] .course-progress { bottom: var(--tabbar-reserve); }
   .course-progress-fill {
     display: block;
     height: 100%;

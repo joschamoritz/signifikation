@@ -2035,7 +2035,7 @@
 .swipe-hint {
   position: fixed;
   left: 50%;
-  bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--tabbar-reserve) + 14px);
   transform: translateX(-50%);
   z-index: 5;
   margin: 0;
