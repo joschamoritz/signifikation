@@ -6,22 +6,33 @@
  * an die App. In course_tasks steht je Aufgabe nur eine Zeile als Anker für
  * Ergebnisse und Fortschritt (aufgabenZeilen). Ausgelieferte App-Versionen
  * kennen diese Stationen nicht und zeigen sie deshalb auch nicht an.
+ *
+ * orderNo zählt 6 bis 11 in der Reihenfolge, in der die Stationen entstanden sind.
+ * Welche Nummer die App zeigt, steht in KursTab.jsx (KURS_MODULES).
  */
 
+import bauplaene from './bauplaene.js'
+import ersteWortpaare from './erste-wortpaare.js'
 import haeufigUndFest from './haeufig-und-fest.js'
+import imKorpus from './im-korpus.js'
+import werkstatt from './werkstatt.js'
+import wortpaare from './wortpaare.js'
 
-export const LEKTIONEN = [haeufigUndFest]
+export const LEKTIONEN = [haeufigUndFest, wortpaare, bauplaene, imKorpus, werkstatt, ersteWortpaare]
 
-/** Stufen mit eigenem Inhalt. DaZ ist hier eine zuschaltbare Hilfe, keine Stufe. */
-export const LEKTION_STUFEN = ['SekI', 'SekII', 'LK']
+/**
+ * Stufen, zu denen eine Station Aufgaben hat. Bei ① bis ⑤ sind das Sek I, Sek II
+ * und LK; DaZ ist dort eine zuschaltbare Hilfe. Nur der Einstieg hat die Stufe DaZ.
+ */
+export const stufenVon = (lektion) => ['DaZ', 'SekI', 'SekII', 'LK'].filter((s) => lektion.aufgaben[s])
 
 // course_tasks.format kennt nur F1–F5 (CHECK in Migration 0017). Die Spalte
 // dient hier nur der groben Einordnung, maßgeblich ist `typ`.
-const FORMAT = { zuordnen: 'F1', wahl: 'F3', text: 'F4', regler: 'F5', rechnen: 'F5', karte: 'F5', setzen: 'F5' }
+const FORMAT = { zuordnen: 'F1', wahl: 'F3', text: 'F4', regler: 'F5', rechnen: 'F5', karte: 'F5', setzen: 'F5', finden: 'F2', ersetzen: 'F2', bauen: 'F2' }
 
 /** Aufgaben einer Lektion in der Form, die seed.js#itemToColumns erwartet. */
 export function aufgabenZeilen(lektion) {
-  return LEKTION_STUFEN.flatMap((level) => lektion.aufgaben[level].map((a) => ({
+  return stufenVon(lektion).flatMap((level) => lektion.aufgaben[level].map((a) => ({
     id: a.id,
     level,
     format: FORMAT[a.typ],
@@ -31,19 +42,20 @@ export function aufgabenZeilen(lektion) {
   })))
 }
 
-/** Auslieferung einer Stufe oder null, wenn die Station keine Lektion ist. */
+/** Auslieferung einer Stufe oder null, wenn es die Station oder die Stufe nicht gibt. */
 export function getLektion(id, level) {
   const lektion = LEKTIONEN.find((l) => l.station.id === id)
-  if (!lektion) return null
-  const { station, unterzeile, glossar, merksatz, sehen, partner, quelle, aufgaben } = lektion
+  if (!lektion?.aufgaben[level]) return null
+  const { station, unterzeile, glossar, merksatz, sehen, partner, nachschlagen, quelle, aufgaben } = lektion
   return {
     station: { id: station.id, orderNo: station.orderNo, title: station.title, unterzeile },
     level,
     glossar,
     merksatz: merksatz[level],
-    sehen: { ...sehen, einstieg: sehen.einstieg[level], zusatz: sehen.zusatz[level] },
+    sehen: sehen && { ...sehen, einstieg: sehen.einstieg[level], zusatz: sehen.zusatz[level] },
     partner,
-    quelle,
+    nachschlagen,
+    quelle: typeof quelle === 'string' ? quelle : quelle[level],
     aufgaben: aufgaben[level],
   }
 }

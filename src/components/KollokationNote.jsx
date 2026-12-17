@@ -22,7 +22,7 @@ export default function KollokationNote({ footnotesClass }) {
         aneinander gebunden sind — unabhängig davon, wie häufig jedes für sich
         vorkommt. Je höher der Wert, desto charakteristischer die Verbindung
         (theoretisches Maximum: 14). Die Daten stammen aus einem eigenen
-        Wortprofil<sup>3</sup>, berechnet aus rund 2,2 Milliarden Textwörtern
+        Wortprofil<sup>3</sup>, berechnet aus rund 3,45 Milliarden Textwörtern
         freier deutschsprachiger Korpora.
       </p>
       <p>

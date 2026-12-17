@@ -1617,3 +1617,35 @@
     transition: none;
   }
 }
+
+/* Stufenliste im Erklärtext: gleiche Schrift wie die Absätze drumherum. */
+.course-note-levels { margin-bottom: 0.9em; font-family: var(--font-serif); font-size: 0.875rem; line-height: 1.7; }
+
+/* ── Arbeitsblätter (Material.jsx) ─────────────────────────── */
+.kurs-material { padding: 14px 0 28px; font-family: var(--font-serif); font-size: 1.02rem; line-height: 1.55; color: var(--text); }
+.kurs-material > p { text-wrap: pretty; margin-bottom: 14px; }
+.kurs-material-themen { list-style: none; margin-top: 18px; border-top: 3px double var(--border); border-bottom: 3px double var(--border); }
+.kurs-material-themen > li { padding: 12px 0; }
+.kurs-material-themen > li + li { border-top: 1px solid var(--border-lt); }
+.kurs-material-themen h3 { font: 700 1.15rem/1.3 var(--font-serif); }
+.kurs-material-themen h3 button {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: none;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.kurs-material-themen h3 button::after { content: '+'; font: 500 18px var(--font-sans); color: var(--primary); }
+.kurs-material-themen h3 button[aria-expanded=true]::after { content: '−'; }
+.kurs-material-themen h3 button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.kurs-material-themen > li > p { font-size: 0.95rem; color: var(--muted); }
+.kurs-material-themen .course-panel { padding-top: 12px; }
+@media (max-width: 699px) {
+  .kurs-material { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; }
+}

@@ -28,10 +28,6 @@ const STATION = {
 
 const Q_KRITIK_ADJ  = { lemma: 'Kritik',  pos: 'Substantiv', relation: 'ATTR',  minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
 const Q_KRITIK_VERB = { lemma: 'Kritik',  pos: 'Substantiv', relation: '~OBJA', minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
-// AP21-QA Aufgaben-Ausbau: „Frage/~OBJA → stellen(10,8)“ trägt das klassische
-// Funktionsverbgefüge „in Frage stellen“ (gegen wortprofil.db verifiziert 2026-07-01).
-const Q_FRAGE_VERB  = { lemma: 'Frage',   pos: 'Substantiv', relation: '~OBJA', minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
-
 const TASKS = [
   // ──────────────── DaZ · Bausteine benennen (keine Zahlen) ────────────────
   {
@@ -58,7 +54,7 @@ const TASKS = [
       byLevel: {
         DaZ: {
           onCorrect: 'Genau – „Kritik“ ist ein Nomen, „üben“ ein Verb, „scharf“ ein Adjektiv.',
-          onWrong: 'Frage: Ist es ein Ding (Nomen), eine Tätigkeit (Verb) oder eine Eigenschaft (Adjektiv)?',
+          onWrong: '„Kritik“ ist ein Nomen: die Kritik. „üben“ ist ein Verb: ich übe, du übst. „scharf“ ist ein Adjektiv: scharf, schärfer.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -100,7 +96,7 @@ const TASKS = [
     kern: 'verbstellung-v2',
     // Feldermodell (Gallmann 2015): der klassische DaZ-Stolperstein — das Vorfeld
     // muss NICHT das Subjekt sein, das finite Verb steht immer an Position 2.
-    prompt: 'Schiebe ein Satzteil ins Vorfeld – vor das Verb. Merke: Das Verb „sucht“ bleibt immer an Position 2.',
+    prompt: 'Schiebe einen Satzteil ins Vorfeld – vor das Verb. Merke: Das Verb „sucht“ bleibt immer an Position 2.',
     metasprache: ['Vorfeld', 'Verb an Position 2'],
     payload: {
       verb: { id: 'vb', text: 'sucht' },
@@ -115,8 +111,8 @@ const TASKS = [
     feedback: {
       byLevel: {
         DaZ: {
-          onCorrect: 'Genau – egal welches Satzteil im Vorfeld steht: Das Verb „sucht“ bleibt an Position 2.',
-          onWrong: 'Stell genau ein Satzteil ins Vorfeld. Das Verb bleibt direkt dahinter (Position 2).',
+          onCorrect: 'Genau – egal, welcher Satzteil im Vorfeld steht: Das Verb „sucht“ bleibt an Position 2.',
+          onWrong: 'Stell genau einen Satzteil ins Vorfeld. Das Verb bleibt direkt dahinter (Position 2).',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -148,7 +144,7 @@ const TASKS = [
       byLevel: {
         DaZ: {
           onCorrect: 'Genau – „Blume“ ist ein Nomen, „wachsen“ ein Verb, „bunt“ ein Adjektiv.',
-          onWrong: 'Frage: Ist es ein Ding (Nomen), eine Tätigkeit (Verb) oder eine Eigenschaft (Adjektiv)?',
+          onWrong: '„Blume“ ist ein Nomen: die Blume. „wachsen“ ist ein Verb: ich wachse, du wächst. „bunt“ ist ein Adjektiv: bunt, bunter.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -188,7 +184,7 @@ const TASKS = [
   {
     id: 's2-f1-verschiebe2-daz', station: 2, format: 'F1', level: 'DaZ', source: 'static',
     kern: 'verbstellung-v2',
-    prompt: 'Schiebe ein Satzteil ins Vorfeld – vor das Verb. Merke: Das Verb „liest“ bleibt immer an Position 2.',
+    prompt: 'Schiebe einen Satzteil ins Vorfeld – vor das Verb. Merke: Das Verb „liest“ bleibt immer an Position 2.',
     metasprache: ['Vorfeld', 'Verb an Position 2'],
     payload: {
       verb: { id: 'vb', text: 'liest' },
@@ -203,8 +199,8 @@ const TASKS = [
     feedback: {
       byLevel: {
         DaZ: {
-          onCorrect: 'Genau – egal welches Satzteil im Vorfeld steht: Das Verb „liest“ bleibt an Position 2.',
-          onWrong: 'Stell genau ein Satzteil ins Vorfeld. Das Verb bleibt direkt dahinter (Position 2).',
+          onCorrect: 'Genau – egal, welcher Satzteil im Vorfeld steht: Das Verb „liest“ bleibt an Position 2.',
+          onWrong: 'Stell genau einen Satzteil ins Vorfeld. Das Verb bleibt direkt dahinter (Position 2).',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -216,10 +212,11 @@ const TASKS = [
   {
     id: 's2-f1-kritik-adj-seki', station: 2, format: 'F1', level: 'SekI', source: 'corpus-template',
     kern: 'bauplan-adj-nomen',
-    prompt: 'Welche Adjektive passen typisch zu „Kritik“? Ordne die typischen Partner zu.',
+    prompt: 'Welche Adjektive passen zu „Kritik“? Ziehe nur die typischen Partner auf das Wort – manche passen nicht dazu.',
     metasprache: ['Wortart', 'Bauplan (Adjektiv + Nomen)'],
     corpusQuery: Q_KRITIK_ADJ,
-    bindings: { answer: [1, 2], near: { rankRange: [4, 10] }, mid: { rankRange: [12, 20] } },
+    // Ablenker ohne einen einzigen Treffer im Wortprofil; die Ränge 4–10 passen dagegen alle („massive Kritik“)
+    bindings: { answer: [1, 2, 3], weitere: ['neben:dick', 'neben:dicht', 'neben:steil', 'neben:tief'] },
     payload: {
       anchors: [{ id: 'a1', label: 'Kritik' }],
       candidates: '@from:bindings',
@@ -232,8 +229,8 @@ const TASKS = [
     feedback: {
       byLevel: {
         SekI: {
-          onCorrect: '„{{top.lemma}} Kritik“ ist ein typischer Bauplan: Adjektiv + Nomen.',
-          onWrong: '„{{selected.lemma}}“ ist bei „Kritik“ weniger üblich. Typisch ist z. B. „{{top.lemma}}“.',
+          onCorrect: '„{{top.lemma}}“ + „Kritik“ ist eine typische Verbindung nach dem Bauplan Adjektiv + Nomen.',
+          onWrong: '„{{selected.lemma}}“ sagt man bei „Kritik“ nicht. Typisch ist z. B. „{{top.lemma}}“.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -254,12 +251,12 @@ const TASKS = [
       labels: ['Adjektiv', 'Nomen'],
     },
     display: { showMetrics: false, metric: 'none' },
-    solution: { spans: [{ label: 'Adjektiv' }, { label: 'Nomen' }], note: 'Spans aus geparstem Belegsatz; Zielwörter Kritik + {{top.lemma}}.' },
+    solution: { spans: [{ label: 'Adjektiv', rolle: 'kollokator' }, { label: 'Nomen', rolle: 'basis' }] },
     feedback: {
       byLevel: {
         SekI: {
-          onCorrect: 'Genau – „{{top.lemma}} Kritik“ folgt dem Bauplan Adjektiv + Nomen.',
-          onWrong: 'Suche das Adjektiv (Eigenschaft) und das Nomen „Kritik“.',
+          onCorrect: 'Genau – diese Verbindung folgt dem Bauplan Adjektiv + Nomen.',
+          onWrong: 'Zusammen gehören das Nomen „Kritik“ und das Adjektiv „{{top.lemma}}“ davor. Im Satz hat das Adjektiv eine Endung.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -273,7 +270,7 @@ const TASKS = [
     prompt: 'Beide folgen dem Bauplan Adjektiv + Nomen – welches Adjektiv ist für „Kritik“ typisch? Wähle und begründe.',
     metasprache: ['Wortart', 'Bauplan (Adjektiv + Nomen)'],
     corpusQuery: Q_KRITIK_ADJ,
-    bindings: { answer: [1], contrastPair: ['logDice:1', 'logDice:last'] },
+    bindings: { answer: [1], contrastPair: ['typ:1', 'neben:dick'] },
     payload: {
       frame: '___ Kritik',
       compareDimension: 'typikalitaet',
@@ -291,8 +288,8 @@ const TASKS = [
     feedback: {
       byLevel: {
         SekI: {
-          onCorrect: '„{{top.lemma}} Kritik“ klingt natürlich – Adjektiv + Nomen, typische Verbindung.',
-          onWrong: '„{{selected.lemma}}“ ist hier weniger üblich. Typisch ist „{{top.lemma}}“.',
+          onCorrect: '„{{top.lemma}}“ + „Kritik“ ist eine typische Verbindung nach dem Bauplan Adjektiv + Nomen.',
+          onWrong: '„{{selected.lemma}}“ sagt man hier nicht. Typisch ist „{{top.lemma}}“.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -358,7 +355,7 @@ const TASKS = [
       byLevel: {
         SekI: {
           onCorrect: 'Genau – „Regierung/Kritik“ sind Nomen, „beschließen/üben“ Verben, „scharf/heftig“ Adjektive.',
-          onWrong: 'Frage bei jedem Wort: Ding (Nomen), Tätigkeit (Verb) oder Eigenschaft (Adjektiv)?',
+          onWrong: 'Mach die Formprobe: Passt ein Artikel davor (die Regierung, die Kritik), ist es ein Nomen. Lässt es sich beugen (ich beschließe, ich übe), ist es ein Verb. Passt es zwischen Artikel und Nomen (die scharfe, die heftige Kritik), ist es ein Adjektiv.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -399,17 +396,17 @@ const TASKS = [
   {
     id: 's2-f3-funktion-vergleich-sek2', station: 2, format: 'F3', level: 'SekII', source: 'corpus-template',
     kern: 'form-vs-funktion',
-    prompt: 'In „{{top.lemma}} Kritik“ – welche Wortart hat „{{top.lemma}}“? Entscheide über die Funktion im Satz.',
+    prompt: 'In „Kritik {{top.lemma}}“ – welche Wortart hat „{{top.lemma}}“? Begründe mit der Form des Worts.',
     metasprache: ['Form vs. Funktion', 'Wortart', 'logDice'],
     corpusQuery: Q_KRITIK_VERB,
     bindings: { answer: [1] },
     payload: {
-      frame: '{{top.lemma}} Kritik',
-      compareDimension: 'typikalitaet',
+      frame: 'Kritik {{top.lemma}}',
+      compareDimension: 'wortart',
       // Literale Varianten (Wortart-Entscheidung), Anker-Verb live via {{top.lemma}}.
       variants: [
-        { id: 'v1', label: 'Verb (es ist das Prädikat)', typical: true },
-        { id: 'v2', label: 'Nomen', typical: false },
+        { id: 'v1', label: 'Verb (es lässt sich beugen: ich übe, sie übte)', typical: true },
+        { id: 'v2', label: 'Nomen (es hat einen Artikel)', typical: false },
       ],
       requireJustification: true,
       // Verb-Nomen-Kollokation → Belege zeigen „Kritik üben“ im echten Satz.
@@ -419,16 +416,16 @@ const TASKS = [
     solution: {
       preferred: ['v1'],
       rubric: {
-        criteria: ['erkennt „{{top.lemma}}“ als Verb (Prädikat)', 'begründet über die Funktion, nicht über die Bedeutung'],
+        criteria: ['erkennt „{{top.lemma}}“ als Verb', 'begründet mit der Form (Beugung nach Person und Zeit), nicht mit der Bedeutung'],
         minHits: 1,
       },
     },
     feedback: {
       byLevel: {
         SekII: {
-          onCorrect: 'Richtig – „{{top.lemma}}“ ist hier das Prädikat, also ein Verb. „{{top.lemma}} Kritik“ bindet stark (logDice {{top.logDice}}).',
+          onCorrect: 'Richtig – „{{top.lemma}}“ ist ein Verb: Es lässt sich nach Person und Zeit beugen und bildet im Satz das Prädikat. Die Verbindung „Kritik {{top.lemma}}“ ist fest (logDice {{top.logDice}}).',
           onChoice: {
-            '@selected': 'Die Wortart hängt an der Funktion im Satz: „{{top.lemma}}“ ist das Prädikat → Verb, unabhängig von der Bedeutung.',
+            '@selected': 'Mach die Formprobe: „{{top.lemma}}“ lässt sich beugen und hat hier keinen Artikel → Verb. Ein Nomen wäre es erst in „das Üben“.',
           },
         },
       },
@@ -470,7 +467,7 @@ const TASKS = [
   {
     id: 's2-f4-funktion-bestimmen-sek2', station: 2, format: 'F4', level: 'SekII', source: 'corpus-template',
     kern: 'funktion-bestimmen',
-    prompt: 'Bestimme die Wortart von „{{top.lemma}}“ in „Die Opposition will scharfe Kritik {{top.lemma}}.“ über die Funktion. Wähle und begründe.',
+    prompt: 'Welches Wort gehört in die Lücke? Bestimme seine Wortart und sein Satzglied und begründe.',
     metasprache: ['Form vs. Funktion', 'Wortart', 'Prädikat'],
     corpusQuery: Q_KRITIK_VERB,
     bindings: { answer: [1] },
@@ -480,7 +477,7 @@ const TASKS = [
       // grammatisch korrekt in der rechten Satzklammer (vgl. Station-3-Muster).
       sentence: 'Die Opposition will scharfe ___ {{top.lemma}}.',
       options: [
-        { id: 'o1', label: 'Kritik (Nomen, Objekt)' },
+        { id: 'o1', label: 'Kritik (Nomen, Kern des Objekts)' },
         { id: 'o2', label: 'kritisch (Adjektiv)' },
         { id: 'o3', label: 'kritisieren (Verb)' },
       ],
@@ -490,16 +487,16 @@ const TASKS = [
     solution: {
       correctOptionId: 'o1',
       rubric: {
-        criteria: ['„Kritik“ als Nomen/Objekt', 'bestimmt die Wortart über die syntaktische Funktion'],
+        criteria: ['wählt „Kritik“: ein Nomen, Kern des Akkusativobjekts „scharfe Kritik“', 'begründet mit der Umgebung: Vor der Lücke steht ein gebeugtes Adjektiv („scharfe“), dahinter fehlt sein Bezugsnomen'],
         minHits: 1,
       },
     },
     feedback: {
       byLevel: {
         SekII: {
-          onCorrect: 'Richtig – „Kritik“ ist das Akkusativobjekt (Nomen); „{{top.lemma}}“ ist das Verb. Wortart = Funktion im Satz.',
+          onCorrect: 'Richtig – „scharfe“ braucht ein Nomen: „Kritik“. Nomen ist die Wortart, Akkusativobjekt das Satzglied („scharfe Kritik“ als Ganzes). Beides ist nicht dasselbe.',
           onChoice: {
-            '@selected': 'Prüfe die Funktion: Was tut das Wort im Satz? „Kritik“ ist das Objekt von „{{top.lemma}}“.',
+            '@selected': 'Vor der Lücke steht „scharfe“, ein gebeugtes Adjektiv. Es braucht ein Nomen: „Kritik“. Zusammen sind beide das Akkusativobjekt zu „{{top.lemma}}“.',
           },
         },
       },
@@ -521,7 +518,7 @@ const TASKS = [
       ],
       columns: ['verbindung'],
       questions: [
-        { id: 'q1', text: 'In welchem Satz ist „üben/Üben“ ein Verb, in welchem ein Nomen? Begründe über die Funktion.', kind: 'explain' },
+        { id: 'q1', text: 'In welchem Satz ist „üben/Üben“ ein Verb, in welchem ein Nomen? Begründe mit Beugung, Artikel und Schreibung.', kind: 'explain' },
       ],
     },
     display: { showMetrics: false, metric: 'none' },
@@ -532,7 +529,7 @@ const TASKS = [
             criteria: [
               'Satz 1: „übt“ = Verb (Prädikat, konjugiert)',
               'Satz 2: „das Üben“ = Nomen (Artikel, großgeschrieben → Konversion)',
-              'Wortart richtet sich nach der Funktion, nicht nach dem Wortstamm',
+              'der Wortstamm allein legt die Wortart nicht fest, Form und Umgebung zeigen sie',
             ],
             minHits: 2,
           },
@@ -542,8 +539,8 @@ const TASKS = [
     feedback: {
       byLevel: {
         SekII: {
-          onCorrect: 'Genau – „übt“ ist Prädikat (Verb), „das Üben“ ist durch den Artikel zum Nomen geworden (Konversion). Die Funktion entscheidet.',
-          onWrong: 'Schau auf die Funktion: Wird das Wort konjugiert (Verb) oder steht ein Artikel davor (Nomen)?',
+          onCorrect: 'Genau – „übt“ ist Prädikat (Verb), „das Üben“ ist durch den Artikel zum Nomen geworden (Konversion). Form und Umgebung zeigen die Wortart.',
+          onWrong: 'Schau auf die Form: Wird das Wort konjugiert (Verb) oder steht ein Artikel davor (Nomen)?',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -557,7 +554,7 @@ const TASKS = [
     // AP21-QA Fachliche Tiefe SekII: statt einer isolierten Wortart-Entscheidung
     // an EINEM Wort weisen SuS S/P/O dem GANZEN Satz zu und leiten daraus die
     // Wortart jedes Kerns ab (LabelTask via markTask, wie im LK bei Station ③).
-    prompt: 'Weise dem ganzen Satz seine Satzglieder zu (S/P/O) – und leite daraus ab: Welche Wortart hat das Prädikat, welche der Kern des Objekts?',
+    prompt: 'Weise dem ganzen Satz seine Satzglieder zu (S/P/O). Überlege danach: Welche Wortarten stecken in den Satzgliedern?',
     metasprache: ['Satzglied', 'Subjekt', 'Prädikat', 'Objekt', 'Form vs. Funktion'],
     payload: {
       sentence: 'Die Opposition übt scharfe Kritik.',
@@ -576,8 +573,8 @@ const TASKS = [
     feedback: {
       byLevel: {
         SekII: {
-          onCorrect: 'Richtig – „übt“ ist das Prädikat, also ein Verb; „scharfe Kritik“ ist das Objekt, dessen Kern „Kritik“ ein Nomen ist. Die Satzglied-Funktion bestimmt die Wortart, nicht die Bedeutung.',
-          onWrong: 'Bestimme zuerst die Satzglieder (wer? → S, was geschieht? → P, wen/was? → O) – daraus folgt die Wortart: das Prädikat ist immer ein Verb, der Kern des Objekts hier ein Nomen.',
+          onCorrect: 'Richtig – „übt“ ist das Prädikat, also ein Verb; „scharfe Kritik“ ist das Objekt, dessen Kern „Kritik“ ein Nomen ist. Satzglied und Wortart sind zweierlei: Ein Satzglied kann aus mehreren Wörtern verschiedener Wortarten bestehen.',
+          onWrong: 'Bestimme zuerst die Satzglieder (wer? → S, was geschieht? → P, wen/was? → O). Erst danach kommen die Wortarten: Im Prädikat steht immer ein Verb, der Kern dieses Objekts ist ein Nomen.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -591,7 +588,7 @@ const TASKS = [
     // Zweites Vollsatz-Item (AP21-QA Fachliche Tiefe SekII), anderes Lemma-Paar
     // (Frage/stellen) – bereitet die spätere FVG-Aufgabe im LK-Teil vor, ohne
     // den Fachbegriff vorwegzunehmen.
-    prompt: 'Weise dem ganzen Satz seine Satzglieder zu (S/P/O) – und leite daraus ab: Welche Wortart hat das Prädikat, welche der Kern des Objekts?',
+    prompt: 'Weise dem ganzen Satz seine Satzglieder zu (S/P/O). Überlege danach: Welche Wortarten stecken in den Satzgliedern?',
     metasprache: ['Satzglied', 'Subjekt', 'Prädikat', 'Objekt', 'Form vs. Funktion'],
     payload: {
       sentence: 'Die Journalistin stellt eine kritische Frage.',
@@ -610,8 +607,8 @@ const TASKS = [
     feedback: {
       byLevel: {
         SekII: {
-          onCorrect: 'Richtig – „stellt“ ist das Prädikat, also ein Verb; „eine kritische Frage“ ist das Objekt, dessen Kern „Frage“ ein Nomen ist. Die Satzglied-Funktion bestimmt die Wortart, nicht die Bedeutung.',
-          onWrong: 'Bestimme zuerst die Satzglieder (wer? → S, was geschieht? → P, wen/was? → O) – daraus folgt die Wortart: das Prädikat ist immer ein Verb, der Kern des Objekts hier ein Nomen.',
+          onCorrect: 'Richtig – „stellt“ ist das Prädikat, also ein Verb; „eine kritische Frage“ ist das Objekt, dessen Kern „Frage“ ein Nomen ist. Satzglied und Wortart sind zweierlei: Ein Satzglied kann aus mehreren Wörtern verschiedener Wortarten bestehen.',
+          onWrong: 'Bestimme zuerst die Satzglieder (wer? → S, was geschieht? → P, wen/was? → O). Erst danach kommen die Wortarten: Im Prädikat steht immer ein Verb, der Kern dieses Objekts ist ein Nomen.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -625,7 +622,7 @@ const TASKS = [
     kern: 'funktionsverbgefuege',
     // FVG kurz einführen statt voraussetzen (AP21-QA): Definition + Beispiele im
     // Prompt, damit der Grenzfall ohne Vorwissen bearbeitbar ist.
-    prompt: 'Ein Funktionsverbgefüge (FVG) ist eine feste Verbindung aus Funktionsverb + Nomen, in der das Verb seine eigene Bedeutung weitgehend verliert und das Nomen den Inhalt trägt (z. B. „in Frage stellen“, „zur Sprache bringen“). Grenzfall: Ist „{{top.lemma}} Kritik“ ein FVG oder eine (noch) freie, aber feste Verb-Nomen-Verbindung? Wähle und begründe.',
+    prompt: 'Ein Funktionsverbgefüge (FVG) ist eine feste Verbindung aus Funktionsverb + Nomen, in der das Verb seine eigene Bedeutung weitgehend verliert und das Nomen den Inhalt trägt (z. B. „in Frage stellen“, „zur Sprache bringen“). Grenzfall: Ist „Kritik {{top.lemma}}“ ein FVG oder eine (noch) freie, aber feste Verb-Nomen-Verbindung? Wähle und begründe.',
     metasprache: ['Funktionsverbgefüge', 'feste Verb-Nomen-Verbindung', 'logDice'],
     corpusQuery: Q_KRITIK_VERB,
     bindings: { answer: [1] },
@@ -639,7 +636,7 @@ const TASKS = [
         { id: 'o3', label: 'Idiom' },
       ],
       requireJustification: true,
-      justifyPrompt: 'Begründe über Festigkeit (Bindungsstärke) und Durchsichtigkeit der Bedeutung.',
+      justifyPrompt: 'Begründe mit der Festigkeit (logDice) und der Durchsichtigkeit der Bedeutung.',
       belegContext: { lemma: 'Kritik', partner: 'üben', limit: 3 },
     },
     display: { showMetrics: true, metric: 'both' },
@@ -648,7 +645,7 @@ const TASKS = [
       rubric: {
         criteria: [
           'erkennt die feste Bindung (sehr hoher logDice {{top.logDice}})',
-          'ordnet „{{top.lemma}} Kritik“ zwischen freier Kombination und Idiom ein (FVG-nah)',
+          'ordnet „Kritik {{top.lemma}}“ zwischen freier Kombination und Idiom ein (FVG-nah)',
         ],
         minHits: 1,
         accepts: ['Hinweis, dass die Bedeutung weitgehend kompositionell bleibt → kein vollständiges Idiom'],
@@ -657,7 +654,7 @@ const TASKS = [
     feedback: {
       byLevel: {
         LK: {
-          onCorrect: 'Korrekt – „{{top.lemma}} Kritik“ ist eine sehr feste Verb-Nomen-Verbindung (logDice {{top.logDice}}), in der Forschung ein Grenzfall zum Funktionsverbgefüge. Kein Idiom (Bedeutung bleibt durchsichtig).',
+          onCorrect: 'Korrekt – „Kritik {{top.lemma}}“ ist eine sehr feste Verb-Nomen-Verbindung (logDice {{top.logDice}}), in der Forschung ein Grenzfall zum Funktionsverbgefüge. Kein Idiom (Bedeutung bleibt durchsichtig).',
           onChoice: {
             '@selected': 'Prüfe Festigkeit und Durchsichtigkeit: hoher logDice ({{top.logDice}}) → fest; Bedeutung bleibt nachvollziehbar → kein Idiom.',
           },
@@ -722,7 +719,7 @@ const TASKS = [
       answers: {
         q1: {
           rubric: {
-            criteria: ['Artikel „das“ (Nominalisierung)', 'Großschreibung', 'keine Konjugation / Wegfall der Personalendung', 'Wortart = Funktion, nicht Wortstamm'],
+            criteria: ['Artikel „das“ (Nominalisierung)', 'Großschreibung', 'keine Konjugation / Wegfall der Personalendung', 'der Wortstamm allein legt die Wortart nicht fest'],
             minHits: 2,
           },
         },
@@ -731,7 +728,7 @@ const TASKS = [
     feedback: {
       byLevel: {
         LK: {
-          onCorrect: 'Richtig – Artikel + Großschreibung machen aus dem Verb durch Konversion ein Nomen. Der Wortstamm bleibt, die Wortart wechselt mit der Funktion.',
+          onCorrect: 'Richtig – Artikel + Großschreibung machen aus dem Verb durch Konversion ein Nomen. Der Wortstamm bleibt, die Wortart wechselt.',
           onWrong: 'Achte auf Artikel, Großschreibung und ob das Wort konjugiert wird – das entscheidet die Wortart, nicht der Stamm.',
         },
       },
@@ -795,7 +792,7 @@ const TASKS = [
       answers: {
         q1: {
           rubric: {
-            criteria: ['Artikel „das“ (Nominalisierung)', 'Großschreibung', 'keine Konjugation / Wegfall der Personalendung', 'Wortart = Funktion, nicht Wortstamm'],
+            criteria: ['Artikel „das“ (Nominalisierung)', 'Großschreibung', 'keine Konjugation / Wegfall der Personalendung', 'der Wortstamm allein legt die Wortart nicht fest'],
             minHits: 2,
           },
         },
@@ -804,7 +801,7 @@ const TASKS = [
     feedback: {
       byLevel: {
         LK: {
-          onCorrect: 'Richtig – Artikel + Großschreibung machen aus dem Verb durch Konversion ein Nomen. Der Wortstamm bleibt, die Wortart wechselt mit der Funktion.',
+          onCorrect: 'Richtig – Artikel + Großschreibung machen aus dem Verb durch Konversion ein Nomen. Der Wortstamm bleibt, die Wortart wechselt.',
           onWrong: 'Achte auf Artikel, Großschreibung und ob das Wort konjugiert wird – das entscheidet die Wortart, nicht der Stamm.',
         },
       },
@@ -814,15 +811,13 @@ const TASKS = [
   },
 
   {
-    id: 's2-f4-fvg-frage-lk', station: 2, format: 'F4', level: 'LK', source: 'corpus-template',
+    id: 's2-f4-fvg-frage-lk', station: 2, format: 'F4', level: 'LK', source: 'static',
     kern: 'funktionsverbgefuege',
     // „in Frage stellen“ ist ein Musterbeispiel für ein Funktionsverbgefüge:
     // das Verb „stellen“ verliert seine räumliche Bedeutung, das Nomen „Frage“
     // trägt den Inhalt, die Verbindung ist fest und nicht wörtlich zu deuten.
     prompt: 'Ein Funktionsverbgefüge (FVG) ist eine feste Verbindung aus Funktionsverb + Nomen, in der das Verb seine eigene Bedeutung weitgehend verliert und das Nomen den Inhalt trägt (z. B. „zur Sprache bringen“). Ist „etwas in Frage stellen“ ein FVG oder eine freie Kombination? Wähle und begründe.',
-    metasprache: ['Funktionsverbgefüge', 'feste Verb-Nomen-Verbindung', 'logDice'],
-    corpusQuery: Q_FRAGE_VERB,
-    bindings: { answer: [1] },
+    metasprache: ['Funktionsverbgefüge', 'feste Verb-Nomen-Verbindung'],
     payload: {
       sentence: 'Die Opposition stellt das Vorhaben in Frage.',
       options: [
@@ -831,17 +826,15 @@ const TASKS = [
         { id: 'o3', label: 'Idiom (bildlich, undurchsichtig)' },
       ],
       requireJustification: true,
-      justifyPrompt: 'Begründe über Festigkeit (Bindungsstärke) und darüber, dass „stellen“ hier nicht räumlich gemeint ist.',
-      // Verb-Nomen-Kollokation → Belege zeigen „Frage stellen / in Frage stellen“.
-      belegContext: { lemma: 'Frage', partner: 'stellen', limit: 3 },
+      justifyPrompt: 'Begründe mit einer Ersatzprobe: Lässt sich „Frage“ austauschen, lässt sich ein Artikel einfügen? Und was trägt „stellen“ zur Bedeutung bei?',
     },
-    display: { showMetrics: true, metric: 'both' },
+    display: { showMetrics: false, metric: 'none' },
     solution: {
       correctOptionId: 'o1',
       rubric: {
         criteria: [
           'erkennt „in Frage stellen“ als Funktionsverbgefüge',
-          'begründet: „stellen“ ist nicht räumlich gemeint, „Frage“ trägt den Inhalt, die Verbindung ist fest (hoher logDice {{top.logDice}})',
+          'begründet: „stellen“ ist nicht räumlich gemeint, „Frage“ trägt den Inhalt; Artikel und Austausch sind nicht möglich (nicht: „in die Frage stellen“)',
         ],
         minHits: 1,
         accepts: ['Hinweis, dass die Bedeutung insgesamt noch durchsichtig ist → kein vollständiges Idiom'],
@@ -850,9 +843,9 @@ const TASKS = [
     feedback: {
       byLevel: {
         LK: {
-          onCorrect: 'Korrekt – „in Frage stellen“ ist ein Funktionsverbgefüge: „stellen“ verliert seine räumliche Bedeutung, „Frage“ trägt den Inhalt, die Verbindung ist fest (logDice {{top.logDice}}). Kein Idiom, weil die Gesamtbedeutung nachvollziehbar bleibt.',
+          onCorrect: 'Korrekt – „in Frage stellen“ ist ein Funktionsverbgefüge: „stellen“ verliert seine räumliche Bedeutung, „Frage“ trägt den Inhalt, und weder lässt sich ein Artikel einfügen noch das Nomen austauschen. Kein Idiom, weil die Gesamtbedeutung nachvollziehbar bleibt.',
           onChoice: {
-            '@selected': 'Prüfe Festigkeit und Bedeutung: „stellen“ ist hier nicht räumlich, die Verbindung ist fest gebunden (logDice {{top.logDice}}) → Funktionsverbgefüge.',
+            '@selected': 'Mach die Probe: „stellen“ ist hier nicht räumlich gemeint, und „in die Frage stellen“ geht nicht. Die Verbindung ist fest, ihre Bedeutung aber nachvollziehbar → Funktionsverbgefüge.',
           },
         },
       },

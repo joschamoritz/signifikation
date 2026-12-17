@@ -44,14 +44,36 @@ function ohneSchema(ziehen) {
   return zeilen
 }
 
-/** Zieht `anzahl` Zeilen aus zwei Vorräten, mit wechselndem Verhältnis. */
+/**
+ * Zieht `anzahl` Zeilen aus den Vorräten (je Ziel einer), mit wechselndem
+ * Verhältnis: bei 6 aus zwei Vorräten je 2 bis 4, aus drei Vorräten je 1 bis 3.
+ */
 function ausVorrat(vorrat, anzahl, zufall) {
-  const halb = anzahl / 2
-  const erste = halb - 1 + Math.floor(zufall() * 3) // bei 6: 2, 3 oder 4
-  return gemischt([
-    ...gemischt(vorrat[0], zufall).slice(0, erste).map((t) => [t, 0]),
-    ...gemischt(vorrat[1], zufall).slice(0, anzahl - erste).map((t) => [t, 1]),
-  ], zufall)
+  const mittel = anzahl / vorrat.length
+  const menge = () => mittel - 1 + Math.floor(zufall() * 3)
+  let mengen
+  do {
+    mengen = vorrat.slice(1).map(menge)
+    mengen.unshift(anzahl - mengen.reduce((s, n) => s + n, 0))
+  } while (Math.abs(mengen[0] - mittel) > 1)
+  return gemischt(vorrat.flatMap((v, ziel) => gemischt(v, zufall).slice(0, mengen[ziel]).map((t) => [t, ziel])), zufall)
+}
+
+/** Lost aus, in welchen Sätzen das schiefe Verb steht: in mindestens zwei, nie in fast allen. */
+function schiefeSaetze(saetze, zufall) {
+  const folge = ohneSchema(() => {
+    const anzahl = 2 + Math.floor(zufall() * (saetze.length - 3))
+    const schief = new Set(gemischt(saetze.keys(), zufall).slice(0, anzahl))
+    return saetze.map((satz, i) => [satz, schief.has(i) ? 1 : 0])
+  })
+  return folge.map(([[davor, gut, schlecht, danach, paar], falsch]) => ({ davor, gut, danach, paar, falsch: !!falsch, wort: falsch ? schlecht : gut }))
+}
+
+/** Mischt so, dass nicht zufällig schon die richtige Reihenfolge dasteht. */
+function verwirbelt(teile, zufall) {
+  let karten = gemischt(teile, zufall)
+  while (karten.every((k, i) => k === teile[i])) karten = gemischt(teile, zufall)
+  return karten
 }
 
 /** Macht aus einer Aufgabe einen spielbaren Durchgang mit ausgeloster Reihenfolge. */
@@ -60,6 +82,16 @@ export function mische(x, zufall = Math.random) {
     return { ...x, opt: [...gemischt(x.opt.filter((o) => !o.letzte), zufall), ...x.opt.filter((o) => o.letzte)] }
   }
   if (x.typ === 'setzen') return { ...x, setz: gemischt(x.setz, zufall) }
+  if (x.typ === 'bauen') {
+    return { ...x, saetze: gemischt(x.saetze, zufall).slice(0, x.ziehe).map((s) => ({ ...s, karten: verwirbelt(s.teile, zufall) })) }
+  }
+  if (x.typ === 'zuordnen' && x.alle) return { ...x, paare: ohneSchema(() => gemischt(x.alle, zufall)) }
+  if (x.typ === 'finden') return { ...x, saetze: schiefeSaetze(x.saetze, zufall) }
+  if (x.typ === 'ersetzen') {
+    // Eine Auswahl, aber in der Reihenfolge der Geschichte.
+    const dabei = new Set(gemischt(x.saetze, zufall).slice(0, x.ziehe))
+    return { ...x, saetze: x.saetze.filter((s) => dabei.has(s)) }
+  }
   if (x.typ === 'zuordnen' && x.listen) {
     const folge = ohneSchema(() => gemischt(x.listen.map((liste, ziel) => [liste, ziel]), zufall))
     const name = (i) => 'ABC'[i]
@@ -151,7 +183,10 @@ export function leer(x, a) {
     case 'wahl': return a == null || (!!x.mehr && !a.length)
     case 'zuordnen': return !a || x.paare.some((_, i) => a[i] == null)
     case 'karte': return !a?.length || (!!x.anzahl && a.length < x.anzahl)
+    case 'finden': return !a?.length
+    case 'ersetzen': return x.saetze.some((_, i) => !a?.[i]?.trim())
     case 'setzen': return !a || x.setz.some((p) => !a.o[p.w])
+    case 'bauen': return x.saetze.some((s, i) => a?.[i]?.length !== s.teile.length)
     case 'rechnen': return !String(a ?? '').trim()
     case 'regler': return a?.lw == null || a?.qz == null || zuKurz(a)
     default: return zuKurz(a)
@@ -179,6 +214,18 @@ function pruefeKarte(x, a) {
   return { teil: `Das stimmt bis hierher. Es ${fehlt === 1 ? 'fehlt noch ein Adjektiv' : `fehlen noch ${fehlt} Adjektive`}.` }
 }
 
+function pruefeFinden(x, a) {
+  const passt = a.find((i) => !x.saetze[i].falsch)
+  if (passt != null) {
+    const { wort, paar } = x.saetze[passt]
+    return { hinweis: `„${wort}“ ${x.was ? `stimmt hier: ${paar}.` : `passt hier: „${paar}“ ist ein übliches Paar.`} ${x.hinweis}` }
+  }
+  const [einzahl, mehrzahl] = x.was ?? ['ein Verb', 'Verben']
+  const fehlt = x.saetze.filter((s) => s.falsch).length - a.length
+  if (!fehlt) return { ok: true }
+  return { teil: `Das stimmt bis hierher. Es ${fehlt === 1 ? `fehlt noch ${einzahl}` : `fehlen noch ${fehlt} ${mehrzahl}`}.` }
+}
+
 // Gewertet wird, wie die Paare zueinander liegen, nicht der genaue Ort.
 const LAGE = [
   ['f', 'weiter rechts', 'häufiger', (p) => `${zahl(p.f)} Belege`],
@@ -204,7 +251,45 @@ function pruefeRechnen(x, a) {
   return { hinweis: x.fehler.find(([f]) => Math.abs(v - f) <= 0.06)?.[1] ?? x.hinweis }
 }
 
-const PRUEFER = { wahl: pruefeWahl, zuordnen: pruefeZuordnen, karte: pruefeKarte, setzen: pruefeSetzen, rechnen: pruefeRechnen }
+const UMLAUT = { ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' }
+/** „Kritik geuebt.“ → „geuebt“: das letzte Wort, klein, ohne Satzzeichen und Umlaute. */
+const verbform = (s) => s.toLowerCase().replace(/[^a-zäöüß\s]/g, '').trim().split(/\s+/).at(-1).replace(/[äöüß]/g, (z) => UMLAUT[z])
+
+/** Beurteilt ein eingetipptes Verb: { ok } | { form } (richtiges Verb, falsche Form) | { hinweis } */
+export function pruefeVerb([, alt, , nomen, gut, nein], eingabe) {
+  const wort = verbform(eingabe)
+  const gleich = (w) => verbform(w) === wort
+  if (gut.some(([passend]) => gleich(passend))) return { ok: true }
+  if (gut.some(([, andere]) => andere && gleich(andere))) return { form: `„${eingabe.trim()}“ ist ein gutes Verb. Setz es noch in die Form, die in den Satz passt.` }
+  const bekannt = Object.keys(nein).find((k) => k.split('|').some(gleich))
+  if (bekannt) return { hinweis: nein[bekannt] }
+  const steht = `„${nomen}“ im Nachschlagewerk`
+  // Das durchgestrichene Verb und „machen“ sind bekannt schief, alles andere ist offen.
+  if ([alt, 'machen', 'gemacht'].some(gleich)) return { hinweis: `„${eingabe.trim()}“ steht bei ${steht} nicht. Such dort ein Verb, das den Sinn trifft.` }
+  return { hinweis: `Ob „${eingabe.trim()}“ hier passt, kann die App nicht sagen. Nimm ein Verb, das bei ${steht} steht und den Sinn trifft.` }
+}
+
+function pruefeErsetzen(x, a) {
+  const urteile = x.saetze.map((s, i) => pruefeVerb(s, a[i]))
+  const n = urteile.filter((u) => u.ok).length
+  if (n === x.saetze.length) return { ok: true }
+  if (urteile.some((u) => u.hinweis)) return { hinweis: n ? `${n} von ${x.saetze.length} ${n === 1 ? 'stimmt' : 'stimmen'}. Bei den anderen Sätzen steht jetzt ein Hinweis.` : 'Noch passt kein Verb. Bei jedem Satz steht jetzt ein Hinweis.' }
+  return { teil: 'Die Verben stimmen. Nur die Form passt noch nicht überall, schau auf die Hinweise bei den Sätzen.' }
+}
+
+/** Steht der Satz richtig? `karten` sind die Teile, `folge` die angetippten Plätze. */
+export function satzStimmt({ teile, auch = [], karten }, folge) {
+  const satz = folge.map((k) => karten[k]).join(' ')
+  return [teile, ...auch].some((t) => t.join(' ') === satz)
+}
+
+function pruefeBauen(x, a) {
+  const n = x.saetze.filter((s, i) => satzStimmt(s, a[i])).length
+  if (n === x.saetze.length) return { ok: true }
+  return { hinweis: `${n ? `${n} von ${x.saetze.length} ${n === 1 ? 'stimmt' : 'stimmen'}. ` : ''}${x.hinweis}` }
+}
+
+const PRUEFER = { wahl: pruefeWahl, zuordnen: pruefeZuordnen, karte: pruefeKarte, finden: pruefeFinden, setzen: pruefeSetzen, rechnen: pruefeRechnen, ersetzen: pruefeErsetzen, bauen: pruefeBauen }
 
 /**
  * Wertet eine Antwort aus. Genau eines von:
@@ -219,8 +304,9 @@ export function pruefe(x, a) {
 
 // ── Ablauf ──────────────────────────────────────────────────────────────
 // Ein Lauf ist unveränderlich; jede Funktion gibt einen neuen zurück.
-//   folge   Seiten: 'sehen', die Aufgaben, am Ende Wiederholungen und 'ende'
-//   stand   je Aufgabe { x, a, v, st, msg }: Durchgang, Antwort, Versuche, Status
+//   folge   Seiten: 'sehen' oder Bilderseiten, die Aufgaben, am Ende Wiederholungen und 'ende'
+//   stand   je Aufgabe { x, a, v, st, msg, zuletzt }: Durchgang, Antwort, Versuche,
+//           Status, Meldung und die zuletzt geprüfte Antwort
 //   fertig  je Aufgabe 'gelöst' | 'bearbeitet'
 
 export const offen = (t) => t.st === 'offen'
@@ -236,10 +322,18 @@ export function fertigAus(ergebnisse) {
   return fertig
 }
 
+/** Die vier Schritte. Der Einstieg hat stattdessen Runden, jede mit einer Bilderseite (`zeigen`). */
+export const schritteVon = (aufgaben) => (aufgaben[0].zeigen ? [...new Set(aufgaben.map((x) => x.schritt))] : SCHRITTE)
+
+function grundfolge(aufgaben) {
+  const seiten = aufgaben.flatMap((x) => [...(x.zeigen ? [{ id: 'zeigen', zu: x.id }] : []), { id: x.id }])
+  return aufgaben[0].zeigen ? seiten : [{ id: 'sehen' }, ...seiten]
+}
+
 /** Neuer Lauf. Wer schon etwas geschafft hat, steigt bei der ersten offenen Aufgabe ein. */
 export function neuerLauf(aufgaben, fertig = {}) {
   const lauf = {
-    folge: [{ id: 'sehen' }, ...aufgaben.map((x) => ({ id: x.id }))],
+    folge: grundfolge(aufgaben),
     pos: 0,
     sehen: 1,
     runde: 0,
@@ -247,8 +341,8 @@ export function neuerLauf(aufgaben, fertig = {}) {
     stand: Object.fromEntries(aufgaben.map((x) => [x.id, frisch(x)])),
   }
   if (!aufgaben.some((x) => fertig[x.id])) return lauf
-  const naechste = aufgaben.findIndex((x) => !fertig[x.id])
-  if (naechste >= 0) return { ...lauf, pos: naechste + 1 }
+  const naechste = aufgaben.find((x) => !fertig[x.id])
+  if (naechste) return { ...lauf, pos: lauf.folge.findIndex((s) => (s.zu ?? s.id) === naechste.id) }
   return { ...lauf, folge: [...lauf.folge, { id: 'ende' }], pos: lauf.folge.length }
 }
 
@@ -279,7 +373,7 @@ export function gehe(lauf, aufgaben, pos) {
 /** Startet die genannten Aufgaben neu (Nachholen, Wiederholen), danach kommt das Ende. */
 export function wiederhole(lauf, aufgaben, ids) {
   const auswahl = aufgaben.filter((x) => ids.includes(x.id))
-  const basis = lauf.folge.slice(0, aufgaben.length + 1)
+  const basis = grundfolge(aufgaben)
   return {
     ...lauf,
     runde: 1,
@@ -289,13 +383,11 @@ export function wiederhole(lauf, aufgaben, ids) {
   }
 }
 
-/** Springt zum ersten Punkt eines der vier Schritte. */
+/** Springt zur ersten Seite eines Schritts. */
 export function zuSchritt(lauf, aufgaben, schritt) {
-  return {
-    ...lauf,
-    folge: lauf.folge.slice(0, aufgaben.length + 1),
-    pos: schritt === 'Sehen' ? 0 : 1 + aufgaben.findIndex((x) => x.schritt === schritt),
-  }
+  const folge = grundfolge(aufgaben)
+  const erste = aufgaben.find((x) => x.schritt === schritt)
+  return { ...lauf, folge, pos: erste ? folge.findIndex((s) => (s.zu ?? s.id) === erste.id) : 0 }
 }
 
 export function antworte(lauf, id, a) {
@@ -310,7 +402,7 @@ export function antworte(lauf, id, a) {
 export function pruefeLauf(lauf, id) {
   const t = lauf.stand[id]
   const r = pruefe(t.x, t.a)
-  const mit = (neu, rest = {}) => ({ ...lauf, ...rest, stand: { ...lauf.stand, [id]: { ...t, msg: null, ...neu } } })
+  const mit = (neu, rest = {}) => ({ ...lauf, ...rest, stand: { ...lauf.stand, [id]: { ...t, msg: null, zuletzt: t.a, ...neu } } })
   if (r.ok) return { lauf: mit({ st: 'geloest' }, { fertig: { ...lauf.fertig, [id]: 'gelöst' } }), melden: true }
   if (r.bearbeitet) return { lauf: mit({ st: 'bearbeitet' }, { fertig: { ...lauf.fertig, [id]: 'bearbeitet' } }), melden: null }
   if (r.teil) return { lauf: mit({ msg: { art: 'teil', text: r.teil } }) }

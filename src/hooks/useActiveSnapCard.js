@@ -1,7 +1,8 @@
 import { MOBILE_MEDIA_QUERY } from '../config'
 import { useState, useEffect } from 'react'
 
-export function useActiveSnapCard(containerRef) {
+/** `anzahl`: Kartenzahl, falls sie sich ändern kann. Dann wird neu beobachtet. */
+export function useActiveSnapCard(containerRef, anzahl) {
   const [activeCard, setActiveCard] = useState(0)
 
   useEffect(() => {
@@ -46,7 +47,7 @@ export function useActiveSnapCard(containerRef) {
       mq.removeEventListener('change', onBreakpointChange)
       disconnect()
     }
-  }, [containerRef])
+  }, [containerRef, anzahl])
 
   useEffect(() => {
     const mq = window.matchMedia(MOBILE_MEDIA_QUERY)
@@ -71,7 +72,7 @@ export function useActiveSnapCard(containerRef) {
     applyInert(mq.matches)
 
     return () => mq.removeEventListener('change', onBreakpointChange)
-  }, [activeCard, containerRef])
+  }, [activeCard, containerRef, anzahl])
 
   return activeCard
 }

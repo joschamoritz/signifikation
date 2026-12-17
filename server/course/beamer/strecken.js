@@ -6,7 +6,7 @@
  *
  *   Strecke „Spektrum“   (Was ist eine Kollokation?) → Station ①  Kollokationen
  *   Strecke „Übersetzen“ (Konventionen wechseln)     → Station ①  Kollokationen
- *   Strecke „logDice“    (Wie exklusiv?)             → Station ④  Korpus
+ *   Strecke „logDice“    (Wie oft, wie fest?)           → Station ④  Korpus
  *   Strecke „Daten“      (Woher kommen die Daten?)    → Station ④  Korpus
  *
  * Corporate Design der Vorlage bleibt erhalten (Pergament/Rot/Gold, Gentium +
@@ -27,6 +27,9 @@ const esc = (s) => String(s ?? '')
 
 /** Zahl → deutsches Dezimalkomma: 10.6 → „10,6“. */
 const v = (n) => String(n).replace('.', ',')
+
+/** Anzahl der Belege: 8056 → „8.056“. */
+const f = (n) => Number(n).toLocaleString('de-DE')
 
 // ── CSS (Querformat, CD der Instagram-Vorlage) ───────────────────────────────
 const CSS = `
@@ -232,7 +235,7 @@ function spektrumHook(k, d) {
       <div class="pair"><span class="mk no">·</span><span class="pw no">${esc(d.weak.word)}</span><span class="pv">logDice ${v(d.weak.val)}</span></div>
     </div>
     ${dudenRule}
-    <p class="tag">Beide grammatisch korrekt — aber „${esc(d.strong.adj)}“ ist die typische Verbindung zu „${esc(d.lemma)}“.</p>`)
+    <p class="tag">Beides ist richtiges Deutsch — aber „${esc(d.strong.adj)}“ und „${esc(d.lemma)}“ gehören fester zusammen.</p>`)
 }
 function spektrumSpektrum(k, d) {
   return slide(k, `
@@ -251,23 +254,23 @@ function spektrumDaten(k, d) {
   return slide(k, `
     <h1 class="h-title">Gemessen im Korpus</h1>
     <div class="stats">
-      <div class="stat"><div class="stat-val">logDice</div><div class="stat-lbl">Assoziationswert</div><div class="stat-desc">Je höher, desto charakteristischer die Verbindung im Korpus.</div></div>
-      <div class="stat"><div class="stat-val">≈ 2 Mrd.</div><div class="stat-lbl">Textwörter</div><div class="stat-desc">Datenbasis aus freien deutschsprachigen Korpora (CC&nbsp;BY-SA).</div></div>
+      <div class="stat"><div class="stat-val">Frequenz</div><div class="stat-lbl">Wie oft?</div><div class="stat-desc">So oft stehen beide Wörter zusammen im Korpus.</div></div>
+      <div class="stat"><div class="stat-val">logDice</div><div class="stat-lbl">Wie fest?</div><div class="stat-desc">So oft stehen sie zusammen, gemessen an allen Vorkommen beider Wörter.</div></div>
     </div>
-    <p class="tag">Beispiel: „${esc(d.strong.word)}“ erreicht logDice ${v(d.strong.val)} (Frequenz ${d.strong.freq.toLocaleString('de-DE')}).</p>`)
+    <p class="tag">„${esc(d.strong.word)}“: Frequenz ${f(d.strong.freq)}, logDice ${v(d.strong.val)}.</p>`)
 }
 
 // ── Strecke „logDice“ (Station ④) ────────────────────────────────────────────
 function logdiceHook(k, d) {
   return slide(k, `
-    <h1 class="h-title">Nicht wie oft —<br>sondern wie exklusiv.</h1>
+    <h1 class="h-title">Zwei Zahlen:<br>wie oft und wie fest.</h1>
     ${dudenRule}
     <div class="cmp">
-      <div class="cmp-row"><div class="cmp-lbl hot">${esc(d.strong.word)}</div><div class="cmp-track"><div class="cmp-bar hot" style="width:${d.strong.pct}%"></div></div><div class="cmp-val hot">${v(d.strong.val)}</div></div>
-      <div class="cmp-row"><div class="cmp-lbl dim">${esc(d.weak.word)}</div><div class="cmp-track"><div class="cmp-bar dim" style="width:${d.weak.pct}%"></div></div><div class="cmp-val dim">${v(d.weak.val)}</div></div>
+      <div class="cmp-row"><div class="cmp-lbl hot">${esc(d.strong.word)}</div><div class="cmp-track"><div class="cmp-bar hot" style="width:${d.strong.pct}%"></div></div><div class="cmp-val hot">${v(d.strong.val)}</div><div class="pv">${f(d.strong.freq)} Belege</div></div>
+      <div class="cmp-row"><div class="cmp-lbl dim">${esc(d.haeufig.word)}</div><div class="cmp-track"><div class="cmp-bar dim" style="width:${d.haeufig.pct}%"></div></div><div class="cmp-val dim">${v(d.haeufig.val)}</div><div class="pv">${f(d.haeufig.freq)} Belege</div></div>
     </div>
     ${dudenRule}
-    <p class="tag">Häufigkeit lügt. logDice misst Typizität.</p>`)
+    <p class="tag">Die Balken zeigen den logDice (wie fest), rechts steht die Frequenz (wie oft).</p>`)
 }
 function logdiceFormel(k, d) {
   return slide(k, `
@@ -279,11 +282,11 @@ function logdiceFormel(k, d) {
       </div>
       <div class="fparts">
         <div class="fpart"><span class="fkey">f(A, B)</span><span class="fdesc">A und B gemeinsam im Korpus</span></div>
-        <div class="fpart"><span class="fkey">f(A)</span><span class="fdesc">A allein im Korpus</span></div>
-        <div class="fpart"><span class="fkey">f(B)</span><span class="fdesc">B allein im Korpus</span></div>
+        <div class="fpart"><span class="fkey">f(A)</span><span class="fdesc">alle Vorkommen von A</span></div>
+        <div class="fpart"><span class="fkey">f(B)</span><span class="fdesc">alle Vorkommen von B</span></div>
       </div>
     </div>
-    <p class="fnote">Je exklusiver die Verbindung, desto näher an 14 — „${esc(d.strong.word)}“ liegt bei ${v(d.strong.val)}.</p>`)
+    <p class="fnote">Je größer der gemeinsame Anteil, desto näher an 14 — „${esc(d.strong.word)}“ liegt bei ${v(d.strong.val)}.</p>`)
 }
 function logdiceSkala(k, d) {
   const [dim, mid, hot] = d.scale
@@ -306,22 +309,23 @@ function logdiceSkala(k, d) {
 }
 
 // ── Strecke „Daten“ (Station ④) ──────────────────────────────────────────────
-const KORPORA = ['Bundestag-Protokolle', 'Gesetze im Internet', 'German Pol. Speeches',
-  'Reichstagsprotokolle', 'Deutsches Textarchiv', 'DiBiLit', 'GEI-Digital', 'Wikibooks']
+// Umfang wie auf der Seite „Über das Projekt“ (public/ueber.html, Wortprofil v2)
+const KORPORA = ['Wikipedia', 'Leipziger Nachrichtenkorpora', 'Bundestag-Protokolle', 'Reichstagsprotokolle',
+  'Gesetze im Internet', 'Deutsches Textarchiv', 'DiBiLit', 'GEI-Digital']
 function datenZahl(k, d, dbSize) {
   return slide(k, `
     <h1 class="h-title">Woher weiß Signifikation, was typisch ist?</h1>
-    <div><div class="bignum">2.190.000.000</div><div class="bigunit">Textwörter · 15 freie Korpora</div></div>
+    <div><div class="bignum">3,45 Milliarden</div><div class="bigunit">Textwörter · 18 offen lizenzierte Korpora</div></div>
     <div class="chips">${KORPORA.map(c => `<span class="chip">${esc(c)}</span>`).join('')}</div>
-    <p class="live">Wortprofil-DB <b>${esc(dbSize)}</b> · stärkste Verbindung zu „${esc(d.lemma)}“: <b>${esc(d.strong.word)}</b> (logDice ${v(d.strong.val)})</p>`)
+    <p class="live">Wortprofil-DB <b>${esc(dbSize)}</b> · festestes Adjektiv zu „${esc(d.lemma)}“: <b>${esc(d.strong.word)}</b> (logDice ${v(d.strong.val)})</p>`)
 }
 const PIPELINE = [
-  ['①', 'Korpusauswahl', '15 freie Korpora · CC BY-SA · ~2,19 Mrd. Wörter'],
+  ['①', 'Korpusauswahl', '18 offen lizenzierte Korpora · 3,45 Mrd. Textwörter'],
   ['②', 'Normalisierung', 'Tokenisierung · Satzgrenzen · Bereinigung'],
   ['③', 'Relationen-Mapping', 'SUBJA, OBJA, ATTR, KON … definieren'],
   ['④', 'Dependenzanalyse', 'de_zdl_lg (BBAW/ZDL) · Tripel aus Satzstrukturen'],
   ['⑤', 'Frequenz-Aggregation', 'f(A), f(B), f(A,B) über das Korpus zählen'],
-  ['⑥', 'logDice & Ranking', 'Assoziationsstärke pro Wortpaar → Wortprofil-DB'],
+  ['⑥', 'logDice & Ranking', 'wie fest je Wortpaar · Rangfolge: häufig und fest'],
 ]
 function datenPipeline(k) {
   const steps = PIPELINE.map(([n, h, p]) =>
@@ -331,7 +335,7 @@ function datenPipeline(k) {
     <div class="flow">${steps}</div>`)
 }
 const SPIELE = [
-  ['①', '<b>Kollokationen</b> – die 3 stärksten Verbindungen in Reihenfolge'],
+  ['①', '<b>Kollokationen</b> – die 3 typischsten Partner in Reihenfolge'],
   ['②', '<b>Wort-Zwilling</b> – zwei ähnliche Wörter an ihren Kollokationen erkennen'],
   ['③', '<b>Zeitenwende</b> – Kollokation vor oder nach 2000?'],
   ['④', '<b>Lückenfüller</b> – Kollokation im echten Korpussatz ergänzen'],
@@ -342,7 +346,7 @@ function datenSpiele(k) {
   return slide(k, `
     <h1 class="h-title">Das Ergebnis: 4 tägliche Spiele</h1>
     <div class="map">${rows}</div>
-    <p class="tag">Alle Daten aus echten deutschen Texten — gerankt nach logDice.</p>`)
+    <p class="tag">Alle Daten aus echten deutschen Texten. Typisch ist, was häufig und fest zugleich ist.</p>`)
 }
 
 // ── Strecke „Übersetzen“ (Station ①, redaktionell) ───────────────────────────
@@ -371,16 +375,16 @@ function uebTabelle(k) {
   const rows = TR_ROWS.map(([de, w, r]) =>
     `<div class="tr-trow"><div class="tr-de">${esc(de)}</div><div class="tr-arr">→</div><div class="tr-rt"><div class="w">${esc(w)}</div><div class="r">${esc(r)}</div></div></div>`).join('')
   return slide(k, `
-    <h1 class="h-title">Wörtlich übersetzt — aber falsch.</h1>
+    <h1 class="h-title">Wörtlich übersetzt — aber unüblich.</h1>
     <div class="tr-table">${rows}</div>
-    <p class="tag">Wörterbücher übersetzen Wörter — Korpora übersetzen Konventionen.</p>`)
+    <p class="tag">Man versteht es — aber im Englischen sagt man es anders.</p>`)
 }
 function uebImplikation(k) {
   return slide(k, `
     <h1 class="h-title">Was folgt daraus?</h1>
     <div class="blocks">
-      <div class="block"><div class="block-n">①</div><div class="block-h">Wörterbücher reichen nicht.</div><div class="block-p">Sie übersetzen Wörter — nicht die Konvention dahinter. Kollokationen folgen keiner ableitbaren Regel.</div></div>
-      <div class="block"><div class="block-n">②</div><div class="block-h">Lernen heißt: Exposition.</div><div class="block-p">Kollokationen verinnerlicht man durch Lesen — oder durch gezieltes tägliches Üben.</div></div>
+      <div class="block"><div class="block-n">①</div><div class="block-h">Wort für Wort reicht nicht.</div><div class="block-p">Welcher Partner üblich ist, lässt sich aus der Bedeutung allein nicht ableiten. Beispielsätze, ein Kollokationenwörterbuch oder ein Korpus zeigen es.</div></div>
+      <div class="block"><div class="block-n">②</div><div class="block-h">Lernen heißt: Exposition.</div><div class="block-p">Kollokationen lernt man als ganzes Paar: beim Lesen, Hören und gezielten Üben.</div></div>
     </div>`)
 }
 

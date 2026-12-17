@@ -8,7 +8,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { resolveItem, fmtLogDice, fmtFrequency, fillString } from '../course/resolve.js'
+import { baueSichten, resolveItem, fmtLogDice, fmtFrequency, fillString } from '../course/resolve.js'
 import station1 from '../course/content/station-1.js'
 
 // Fake-Pool für „Fehler“/ATTR: schwer = typischster (logDice hoch), groß = häufigster (freq hoch).
@@ -185,7 +185,7 @@ describe('resolve – Fremd-Lemma-Distraktoren (AP21-QA)', () => {
   it('solution.map enthält nur die echten Antworten', () => {
     const ids = resolved.solution.map.a1
     const answerLabels = resolved.payload.candidates.filter(c => ids.includes(c.id)).map(c => c.label)
-    expect(answerLabels.sort()).toEqual(['fällen', 'treffen'])
+    expect(answerLabels.sort()).toEqual(['fordern', 'treffen']) // die zwei typischsten (Häufigkeit × logDice)
   })
 })
 
@@ -211,12 +211,13 @@ describe('resolve – Eigenes Lemma override', () => {
 
 describe('fillString – selected ist interaktiv-only', () => {
   it('verwirft Strings mit {{selected.*}} (→ null)', () => {
-    const ctx = { byLogDice: FEHLER_POOL, byFreq: FEHLER_POOL, lemma: 'Fehler' }
+    const ctx = { sichten: baueSichten(FEHLER_POOL), lemma: 'Fehler' }
     expect(fillString('{{selected.lemma}} hat logDice {{selected.logDice}}', ctx)).toBeNull()
   })
   it('füllt top/logDice/freq korrekt', () => {
-    const ctx = { byLogDice: FEHLER_POOL, byFreq: [...FEHLER_POOL].sort((a, b) => b.frequency - a.frequency), lemma: 'Fehler' }
-    expect(fillString('{{top.lemma}}', ctx)).toBe('schwer')
+    const ctx = { sichten: baueSichten(FEHLER_POOL), lemma: 'Fehler' }
+    expect(fillString('{{top.lemma}}', ctx)).toBe('groß') // häufig × fest, wie im Spiel
+    expect(fillString('{{logDice:1.lemma}}', ctx)).toBe('schwer')
     expect(fillString('{{freq:1.lemma}}', ctx)).toBe('groß')
     expect(fillString('{{logDice:1.logDice}}', ctx)).toBe('8,5')
   })

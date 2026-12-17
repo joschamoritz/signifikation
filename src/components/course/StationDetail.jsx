@@ -1,3 +1,9 @@
+// ARCHIVIERT seit 2026-12-17: Ansicht der Stationen s1 bis s5 aus dem ersten Kurs.
+// KursTab.jsx bindet sie nicht mehr ein, die Stationen haben Lektion.jsx als
+// Nachfolger. Server und Inhalte (server/course/content/) bleiben in Betrieb, weil
+// ausgelieferte App-Versionen sie noch abrufen. Die Arbeitsblätter dieser Stationen
+// bietet Material.jsx weiter an, bis es neue gibt.
+//
 // Ebene 2 des Kurs-Tabs: Station-Detail (Kurs-Tab-IA.md §„Ebene 2“).
 //
 // Aufbau (mobile-first, Woerterbuch-Aesthetik, kein Quiz-App-Look):
@@ -11,62 +17,27 @@
 // (requireAuthUser → 401 = Login-Hinweis), Material ist Premium (403).
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Capacitor } from '@capacitor/core'
 import { API, MOBILE_MEDIA_QUERY } from '../../config'
 import { apiGet, ApiError } from '../../api/client'
 import { apiFetch } from '../../utils/apiFetch'
-import { downloadAuthenticatedPdf } from '../../utils/downloadPdf'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { useGlobalNiveau, NIVEAU_LABELS } from './useGlobalNiveau'
+import LoginNotice from './LoginNotice'
+import { MaterialPanel } from './Material'
 import TaskGate from './games/TaskGate'
 import Sheet from '../ui/Sheet'
 
-// Material-Arten → Klartext + Reihenfolge der Download-Karten (IA-Reihenfolge:
-// Arbeitsblatt · Lösung · Unterrichtsentwurf · Beamer).
-const KIND_META = {
-  arbeitsblatt:      { label: 'Arbeitsblatt',              hint: 'Aufgabenblatt der gewählten Stufe' },
-  loesung:           { label: 'Lösung / Erwartungshorizont', hint: 'Musterlösung und Bewertungshinweise' },
-  unterrichtsentwurf:{ label: 'Unterrichtsentwurf',         hint: 'Dreiklang und Stundenverlauf' },
-  beamer:            { label: 'Beamer-Folien',              hint: 'Präsentationsfolien im Querformat' },
-}
-const KIND_ORDER = ['arbeitsblatt', 'loesung', 'unterrichtsentwurf', 'beamer']
-
 // Stations-Glyph aus order_no (1–5). Detail-Kopf zeigt die richtige Station.
-const STATION_GLYPHS = ['', '①', '②', '③', '④', '⑤', '⑥']
+const STATION_GLYPHS = ['', '①', '②', '③', '④', '⑤']
 
 // Ein-Satz-Lernziel je Station (niveau-übergreifend, daher OHNE logDice-Begriff —
 // gilt auch in der DaZ/SekI-Schnupper-Ansicht von ④/⑤). Keyed auf order_no.
 const STATION_GOALS = {
   1: 'Typische Wortpartner einer Stufe erkennen, vergleichen und am Korpus belegen – statt zu raten.',
-  2: 'Wortarten als Werkzeug nutzen: Bausteine und Baupläne typischer Wortverbindungen über ihre Funktion bestimmen.',
+  2: 'Wortarten als Werkzeug nutzen: Bausteine und Baupläne typischer Wortverbindungen bestimmen und mit Proben prüfen.',
   3: 'Typische Wortverbindungen in der Satzstruktur verorten – Satzglieder, Slots und Abhängigkeiten erkennen.',
-  4: 'Verstehen, wie ein Korpus misst, welche Wortverbindungen wirklich typisch sind – und wo die Grenzen der Methode liegen.',
+  4: 'Verstehen, wie ein Korpus misst, welche Wortverbindungen häufig und welche fest sind – und wo die Grenzen der Methode liegen.',
   5: 'Eine eigene sprachliche Frage am Korpus prüfen: Hypothese aufstellen, Befund deuten, begründet Stellung nehmen.',
-}
-
-// PDF/DOCX-Geschwister derselben Art+Stufe (gleicher `kind`+`level`, unterscheidet
-// sich nur über die Dateiendung in fileRef) zu EINER Karte mit mehreren Download-
-// Chips zusammenfassen, statt sie als zwei eigenständige Karten zu listen.
-const FORMAT_ORDER = ['pdf', 'docx']
-function formatOf(material) {
-  return material.fileRef?.toLowerCase().endsWith('.docx') ? 'docx' : 'pdf'
-}
-
-function groupMaterials(materials) {
-  const groups = new Map()
-  for (const material of materials) {
-    const key = `${material.kind}__${material.level ?? ''}`
-    if (!groups.has(key)) groups.set(key, { kind: material.kind, level: material.level, items: [] })
-    groups.get(key).items.push(material)
-  }
-  return [...groups.values()]
-    .sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind))
-    .map((group) => ({
-      ...group,
-      items: [...group.items].sort(
-        (a, b) => FORMAT_ORDER.indexOf(formatOf(a)) - FORMAT_ORDER.indexOf(formatOf(b)),
-      ),
-    }))
 }
 
 export default function StationDetail({ stationId, gesamtausgabe = false, onBack, onNavigateToKonto, onOpenNextStation }) {
@@ -445,8 +416,8 @@ function NextStationCta({ orderNo, onOpenNextStation, onBack }) {
 }
 
 // ── Stations-Fortschritt (gelöste Aufgaben der Stufe) ───────────────────
-// Kontobezogen, bleibt über Sitzungen erhalten (course_task_result). Im
-// Konto unter „Kurs-Fortschritt zurücksetzen“ neu spielbar.
+// Kontobezogen, bleibt über Sitzungen erhalten (course_task_result). Auf
+// der Kursseite (KursNote) zurücksetzbar.
 function StationProgress({ solved, total }) {
   if (!total) return null
   const pct = Math.round((solved / total) * 100)
@@ -617,192 +588,6 @@ export function UebenPager({
       <div className="course-progress" aria-hidden="true">
         <span className="course-progress-fill" style={{ width: `${pct}%` }} />
       </div>
-    </div>
-  )
-}
-
-// ── Bereich „Material“ — PDF-Download-Karten (Premium) ──────────────────
-// Das Material (Arbeitsblätter/Lösungen/Entwürfe/Beamer) ist der Premium-Teil
-// des Kurses; Üben bleibt frei. Ohne Gesamtausgabe → Upsell statt Laden.
-function MaterialPanel({ stationId, niveau, goal, gesamtausgabe = false, onNavigateToKonto }) {
-  const [materials, setMaterials] = useState([])
-  const [state, setState] = useState('loading')
-  const [retryToken, setRetryToken] = useState(0)
-
-  useEffect(() => {
-    if (!gesamtausgabe) return undefined // kein Premium → gar nicht erst laden
-    let cancelled = false
-    const controller = new AbortController()
-    setState('loading')
-    ;(async () => {
-      try {
-        const json = await apiGet(
-          `${API}/course/stations/${stationId}/materials?level=${niveau}`,
-          { signal: controller.signal },
-        )
-        if (cancelled) return
-        setMaterials(json.materials ?? [])
-        setState('ready')
-      } catch (err) {
-        if (cancelled || err?.name === 'AbortError') return
-        setState('error')
-      }
-    })()
-    return () => { cancelled = true; controller.abort() }
-  }, [stationId, niveau, gesamtausgabe, retryToken])
-
-  return (
-    <section className="course-panel course-panel--material">
-      {/* Lernziel der Station — bewusst nur hier im Lehrkraft-Bereich, nicht
-          mehr über jeder Übungsseite (steht schon auf der Kurs-Startseite). */}
-      {goal && <p className="course-panel-lead">{goal}</p>}
-
-      {!gesamtausgabe && <MaterialPremiumNotice onNavigateToKonto={onNavigateToKonto} />}
-
-      {gesamtausgabe && state === 'loading' && <p className="course-muted">Lädt …</p>}
-      {state === 'error' && (
-        <p className="course-detail-error" role="alert">
-          Material konnte nicht geladen werden.
-          <button
-            type="button"
-            className="course-detail-error-retry"
-            onClick={() => setRetryToken((t) => t + 1)}
-          >
-            Erneut versuchen
-          </button>
-        </p>
-      )}
-      {state === 'ready' && materials.length === 0 && (
-        <p className="course-muted">
-          Die Materialien für <strong>{NIVEAU_LABELS[niveau]}</strong> werden
-          gerade vorbereitet.
-        </p>
-      )}
-      {state === 'ready' && materials.length > 0 && (
-        <ul className="course-materials">
-          {groupMaterials(materials).map((group) => (
-            <MaterialCard
-              key={`${group.kind}__${group.level ?? ''}`}
-              stationId={stationId}
-              group={group}
-            />
-          ))}
-        </ul>
-      )}
-    </section>
-  )
-}
-
-// Eine Karte pro Art+Stufe (Arbeitsblatt/Lösung/…), mit einem Download-Chip je
-// verfügbarem Format (PDF, ggf. DOCX) nebeneinander — statt zwei eigenständigen
-// Karten für dieselbe Aufgabe.
-function MaterialCard({ stationId, group }) {
-  const meta = KIND_META[group.kind] ?? { label: group.kind, hint: '' }
-  return (
-    <li className="course-material">
-      <div className="course-material-card">
-        <div className="course-material-text">
-          <span className="course-material-kind">{meta.label}</span>
-          {group.level && (
-            <span className="course-material-level">{NIVEAU_LABELS[group.level] ?? group.level}</span>
-          )}
-          {meta.hint && <span className="course-material-hint">{meta.hint}</span>}
-        </div>
-        <div className="course-material-formats">
-          {group.items.map((material) => (
-            <MaterialFormatLink
-              key={material.id}
-              stationId={stationId}
-              material={material}
-              kindLabel={meta.label}
-            />
-          ))}
-        </div>
-      </div>
-    </li>
-  )
-}
-
-function MaterialFormatLink({ stationId, material, kindLabel }) {
-  const href = `${API}/course/stations/${stationId}/materials/${encodeURIComponent(material.id)}/download`
-  const format = formatOf(material)
-  const filename = `${material.kind}${material.level ? `-${material.level}` : ''}.${format}`
-  const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState(false)
-
-  // In der nativen App trägt ein normaler <a href download> keinen Bearer-Header
-  // (Cookies sind cross-origin) → 401. Dort den Klick abfangen und die Datei über
-  // apiFetch (mit Bearer) holen + nativ teilen. Im Web bleibt der Anchor mit
-  // Cookie-Auth unverändert.
-  const onClick = async (e) => {
-    if (!Capacitor.isNativePlatform()) return
-    e.preventDefault()
-    if (busy) return
-    setBusy(true)
-    setFailed(false)
-    try {
-      await downloadAuthenticatedPdf(href, filename)
-    } catch {
-      setFailed(true)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <a
-      className={`course-material-format-link${failed ? ' course-material-format-link--failed' : ''}`}
-      href={href}
-      download
-      onClick={onClick}
-      aria-busy={busy || undefined}
-    >
-      <span className="course-material-format">{format.toUpperCase()}</span>
-      <span className="course-material-arrow" aria-hidden="true">{busy ? '…' : failed ? '!' : '↓'}</span>
-      <span className="sr-only">
-        {kindLabel} als {format.toUpperCase()}
-        {failed ? ' – Download fehlgeschlagen, erneut versuchen' : ' herunterladen'}
-      </span>
-    </a>
-  )
-}
-
-// ── Login-Hinweis (401, nur per Deep-Link erreichbar) ───────────────────
-// Üben ist frei, braucht aber ein Konto (Fortschritt/Sperre kontobezogen).
-export function LoginNotice({ onNavigateToKonto }) {
-  return (
-    <div className="course-unlock">
-      <p className="course-head-category">Kurs</p>
-      <h2 className="course-head-title">Zum Üben anmelden</h2>
-      <p className="course-head-goal">
-        Die Übungen sind kostenlos — melde dich an, damit dein Fortschritt
-        gespeichert wird.
-      </p>
-      {onNavigateToKonto && (
-        <button type="button" className="test-cta" onClick={onNavigateToKonto}>
-          Zum Konto <span className="test-cta-arrow" aria-hidden="true">›</span>
-        </button>
-      )}
-    </div>
-  )
-}
-
-// ── Premium-Upsell für den Material-Bereich (403) ───────────────────────
-function MaterialPremiumNotice({ onNavigateToKonto }) {
-  return (
-    <div className="course-unlock">
-      <p className="course-head-category">Gesamtausgabe</p>
-      <h2 className="course-head-title">Unterrichtsmaterial ist Teil der Gesamtausgabe</h2>
-      <p className="course-head-goal">
-        Unterrichtsentwurf, Arbeitsblätter in vier Differenzierungsstufen,
-        Erwartungshorizont und Beamer-Folien sind mit der Gesamtausgabe
-        freigeschaltet. Das Üben bleibt für dich kostenlos.
-      </p>
-      {onNavigateToKonto && (
-        <button type="button" className="test-cta" onClick={onNavigateToKonto}>
-          Zur Gesamtausgabe <span className="test-cta-arrow" aria-hidden="true">›</span>
-        </button>
-      )}
     </div>
   )
 }

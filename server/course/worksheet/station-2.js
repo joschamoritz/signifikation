@@ -89,13 +89,14 @@ const SekI = {
 const SekII = {
   title: 'Wörter mit Funktion',
   ipa: IPA,
-  sub: 'Sekundarstufe II · Wortart über die Funktion; Konversion und das Feldermodell',
+  sub: 'Sekundarstufe II · Wortart und Satzglied unterscheiden; Konversion und Feldermodell',
   belege: ['hoffmann-leimbrink-wortarten', 'didaktik-wortarten-d2', 'gallmann-2015-topologie'],
   blocks: [
     {
-      type: 'wissen', label: 'Wissen · Form und Funktion',
+      type: 'wissen', label: 'Wissen · Wortart und Satzglied',
       paras: [
-        'Die **Wortart** eines Wortes richtet sich nach seiner **Funktion** im Satz, nicht nach seiner Bedeutung. In „Die Partei *übt* Kritik“ ist „übt“ das **Prädikat** – also ein Verb, auch wenn es hier nicht „trainieren“ bedeutet.[^1]',
+        '**Wortart** und **Satzglied** sind zweierlei. Die Wortart prüft man vor allem an der **Form**: „üben“ lässt sich nach Person und Zeit beugen (*ich übe, sie übte*), also ist es ein Verb – auch in „Kritik üben“, wo es nicht „trainieren“ bedeutet.[^1]',
+        'Das Satzglied beschreibt die **Funktion** im Satz, und die kann wechseln: „*Die Kritik* trifft ihn“ (Subjekt), „Sie übt *Kritik*“ (Objekt). „Kritik“ bleibt beide Male ein Nomen.',
       ],
     },
     {
@@ -110,7 +111,7 @@ const SekII = {
         'Das **Feldermodell** ordnet den Satz in Felder. Im Aussagesatz steht das finite Verb an **Position 2** (**linke Satzklammer**); ein infinites Verb bildet die **rechte Klammer**. Dazwischen liegt das **Mittelfeld**, davor das **Vorfeld**.[^3]',
       ],
     },
-    { type: 'merke', text: 'Die Wortart folgt der **Funktion**, nicht der Bedeutung.' },
+    { type: 'merke', text: '**Wortart** und **Satzglied** sind zweierlei: „Kritik“ bleibt ein Nomen, ob als Subjekt oder als Objekt.' },
     {
       type: 'felder', label: 'Feldermodell · „Der Hund hat im Garten einen Ball gesucht.“',
       fields: [
@@ -124,7 +125,7 @@ const SekII = {
     {
       type: 'aufgaben',
       items: [
-        { op: 'Bestimme', prompt: ' die Wortart von „übt“ in „Die Opposition übt scharfe Kritik.“ über die *Funktion*.', answerLines: 1, erwartung: '„übt“ ist das Prädikat → **Verb**. Die Funktion (Prädikat), nicht die Bedeutung, entscheidet.' },
+        { op: 'Bestimme', prompt: ' die Wortart von „übt“ in „Die Opposition übt scharfe Kritik.“ mit der Formprobe. Nenne dann seine Funktion im Satz.', answerLines: 1, erwartung: '„übt“ lässt sich beugen (ich übe, du übst, sie übte) → **Verb**. Im Satz bildet es das Prädikat.' },
         { op: 'Konversion:', prompt: ' Nenne zwei Marker, die „das Üben“ als Nomen ausweisen, obwohl der Stamm ein Verb ist.', answerLines: 1, erwartung: 'Artikel „das“ + Großschreibung (zusätzlich: keine Konjugation / Wegfall der Personalendung).' },
         { op: 'Feldanalyse:', prompt: ' Weise die Felder zu in „Das Kind hat am Morgen ein Buch gelesen.“', fields: [{ label: 'Vorfeld:', width: 150 }, { label: 'linke Klammer:', width: 90 }, { label: 'Mittelfeld:', width: 170 }, { label: 'rechte Klammer:', width: 90 }], erwartung: 'Vorfeld: *Das Kind* · linke Klammer: *hat* · Mittelfeld: *am Morgen ein Buch* · rechte Klammer: *gelesen*.' },
       ],
@@ -141,7 +142,7 @@ const LK = {
     {
       type: 'wissen', label: 'Wissen · Funktionsverbgefüge (FVG)',
       paras: [
-        'Ein **Funktionsverbgefüge** ist eine feste Verbindung aus **Funktionsverb + Nomen**, in der das Verb seine eigene Bedeutung weitgehend verliert und das **Nomen den Inhalt trägt** – z. B. „in Frage stellen“, „zur Sprache bringen“, „Kritik üben“.[^1]',
+        'Ein **Funktionsverbgefüge** ist eine feste Verbindung aus **Funktionsverb + Nomen**, in der das Verb seine eigene Bedeutung weitgehend verliert und das **Nomen den Inhalt trägt** – z. B. „in Frage stellen“, „zur Sprache bringen“.[^1] „Kritik üben“ gilt als Grenzfall: sehr fest, aber ohne Präposition und mit frei erweiterbarem Nomen („scharfe Kritik üben“).',
       ],
     },
     {
@@ -166,7 +167,7 @@ const LK = {
       type: 'aufgaben',
       items: [
         { op: 'FVG oder frei?', prompt: ' Ist „Die Opposition stellt das Vorhaben in Frage.“ ein Funktionsverbgefüge? Begründe über Festigkeit und darüber, dass „stellen“ nicht räumlich gemeint ist.[^1]', answerLines: 2, erwartung: 'Ja – ein FVG: „stellen“ ist nicht räumlich gemeint, „Frage“ trägt den Inhalt, die Verbindung ist fest. Kein Idiom, weil die Gesamtbedeutung nachvollziehbar bleibt.' },
-        { op: 'Konversion analysieren:', prompt: ' Wie wird aus dem Verb „reisen“ das Nomen „das Reisen“? Nenne zwei formale Marker.', answerLines: 1, erwartung: 'Artikel „das“ + Großschreibung (Nominalisierung); der Stamm bleibt, die Wortart wechselt mit der Funktion.' },
+        { op: 'Konversion analysieren:', prompt: ' Wie wird aus dem Verb „reisen“ das Nomen „das Reisen“? Nenne zwei formale Marker.', answerLines: 1, erwartung: 'Artikel „das“ + Großschreibung (Nominalisierung); der Stamm bleibt, die Wortart wechselt.' },
         { op: 'Feldanalyse mit Nachfeld:', prompt: ' Weise die Felder zu in „Die Kommission hat den Antrag geprüft, der gestern einging.“', fields: [{ label: 'Vorfeld:', width: 150 }, { label: 'linke Klammer:', width: 90 }, { label: 'Mittelfeld:', width: 130 }, { label: 'rechte Klammer:', width: 90 }, { label: 'Nachfeld:', width: 170 }], erwartung: 'Vorfeld: *Die Kommission* · linke Klammer: *hat* · Mittelfeld: *den Antrag* · rechte Klammer: *geprüft* · Nachfeld: *der gestern einging*.' },
       ],
     },

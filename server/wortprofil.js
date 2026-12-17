@@ -876,6 +876,51 @@ export function kollokatorRangfolge(lemma, pos = 'Substantiv') {
   })
 }
 
+// Stützverben: Im Spiel sind sie als Funktionswörter gesperrt, weil sie dort in jede Runde
+// rutschen. Im Kurs sind gerade sie der Lernstoff („eine Frage stellen“, „Fehler machen“),
+// also zählen sie, sobald sie messbar an der Basis hängen.
+const STUETZVERBEN = new Set([
+  'machen', 'stellen', 'halten', 'führen', 'geben', 'nehmen', 'setzen', 'legen', 'bringen', 'finden',
+])
+const STUETZVERB_MIN_DICE = 5
+
+/**
+ * Rangfolge EINER Relation für den Kurs: gleiche Sortierung (frequency × logDice), Korrekturen und
+ * Filter wie im Spiel „Kollokationen“, dazu die Stützverben. Ohne den Filter „Anteil Gegenrichtung“:
+ * Der Kurs vergleicht häufig mit fest und braucht dafür die Allerweltswörter („großes Problem“).
+ * Leeres Array = Rückfall auf queryRelation (v1-Schema, Schalter, unbekannte Relation).
+ */
+export function relationRangfolge(lemma, pos, relCode, { minFreq = RANG.minFreq, plaetze = 60 } = {}) {
+  if (process.env.KOLLOKATIONEN_RANGFOLGE === 'alt' || schema() !== 'v2') return []
+  const rel = normalizeRel(relCode)
+  if (!VALID_POS.has(pos) || !VALID_RELCODE.has(rel)) return []
+  return getCachedQuery(`rang:relation:${lemma}:${pos}:${rel}:${minFreq}:${plaetze}`, () => {
+    const basisLow = String(lemma).toLowerCase()
+    const roh = []
+    for (const r of stmts().rangKandidaten.all(kanonischesLemma(lemma, pos), pos, rel, minFreq, 0)) {
+      if (!KOLLOKATOR_POS.has(r.dep_pos)) continue
+      const k = r.dep_lemma.toLowerCase()
+      const stuetzverb = STUETZVERBEN.has(k) && r.dep_pos === 'Verb' && r.logDice >= STUETZVERB_MIN_DICE
+      if ((FUNKTIONSWOERTER.has(k) && !stuetzverb) || (k !== basisLow && k.includes(basisLow))) continue
+      if (istVersteckterAux(r.dep_lemma, r.dep_pos)) continue
+      const kor = korrigiere(basisLow, r.dep_lemma, r.dep_pos)
+      if (!kor) continue
+      roh.push({ lemma: kor.lemma, pos: r.dep_pos, f: r.frequency, d: r.logDice, db: r.dep_lemma, relation: r.relation })
+    }
+    const out = []
+    for (const e of fuehreZusammen(roh).sort((a, b) => b.f * b.d - a.f * a.d)) {
+      if (out.length >= plaetze) break
+      const q = quellenVon(e.db)
+      if (q.summe < RANG.minKorpus || q.modern < RANG.minModern || istFachsprache(q)) continue
+      out.push({
+        lemma: schreibweise(e.lemma, e.pos, { istOrtsadjektiv }),
+        frequency: e.f, logDice: String(e.d.toFixed(4)), pos: e.pos, relation: e.relation, dbLemma: e.db,
+      })
+    }
+    return out
+  })
+}
+
 /**
  * Sortierte Liste für die Kollokationen-Runde: neue Rangfolge, bei zu wenig
  * Treffern die alte (logDice über die POS_ROUNDS-Relationen).

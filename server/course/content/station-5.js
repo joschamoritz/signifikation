@@ -17,9 +17,8 @@
  * prüfen). Sek II voller Zyklus mit logDice. LK + Stellungnahme + Methodenkritik
  * (Absence ≠ Absence; Geltungsbereich des Befunds).
  *
- * Korpusdaten verifiziert 2026-06-28: Fehler/~OBJA → machen (f 5851); Bestellung/
- * ~OBJA → aufgeben (logDice 7,8); Regen/ATTR → stark (f 403) vs. strömend
- * (logDice 11,6). Static-LK-Items (Absence/Geltung) literaturgestützt (L/W 2009).
+ * Sprachregelung: häufig = Belege · fest = logDice · typisch = häufig und fest (wie Station ①).
+ * „Starker Regen“ ist gutes Deutsch und im Korpus häufiger als „strömender Regen“ – nie als Fehler werten.
  */
 
 const STATION = {
@@ -31,13 +30,9 @@ const STATION = {
   beamerConfig: { slideTracks: ['logdice'] },
 }
 
-const Q_REGEN_ADJ   = { lemma: 'Regen',      pos: 'Substantiv', relation: 'ATTR',  minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
+const Q_REGEN_ADJ   = { lemma: 'Regen',      pos: 'Substantiv', relation: 'ATTR',  minFrequency: 5, limit: 25, exclude: ['gefallen', 'verbündet'], filter: { singleWordOnly: true } }
 const Q_FEHLER_VERB = { lemma: 'Fehler',     pos: 'Substantiv', relation: '~OBJA', minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
-const Q_BEST_VERB   = { lemma: 'Bestellung', pos: 'Substantiv', relation: '~OBJA', minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
-// AP21-QA Aufgaben-Ausbau: frische Anker, gegen wortprofil.db + belege.db verifiziert
-// (2026-07-01). Frage/~OBJA → stellen(10,8); Ziel/~OBJA → erreichen(11,7);
-// Gespräch/~OBJA → führen(10,6); Beitrag/~OBJA → leisten(12,7); Rede/~OBJA → halten(10,7);
-// Wetter/ATTR → schlecht(9,9); Applaus/ATTR → tosend(11,4, adjazent belegt).
+const Q_BEST_VERB   = { lemma: 'Bestellung', pos: 'Substantiv', relation: '~OBJA', minFrequency: 5, limit: 25, exclude: ['bekennengeben'], filter: { singleWordOnly: true } }
 const Q_FRAGE_VERB     = { lemma: 'Frage',    pos: 'Substantiv', relation: '~OBJA', minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
 const Q_ZIEL_VERB      = { lemma: 'Ziel',     pos: 'Substantiv', relation: '~OBJA', minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
 const Q_GESPRAECH_VERB = { lemma: 'Gespräch', pos: 'Substantiv', relation: '~OBJA', minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
@@ -46,6 +41,10 @@ const Q_REDE_VERB      = { lemma: 'Rede',     pos: 'Substantiv', relation: '~OBJ
 const Q_WETTER_ADJ     = { lemma: 'Wetter',   pos: 'Substantiv', relation: 'ATTR',  minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
 const Q_APPLAUS_ADJ    = { lemma: 'Applaus',  pos: 'Substantiv', relation: 'ATTR',  minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
 
+// Zeilen zum Antippen: Die Lösung vergleicht den ganzen Zeilentext, darum stehen beide an einer Stelle
+const ZEILE_GILT = 'A · „In den Texten dieses Korpus ist strömender Regen eine typische Verbindung.“'
+const ZEILE_VIELE_BELEGE = 'Verbindung Y: 900 Belege, logDice mittel'
+
 const TASKS = [
   // ════════════════ DaZ · behaupten → an echten Sätzen prüfen ════════════════
 
@@ -53,10 +52,10 @@ const TASKS = [
   {
     id: 's5-f2-vermutung-daz', station: 5, format: 'F2', level: 'DaZ', source: 'corpus-template',
     kern: 'vermutung-pruefen',
-    prompt: 'Sagt man „einen Fehler machen“ oder „einen Fehler tun“? Rate nicht – schau in echte Sätze. Welches Verb steht wirklich neben „Fehler“?',
+    prompt: 'Sagt man „einen Fehler machen“ oder „einen Fehler tun“? Rate nicht – schau in echte Sätze. Welches Verb steht in allen Sätzen bei „Fehler“?',
     metasprache: ['Vermutung', 'Beleg', 'prüfen'],
     corpusQuery: Q_FEHLER_VERB,
-    bindings: { answer: ['freq:1'], near: { rankRange: [4, 6] } },
+    bindings: { answer: ['freq:1'], weitere: ['neben:tun', 'neben:nehmen'] },
     payload: {
       kwic: { partner: '{{freq:1.lemma}}', limit: 4 },
       options: '@from:bindings',
@@ -67,7 +66,7 @@ const TASKS = [
       byLevel: {
         DaZ: {
           onCorrect: 'Richtig – in den echten Sätzen steht „{{freq:1.lemma}}“, nicht „tun“. So prüfst du eine Vermutung: am Beleg, nicht im Bauchgefühl.',
-          onWrong: 'Lies die Sätze noch einmal: Welches Verb steht wirklich neben „Fehler“? Es ist „{{freq:1.lemma}}“.',
+          onWrong: 'Lies die Sätze noch einmal: Welches Verb steht in allen Sätzen bei „Fehler“? Es ist „{{freq:1.lemma}}“.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -79,21 +78,21 @@ const TASKS = [
   {
     id: 's5-f2-markieren-daz', station: 5, format: 'F2', level: 'DaZ', source: 'corpus-template',
     kern: 'beleg-markieren',
-    prompt: 'Markiere im echten Beispielsatz die zwei Wörter, die zusammengehören (das Nomen und sein Verb).',
+    prompt: 'Markiere im echten Beispielsatz genau zwei Wörter: das Nomen „Bestellung“ und sein Verb.',
     metasprache: ['Beleg', 'prüfen'],
     corpusQuery: Q_BEST_VERB,
-    bindings: { answer: ['logDice:1'] },
+    bindings: { answer: ['typ:1'] },
     payload: {
       belegQuery: { lemma: 'Bestellung', partner: '{{top.lemma}}', source: 'belege.db' },
       markTask: 'kollokation',
     },
     display: { showMetrics: false, metric: 'none' },
-    solution: { spans: [{ label: 'Kollokation' }], note: 'Zielwörter Bestellung + {{top.lemma}}.' },
+    solution: { spans: [{ label: 'Nomen', rolle: 'basis' }, { label: 'Verb', rolle: 'kollokator' }] },
     feedback: {
       byLevel: {
         DaZ: {
           onCorrect: 'Genau – „Bestellung {{top.lemma}}“ gehört zusammen. Der echte Satz belegt es.',
-          onWrong: 'Suche das Nomen „Bestellung“ und das Verb, das dazugehört.',
+          onWrong: 'Zusammen gehören „Bestellung“ und eine Form von „{{top.lemma}}“. Im Satz kann das Verb anders aussehen als in der Grundform.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -104,12 +103,12 @@ const TASKS = [
   {
     id: 's5-f2-vermutung2-daz', station: 5, format: 'F2', level: 'DaZ', source: 'corpus-template',
     kern: 'vermutung-pruefen',
-    prompt: 'Sagt man „eine Frage stellen“ oder „eine Frage geben“? Rate nicht – schau in echte Sätze. Welches Verb steht wirklich neben „Frage“?',
+    prompt: 'Sagt man „eine Frage stellen“ oder „eine Frage machen“? Rate nicht – schau in echte Sätze. Welches Verb steht in allen Sätzen bei „Frage“?',
     metasprache: ['Vermutung', 'Beleg', 'prüfen'],
     corpusQuery: Q_FRAGE_VERB,
-    bindings: { answer: ['freq:1'], near: { rankRange: [4, 6] } },
+    bindings: { answer: ['freq:1'], weitere: ['neben:machen', 'neben:geben'] },
     payload: {
-      kwic: { partner: '{{freq:1.lemma}}', limit: 4 },
+      kwic: { partner: '{{freq:1.lemma}}', limit: 4, ohne: 'in Frage' },
       options: '@from:bindings',
     },
     display: { showMetrics: false, metric: 'none' },
@@ -118,7 +117,7 @@ const TASKS = [
       byLevel: {
         DaZ: {
           onCorrect: 'Richtig – in den echten Sätzen steht „{{freq:1.lemma}}“. So prüfst du eine Vermutung: am Beleg, nicht im Bauchgefühl.',
-          onWrong: 'Lies die Sätze noch einmal: Welches Verb steht wirklich neben „Frage“? Es ist „{{freq:1.lemma}}“.',
+          onWrong: 'Lies die Sätze noch einmal: Welches Verb steht in allen Sätzen bei „Frage“? Es ist „{{freq:1.lemma}}“.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -129,10 +128,10 @@ const TASKS = [
   {
     id: 's5-f2-vermutung3-daz', station: 5, format: 'F2', level: 'DaZ', source: 'corpus-template',
     kern: 'vermutung-pruefen',
-    prompt: 'Sagt man „ein Ziel erreichen“ oder „ein Ziel schaffen“? Rate nicht – schau in echte Sätze. Welches Verb steht wirklich neben „Ziel“?',
+    prompt: 'Sagt man „ein Ziel erreichen“ oder „ein Ziel schaffen“? Rate nicht – schau in echte Sätze. Welches Verb steht in allen Sätzen bei „Ziel“?',
     metasprache: ['Vermutung', 'Beleg', 'prüfen'],
     corpusQuery: Q_ZIEL_VERB,
-    bindings: { answer: ['freq:1'], near: { rankRange: [4, 6] } },
+    bindings: { answer: ['freq:1'], weitere: ['neben:schaffen', 'neben:tun'] },
     payload: {
       kwic: { partner: '{{freq:1.lemma}}', limit: 4 },
       options: '@from:bindings',
@@ -143,7 +142,7 @@ const TASKS = [
       byLevel: {
         DaZ: {
           onCorrect: 'Richtig – in den echten Sätzen steht „{{freq:1.lemma}}“. Belege zeigen, was man wirklich sagt.',
-          onWrong: 'Lies die Sätze noch einmal: Welches Verb steht wirklich neben „Ziel“? Es ist „{{freq:1.lemma}}“.',
+          onWrong: 'Lies die Sätze noch einmal: Welches Verb steht in allen Sätzen bei „Ziel“? Es ist „{{freq:1.lemma}}“.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -154,21 +153,21 @@ const TASKS = [
   {
     id: 's5-f2-markieren2-daz', station: 5, format: 'F2', level: 'DaZ', source: 'corpus-template',
     kern: 'beleg-markieren',
-    prompt: 'Markiere im echten Beispielsatz die zwei Wörter, die zusammengehören (das Nomen und sein Verb).',
+    prompt: 'Markiere im echten Beispielsatz genau zwei Wörter: das Nomen „Gespräch“ und sein Verb.',
     metasprache: ['Beleg', 'prüfen'],
     corpusQuery: Q_GESPRAECH_VERB,
-    bindings: { answer: ['logDice:1'] },
+    bindings: { answer: ['typ:1'] },
     payload: {
       belegQuery: { lemma: 'Gespräch', partner: '{{top.lemma}}', source: 'belege.db' },
       markTask: 'kollokation',
     },
     display: { showMetrics: false, metric: 'none' },
-    solution: { spans: [{ label: 'Kollokation' }], note: 'Zielwörter Gespräch + {{top.lemma}}.' },
+    solution: { spans: [{ label: 'Nomen', rolle: 'basis' }, { label: 'Verb', rolle: 'kollokator' }] },
     feedback: {
       byLevel: {
         DaZ: {
           onCorrect: 'Genau – „Gespräch {{top.lemma}}“ gehört zusammen. Der echte Satz belegt es.',
-          onWrong: 'Suche das Nomen „Gespräch“ und das Verb, das dazugehört.',
+          onWrong: 'Zusammen gehören „Gespräch“ und eine Form von „{{top.lemma}}“. Im Satz kann das Verb anders aussehen als in der Grundform.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -179,21 +178,21 @@ const TASKS = [
   {
     id: 's5-f2-markieren3-daz', station: 5, format: 'F2', level: 'DaZ', source: 'corpus-template',
     kern: 'beleg-markieren',
-    prompt: 'Markiere im echten Beispielsatz die zwei Wörter, die zusammengehören (das Nomen und sein Verb).',
+    prompt: 'Markiere im echten Beispielsatz genau zwei Wörter: das Nomen „Beitrag“ und sein Verb.',
     metasprache: ['Beleg', 'prüfen'],
     corpusQuery: Q_BEITRAG_VERB,
-    bindings: { answer: ['logDice:1'] },
+    bindings: { answer: ['typ:1'] },
     payload: {
       belegQuery: { lemma: 'Beitrag', partner: '{{top.lemma}}', source: 'belege.db' },
       markTask: 'kollokation',
     },
     display: { showMetrics: false, metric: 'none' },
-    solution: { spans: [{ label: 'Kollokation' }], note: 'Zielwörter Beitrag + {{top.lemma}}.' },
+    solution: { spans: [{ label: 'Nomen', rolle: 'basis' }, { label: 'Verb', rolle: 'kollokator' }] },
     feedback: {
       byLevel: {
         DaZ: {
           onCorrect: 'Genau – „Beitrag {{top.lemma}}“ gehört zusammen. Der echte Satz belegt es.',
-          onWrong: 'Suche das Nomen „Beitrag“ und das Verb, das dazugehört.',
+          onWrong: 'Zusammen gehören „Beitrag“ und eine Form von „{{top.lemma}}“. Im Satz kann das Verb anders aussehen als in der Grundform.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -206,10 +205,10 @@ const TASKS = [
   {
     id: 's5-f1-vermutung-seki', station: 5, format: 'F1', level: 'SekI', source: 'corpus-template',
     kern: 'vermutung-zuordnen',
-    prompt: 'Du vermutest, welche Adjektive typisch zu „Regen“ passen. Prüfe am Profil und ordne die passenden Partner zu.',
+    prompt: 'Du vermutest, welche Adjektive typisch zu „Regen“ passen. Ziehe nur die passenden auf das Wort – manche passen nicht dazu.',
     metasprache: ['Vermutung', 'prüfen'],
     corpusQuery: Q_REGEN_ADJ,
-    bindings: { answer: ['logDice:1', 'logDice:2'], near: { rankRange: [6, 14] } },
+    bindings: { answer: ['typ:1', 'typ:2', 'typ:3'], weitere: ['neben:dick', 'neben:hart', 'neben:fest', 'neben:laut'] },
     payload: {
       anchors: [{ id: 'a1', label: 'Regen' }],
       candidates: '@from:bindings',
@@ -221,7 +220,7 @@ const TASKS = [
       byLevel: {
         SekI: {
           onCorrect: '„{{top.lemma}}er Regen“ ist eine typische Verbindung – das Profil bestätigt deine Vermutung.',
-          onWrong: '„{{selected.lemma}}“ ist hier weniger üblich. Typisch ist „{{top.lemma}}“.',
+          onWrong: '„{{selected.lemma}}“ sagt man hier nicht. Typisch ist z. B. „{{top.lemma}}“.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -232,21 +231,21 @@ const TASKS = [
   {
     id: 's5-f2-markieren-seki', station: 5, format: 'F2', level: 'SekI', source: 'corpus-template',
     kern: 'beleg-markieren',
-    prompt: 'Prüfe deine Vermutung am echten Beleg: Markiere die typische Verbindung mit „Regen“.',
+    prompt: 'Prüfe deine Vermutung am echten Beleg: Markiere genau zwei Wörter: „Regen“ und sein typisches Adjektiv.',
     metasprache: ['Beleg', 'prüfen'],
     corpusQuery: Q_REGEN_ADJ,
-    bindings: { answer: ['logDice:1'] },
+    bindings: { answer: ['typ:1'] },
     payload: {
       belegQuery: { lemma: 'Regen', partner: '{{top.lemma}}', source: 'belege.db' },
       markTask: 'kollokation',
     },
     display: { showMetrics: false, metric: 'none' },
-    solution: { spans: [{ label: 'Kollokation' }], note: 'Zielwörter Regen + {{top.lemma}}.' },
+    solution: { spans: [{ label: 'Nomen', rolle: 'basis' }, { label: 'Adjektiv', rolle: 'kollokator' }] },
     feedback: {
       byLevel: {
         SekI: {
           onCorrect: 'Genau – „{{top.lemma}}er Regen“ ist die typische Verbindung im Beleg.',
-          onWrong: 'Suche „Regen“ und sein typisches Adjektiv im Satz.',
+          onWrong: 'Zusammen gehören „Regen“ und „{{top.lemma}}“. Im Satz hat das Adjektiv eine Endung.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -257,30 +256,30 @@ const TASKS = [
   {
     id: 's5-f3-hypothese-pruefen-seki', station: 5, format: 'F3', level: 'SekI', source: 'corpus-template',
     kern: 'hypothese-pruefen',
-    prompt: 'Viele tippen auf „stark“. Prüfe am Profil: Welches Adjektiv ist die typische Verbindung mit „Regen“? Begründe.',
+    prompt: 'Du hörst nur das Adjektiv, das Nomen fehlt noch: Bei welchem denkst du sofort an „Regen“? Wähle und begründe. Die Belege danach zeigen, ob deine Vermutung passt.',
     metasprache: ['Vermutung', 'prüfen', 'Befund'],
     corpusQuery: Q_REGEN_ADJ,
     bindings: { answer: ['logDice:1'], contrastPair: ['freq:1', 'logDice:1'] },
     payload: {
       frame: '___ Regen',
-      compareDimension: 'typikalitaet',
+      compareDimension: 'bindung',
       variants: '@from:bindings.contrastPair',
       requireJustification: true,
-      belegContext: { lemma: 'Regen', partner: 'strömend', adjacent: true, limit: 3 },
+      belegContext: { lemma: 'Regen', partner: '{{logDice:1.lemma}}', adjacent: true, limit: 3 },
     },
     display: { showMetrics: false, metric: 'none' },
     solution: {
       preferred: '@from:bindings.answer',
       rubric: {
-        criteria: ['wählt „{{top.lemma}}“ als typisch', 'erkennt, dass die Vermutung („stark“) nicht die typischste Verbindung ist'],
+        criteria: ['wählt „{{logDice:1.lemma}}“: Das Wort steht fast nur bei wenigen Nomen, allen voran „Regen“', 'erkennt: „{{freq:1.lemma}}“ passt auch zu „Regen“, aber ebenso zu Wind, Kaffee oder Verkehr'],
         minHits: 1,
       },
     },
     feedback: {
       byLevel: {
         SekI: {
-          onCorrect: 'Überraschung: „{{top.lemma}}er Regen“ ist die typische Verbindung. „stark“ hört man zwar oft, aber die Belege zeigen etwas anderes.',
-          onWrong: 'Prüfe am Beleg statt zu raten: Typisch ist „{{top.lemma}}“, nicht unbedingt das erste Bauchgefühl.',
+          onCorrect: 'Genau – „{{logDice:1.lemma}}“ hängt fest mit „Regen“ zusammen. „{{freq:1.lemma}}“ ist auch richtig und im Korpus sogar häufiger, steht aber ebenso bei Wind, Kaffee oder Verkehr.',
+          onWrong: '„{{freq:1.lemma}}“ passt zu „Regen“, aber auch zu Wind, Kaffee oder Verkehr. Bei „{{logDice:1.lemma}}“ denkt man gleich an „Regen“: Die beiden hängen fester zusammen.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -291,10 +290,10 @@ const TASKS = [
   {
     id: 's5-f1-vermutung2-seki', station: 5, format: 'F1', level: 'SekI', source: 'corpus-template',
     kern: 'vermutung-zuordnen',
-    prompt: 'Du vermutest, welche Adjektive typisch zu „Wetter“ passen. Prüfe am Profil und ordne die passenden Partner zu.',
+    prompt: 'Du vermutest, welche Adjektive typisch zu „Wetter“ passen. Ziehe nur die passenden auf das Wort – manche passen nicht dazu.',
     metasprache: ['Vermutung', 'prüfen'],
     corpusQuery: Q_WETTER_ADJ,
-    bindings: { answer: ['logDice:1', 'logDice:2'], near: { rankRange: [6, 14] } },
+    bindings: { answer: ['typ:1', 'typ:2', 'typ:3'], weitere: ['neben:laut', 'neben:falsch', 'neben:tief', 'neben:dünn'] },
     payload: {
       anchors: [{ id: 'a1', label: 'Wetter' }],
       candidates: '@from:bindings',
@@ -306,7 +305,7 @@ const TASKS = [
       byLevel: {
         SekI: {
           onCorrect: '„{{top.lemma}}es Wetter“ ist eine typische Verbindung – das Profil bestätigt deine Vermutung.',
-          onWrong: '„{{selected.lemma}}“ ist hier weniger üblich. Typisch ist „{{top.lemma}}“.',
+          onWrong: '„{{selected.lemma}}“ sagt man hier nicht. Typisch ist z. B. „{{top.lemma}}“.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -317,21 +316,21 @@ const TASKS = [
   {
     id: 's5-f2-markieren2-seki', station: 5, format: 'F2', level: 'SekI', source: 'corpus-template',
     kern: 'beleg-markieren',
-    prompt: 'Prüfe deine Vermutung am echten Beleg: Markiere die typische Verbindung mit „Rede“ (Nomen + Verb).',
+    prompt: 'Prüfe deine Vermutung am echten Beleg: Markiere genau zwei Wörter: „Rede“ und sein typisches Verb.',
     metasprache: ['Beleg', 'prüfen'],
     corpusQuery: Q_REDE_VERB,
-    bindings: { answer: ['logDice:1'] },
+    bindings: { answer: ['typ:1'] },
     payload: {
       belegQuery: { lemma: 'Rede', partner: '{{top.lemma}}', source: 'belege.db' },
       markTask: 'kollokation',
     },
     display: { showMetrics: false, metric: 'none' },
-    solution: { spans: [{ label: 'Kollokation' }], note: 'Zielwörter Rede + {{top.lemma}}.' },
+    solution: { spans: [{ label: 'Nomen', rolle: 'basis' }, { label: 'Verb', rolle: 'kollokator' }] },
     feedback: {
       byLevel: {
         SekI: {
           onCorrect: 'Genau – „Rede {{top.lemma}}“ ist die typische Verbindung im Beleg.',
-          onWrong: 'Suche „Rede“ und sein typisches Verb im Satz.',
+          onWrong: 'Zusammen gehören „Rede“ und eine Form von „{{top.lemma}}“. Im Satz kann das Verb anders aussehen: „hielt“ und „gehalten“ kommen von „halten“.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -342,16 +341,16 @@ const TASKS = [
   {
     id: 's5-f3-hypothese-pruefen2-seki', station: 5, format: 'F3', level: 'SekI', source: 'corpus-template',
     kern: 'hypothese-pruefen',
-    prompt: 'Viele tippen bei „ein Ziel ___“ auf „schaffen“. Prüfe am Profil: Welches Verb ist die typische Verbindung mit „Ziel“? Begründe.',
+    prompt: 'Viele tippen bei „ein Ziel ___“ auf „schaffen“. Welches Verb ist typisch für „Ziel“? Begründe. Die Belege danach zeigen, ob deine Vermutung passt.',
     metasprache: ['Vermutung', 'prüfen', 'Befund'],
     corpusQuery: Q_ZIEL_VERB,
-    bindings: { answer: ['logDice:1'], contrastPair: ['logDice:1', 'logDice:last'] },
+    bindings: { answer: ['typ:1'], contrastPair: ['typ:1', 'neben:schaffen'] },
     payload: {
       frame: 'ein Ziel ___',
       compareDimension: 'typikalitaet',
       variants: '@from:bindings.contrastPair',
       requireJustification: true,
-      belegContext: { lemma: 'Ziel', partner: 'erreichen', limit: 3 },
+      belegContext: { lemma: 'Ziel', partner: '{{top.lemma}}', limit: 3 },
     },
     display: { showMetrics: false, metric: 'none' },
     solution: {
@@ -379,22 +378,22 @@ const TASKS = [
   {
     id: 's5-f1-zuordnen-sek2', station: 5, format: 'F1', level: 'SekII', source: 'corpus-template',
     kern: 'profil-befragen',
-    prompt: 'Forschungszyklus, Schritt 1–2: Notiere zuerst (innerlich) deine Hypothese, dann befrage das Profil zu „Regen“ und ordne die typischsten Adjektive zu.',
+    prompt: 'Forschungszyklus, Schritt 1–2: Notiere zuerst (innerlich) deine Hypothese, dann ordne zu: Welche Adjektive stehen im Korpus typischerweise bei „Regen“?',
     metasprache: ['Hypothese', 'Befund', 'Beleg'],
     corpusQuery: Q_REGEN_ADJ,
-    bindings: { answer: ['logDice:1', 'logDice:2'], near: { rankRange: [4, 10] }, mid: { rankRange: [12, 20] } },
+    bindings: { answer: ['typ:1', 'typ:2', 'typ:3', 'typ:4'], weitere: ['neben:dick', 'neben:hart', 'neben:fest', 'neben:dünn'] },
     payload: {
       anchors: [{ id: 'a1', label: 'Regen' }],
       candidates: '@from:bindings',
       multiplePerAnchor: true,
     },
-    display: { showMetrics: true, metric: 'both' },
+    display: { showMetrics: false, metric: 'none' },
     solution: { map: { a1: '@from:bindings.answer' } },
     feedback: {
       byLevel: {
         SekII: {
-          onCorrect: '„{{logDice:1.lemma}} Regen“ bindet am stärksten (logDice {{logDice:1.logDice}}).',
-          onWrong: '„{{selected.lemma}}“ (logDice {{selected.logDice}}) ist schwächer gebunden als „{{logDice:1.lemma}}“ ({{logDice:1.logDice}}).',
+          onCorrect: 'Richtig. Am häufigsten ist „{{freq:1.lemma}}“ (f {{freq:1.frequency}}), am festesten „{{logDice:1.lemma}}“ (logDice {{logDice:1.logDice}}).',
+          onWrong: '„{{selected.lemma}}“ steht nicht im Profil von „Regen“. Am häufigsten ist „{{freq:1.lemma}}“, am festesten „{{logDice:1.lemma}}“.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -406,21 +405,21 @@ const TASKS = [
   {
     id: 's5-f2-markieren-sek2', station: 5, format: 'F2', level: 'SekII', source: 'corpus-template',
     kern: 'beleg-pruefen',
-    prompt: 'Forschungszyklus, Schritt 3: Prüfe deinen Befund am echten Beleg. Markiere die typische Verbindung mit „Regen“.',
+    prompt: 'Forschungszyklus, Schritt 3: Prüfe deinen Befund am echten Beleg. Markiere genau zwei Wörter: „Regen“ und „{{top.lemma}}“ in der Form, in der es im Satz steht.',
     metasprache: ['Befund', 'Beleg'],
     corpusQuery: Q_REGEN_ADJ,
-    bindings: { answer: ['logDice:1'] },
+    bindings: { answer: ['typ:1'] },
     payload: {
       belegQuery: { lemma: 'Regen', partner: '{{top.lemma}}', source: 'belege.db' },
       markTask: 'kollokation',
     },
     display: { showMetrics: true, metric: 'both' },
-    solution: { spans: [{ label: 'Kollokation' }], note: 'Zielwörter Regen + {{top.lemma}} (logDice {{top.logDice}}).' },
+    solution: { spans: [{ label: 'Nomen', rolle: 'basis' }, { label: 'Adjektiv', rolle: 'kollokator' }] },
     feedback: {
       byLevel: {
         SekII: {
-          onCorrect: 'Genau – „{{top.lemma}} Regen“ (logDice {{top.logDice}}) steht so auch im echten Beleg.',
-          onWrong: 'Der Befund war „{{top.lemma}}“ – suche diese Verbindung im Satz.',
+          onCorrect: 'Genau – „{{top.lemma}}“ + „Regen“ (logDice {{top.logDice}}) steht so auch im echten Beleg.',
+          onWrong: 'Zusammen gehören „Regen“ und eine Form von „{{top.lemma}}“.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -432,13 +431,13 @@ const TASKS = [
   {
     id: 's5-f3-befund-deuten-sek2', station: 5, format: 'F3', level: 'SekII', source: 'corpus-template',
     kern: 'befund-deuten',
-    prompt: 'Forschungszyklus, Schritt 4: Hypothese „stark“ vs. Befund – welche Verbindung mit „Regen“ ist typischer? Deute die Abweichung.',
+    prompt: 'Forschungszyklus, Schritt 4: Eine Hypothese lautet: „Am festesten gehört ‚{{freq:1.lemma}}‘ zu ‚Regen‘.“ Welches Adjektiv ist laut Befund fester gebunden? Deute die Abweichung.',
     metasprache: ['Hypothese', 'Befund', 'Frequenz', 'logDice'],
     corpusQuery: Q_REGEN_ADJ,
     bindings: { answer: ['logDice:1'], contrastPair: ['freq:1', 'logDice:1'] },
     payload: {
       frame: '___ Regen',
-      compareDimension: 'typikalitaet',
+      compareDimension: 'bindung',
       variants: '@from:bindings.contrastPair',
       requireJustification: true,
     },
@@ -447,9 +446,9 @@ const TASKS = [
       preferred: '@from:bindings.answer',
       rubric: {
         criteria: [
-          'wählt „{{logDice:1.lemma}}“ (höchster logDice) als typisch',
-          'erklärt: „{{freq:1.lemma}}“ ist häufiger, aber unspezifischer',
-          'Beleg schlägt Bauchgefühl',
+          'wählt „{{logDice:1.lemma}}“ (höherer logDice)',
+          'erklärt: „{{freq:1.lemma}}“ ist häufiger, steht aber auch bei vielen anderen Nomen',
+          'trennt die Fragen: Was ist häufig? Was ist fest?',
         ],
         minHits: 2,
       },
@@ -457,9 +456,9 @@ const TASKS = [
     feedback: {
       byLevel: {
         SekII: {
-          onCorrect: '„{{logDice:1.lemma}} Regen“ ist mit logDice {{logDice:1.logDice}} am typischsten. „{{freq:1.lemma}}“ kommt zwar oft vor (f {{freq:1.frequency}}), bindet aber schwächer – das Sprachgefühl lag daneben.',
+          onCorrect: '„{{logDice:1.lemma}}“ ist mit logDice {{logDice:1.logDice}} am festesten an „Regen“ gebunden. „{{freq:1.lemma}}“ ist dafür am häufigsten (f {{freq:1.frequency}}). Die Hypothese war also nicht abwegig: Sie trifft auf die Häufigkeit zu, nicht auf die Festigkeit.',
           onChoice: {
-            '@selected': '„{{selected.lemma}}“ hat logDice {{selected.logDice}}. Der Befund: „{{logDice:1.lemma}}“ ({{logDice:1.logDice}}) ist typischer – belegen statt raten.',
+            '@selected': '„{{selected.lemma}}“ hat logDice {{selected.logDice}}. „{{logDice:1.lemma}}“ ({{logDice:1.logDice}}) ist fester gebunden, „{{freq:1.lemma}}“ häufiger. Beide Verbindungen sind richtig.',
           },
         },
       },
@@ -472,10 +471,10 @@ const TASKS = [
   {
     id: 's5-f4-stellung-sek2', station: 5, format: 'F4', level: 'SekII', source: 'corpus-template',
     kern: 'stellung-nehmen',
-    prompt: 'Forschungszyklus, Schritt 5: „Bei dem Unwetter fiel ___ Regen.“ Wähle die datengestützt beste Variante und begründe mit deinem Befund.',
+    prompt: 'Forschungszyklus, Schritt 5: „Bei dem Unwetter fiel ___ Regen.“ Mehrere Adjektive passen. Wähle das am festesten gebundene und begründe mit deinem Befund.',
     metasprache: ['Befund', 'Stellungnahme', 'logDice'],
     corpusQuery: Q_REGEN_ADJ,
-    bindings: { answer: ['logDice:1'], contrastPair: ['logDice:1', 'freq:1'], near: { rankRange: [3, 8] } },
+    bindings: { answer: ['logDice:1'], near: { rankRange: [1, 4] }, weitere: ['freq:1'] },
     payload: {
       sentence: 'Bei dem Unwetter fiel ___ Regen.',
       options: '@from:bindings',
@@ -485,16 +484,16 @@ const TASKS = [
     solution: {
       correctOptionId: '@from:bindings.answer',
       rubric: {
-        criteria: ['wählt „{{logDice:1.lemma}}“', 'begründet mit dem Korpus-Befund (logDice), nicht mit dem Bauchgefühl'],
+        criteria: ['wählt „{{logDice:1.lemma}}“', 'begründet mit dem Korpusbefund (logDice)'],
         minHits: 1,
       },
     },
     feedback: {
       byLevel: {
         SekII: {
-          onCorrect: 'Richtig – „{{logDice:1.lemma}} Regen“ ist datengestützt die typischste Wahl (logDice {{logDice:1.logDice}}).',
+          onCorrect: 'Richtig – „{{logDice:1.lemma}}“ ist am festesten an „Regen“ gebunden (logDice {{logDice:1.logDice}}). Am häufigsten ist „{{freq:1.lemma}}“ (f {{freq:1.frequency}}).',
           onChoice: {
-            '@selected': '„{{selected.lemma}}“ (logDice {{selected.logDice}}) ist schwächer gebunden als „{{logDice:1.lemma}}“ ({{logDice:1.logDice}}). Stütze dein Urteil auf den Befund.',
+            '@selected': '„{{selected.lemma}}“ (logDice {{selected.logDice}}) passt auch, ist aber lockerer gebunden als „{{logDice:1.lemma}}“ ({{logDice:1.logDice}}).',
           },
         },
       },
@@ -507,21 +506,21 @@ const TASKS = [
   {
     id: 's5-f2-markieren2-sek2', station: 5, format: 'F2', level: 'SekII', source: 'corpus-template',
     kern: 'beleg-pruefen',
-    prompt: 'Forschungszyklus, Schritt 3: Prüfe deinen Befund am echten Beleg. Markiere die typische Verbindung mit „Beitrag“ (Nomen + Verb).',
+    prompt: 'Forschungszyklus, Schritt 3: Prüfe deinen Befund am echten Beleg. Markiere genau zwei Wörter: „Beitrag“ und „{{top.lemma}}“ in der Form, in der es im Satz steht.',
     metasprache: ['Befund', 'Beleg'],
     corpusQuery: Q_BEITRAG_VERB,
-    bindings: { answer: ['logDice:1'] },
+    bindings: { answer: ['typ:1'] },
     payload: {
       belegQuery: { lemma: 'Beitrag', partner: '{{top.lemma}}', source: 'belege.db' },
       markTask: 'kollokation',
     },
     display: { showMetrics: true, metric: 'both' },
-    solution: { spans: [{ label: 'Kollokation' }], note: 'Zielwörter Beitrag + {{top.lemma}} (logDice {{top.logDice}}).' },
+    solution: { spans: [{ label: 'Nomen', rolle: 'basis' }, { label: 'Verb', rolle: 'kollokator' }] },
     feedback: {
       byLevel: {
         SekII: {
-          onCorrect: 'Genau – „Beitrag {{top.lemma}}“ (logDice {{top.logDice}}) steht so auch im echten Beleg – eine der am stärksten gebundenen Verbindungen im Korpus.',
-          onWrong: 'Der Befund war „{{top.lemma}}“ – suche diese Verbindung im Satz.',
+          onCorrect: 'Genau – „Beitrag {{top.lemma}}“ (logDice {{top.logDice}}) steht auch im echten Beleg. Kein anderes Verb ist an „Beitrag“ so fest gebunden.',
+          onWrong: 'Zusammen gehören „Beitrag“ und eine Form von „{{top.lemma}}“.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -533,10 +532,10 @@ const TASKS = [
   {
     id: 's5-f4-stellung2-sek2', station: 5, format: 'F4', level: 'SekII', source: 'corpus-template',
     kern: 'stellung-nehmen',
-    prompt: 'Forschungszyklus, Schritt 5: „Für das Wochenende ist ___ Wetter angesagt.“ Wähle die datengestützt beste Variante und begründe mit deinem Befund.',
+    prompt: 'Forschungszyklus, Schritt 5: „Für das Wochenende ist ___ Wetter angesagt.“ Mehrere Adjektive passen. Wähle das am festesten gebundene und begründe mit deinem Befund.',
     metasprache: ['Befund', 'Stellungnahme', 'logDice'],
     corpusQuery: Q_WETTER_ADJ,
-    bindings: { answer: ['logDice:1'], contrastPair: ['logDice:1', 'freq:1'], near: { rankRange: [3, 8] } },
+    bindings: { answer: ['logDice:1'], near: { rankRange: [1, 4] }, weitere: ['freq:1'] },
     payload: {
       sentence: 'Für das Wochenende ist ___ Wetter angesagt.',
       options: '@from:bindings',
@@ -546,16 +545,16 @@ const TASKS = [
     solution: {
       correctOptionId: '@from:bindings.answer',
       rubric: {
-        criteria: ['wählt „{{logDice:1.lemma}}“', 'begründet mit dem Korpus-Befund (logDice), nicht mit dem Bauchgefühl'],
+        criteria: ['wählt „{{logDice:1.lemma}}“', 'begründet mit dem Korpusbefund (logDice)'],
         minHits: 1,
       },
     },
     feedback: {
       byLevel: {
         SekII: {
-          onCorrect: 'Richtig – „{{logDice:1.lemma}}es Wetter“ ist datengestützt eine typische Wahl (logDice {{logDice:1.logDice}}).',
+          onCorrect: 'Richtig – „{{logDice:1.lemma}}“ ist bei „Wetter“ beides: am festesten gebunden (logDice {{logDice:1.logDice}}) und am häufigsten (f {{logDice:1.frequency}}).',
           onChoice: {
-            '@selected': '„{{selected.lemma}}“ (logDice {{selected.logDice}}) ist schwächer gebunden als „{{logDice:1.lemma}}“ ({{logDice:1.logDice}}). Stütze dein Urteil auf den Befund.',
+            '@selected': '„{{selected.lemma}}“ (logDice {{selected.logDice}}) passt auch, ist aber lockerer gebunden als „{{logDice:1.lemma}}“ ({{logDice:1.logDice}}).',
           },
         },
       },
@@ -569,10 +568,10 @@ const TASKS = [
   {
     id: 's5-f4-stellung-lk', station: 5, format: 'F4', level: 'LK', source: 'corpus-template',
     kern: 'datengestuetzte-stellungnahme',
-    prompt: '„Bei dem Unwetter fiel ___ Regen.“ Wähle datengestützt und formuliere eine kurze Stellungnahme, die den Befund einordnet.',
+    prompt: '„Bei dem Unwetter fiel ___ Regen.“ Mehrere Adjektive passen. Wähle das am festesten gebundene und ordne den Befund in einer kurzen Stellungnahme ein.',
     metasprache: ['Befund', 'Stellungnahme', 'Validität'],
     corpusQuery: Q_REGEN_ADJ,
-    bindings: { answer: ['logDice:1'], contrastPair: ['logDice:1', 'freq:1'], near: { rankRange: [3, 8] } },
+    bindings: { answer: ['logDice:1'], near: { rankRange: [1, 4] }, weitere: ['freq:1'] },
     payload: {
       sentence: 'Bei dem Unwetter fiel ___ Regen.',
       options: '@from:bindings',
@@ -592,9 +591,9 @@ const TASKS = [
     feedback: {
       byLevel: {
         LK: {
-          onCorrect: 'Korrekt – „{{logDice:1.lemma}} Regen“ (logDice {{logDice:1.logDice}}) ist datengestützt die typische Wahl. Eine gute Stellungnahme nennt auch die Belastbarkeit des Befunds.',
+          onCorrect: 'Korrekt – „{{logDice:1.lemma}}“ ist am festesten an „Regen“ gebunden (logDice {{logDice:1.logDice}}), am häufigsten ist „{{freq:1.lemma}}“ (f {{freq:1.frequency}}). Eine gute Stellungnahme nennt auch die Belastbarkeit des Befunds.',
           onChoice: {
-            '@selected': '„{{selected.lemma}}“ (logDice {{selected.logDice}}) bindet schwächer als „{{logDice:1.lemma}}“. Belege deine Stellungnahme – und benenne die Grenzen.',
+            '@selected': '„{{selected.lemma}}“ (logDice {{selected.logDice}}) passt auch, ist aber lockerer an „Regen“ gebunden als „{{logDice:1.lemma}}“ ({{logDice:1.logDice}}). Benenne in der Stellungnahme auch die Grenzen des Befunds.',
           },
         },
       },
@@ -658,11 +657,11 @@ const TASKS = [
   {
     id: 's5-f5-geltung-lk', station: 5, format: 'F5', level: 'LK', source: 'static',
     kern: 'geltungsbereich',
-    prompt: 'Du hast am Korpus (geschriebenes Deutsch, v. a. 20. Jh.) herausgefunden: „strömender Regen“ ist die typische Verbindung. Für welche Aussage darf dein Befund gelten?',
+    prompt: 'Du hast an unserem Korpus (vor allem Wikipedia, Zeitungen, historische Schulbücher und Parlamentsprotokolle) herausgefunden: „strömender Regen“ ist eine typische Verbindung. Für welche Aussage darf dein Befund gelten?',
     metasprache: ['Geltungsbereich', 'Validität', 'Korpusabhängigkeit'],
     payload: {
       table: [
-        { verbindung: 'A · „Im geschriebenen Deutsch des 20. Jh. ist strömender Regen eine typische Verbindung.“' },
+        { verbindung: ZEILE_GILT },
         { verbindung: 'B · „Alle Deutschsprachigen sagen heute immer strömender Regen.“' },
       ],
       columns: ['verbindung'],
@@ -674,7 +673,7 @@ const TASKS = [
     display: { showMetrics: false, metric: 'none' },
     solution: {
       answers: {
-        q1: 'geschriebenen Deutsch des 20',
+        q1: ZEILE_GILT,
         q2: {
           rubric: {
             criteria: [
@@ -689,7 +688,7 @@ const TASKS = [
     feedback: {
       byLevel: {
         LK: {
-          onCorrect: 'Richtig – dein Befund deckt nur das untersuchte Korpus (geschriebenes Deutsch, 20. Jh.). Für gesprochene Gegenwartssprache bräuchtest du ein anderes Korpus. Befunde sind korpusabhängig.',
+          onCorrect: 'Richtig – dein Befund deckt nur die Texte des untersuchten Korpus. Für gesprochene Gegenwartssprache bräuchtest du ein anderes Korpus. Befunde sind korpusabhängig.',
           onWrong: 'Aussage B verallgemeinert unzulässig. Ein Befund gilt zuerst nur für das Korpus, aus dem er stammt.',
         },
       },
@@ -702,15 +701,15 @@ const TASKS = [
   {
     id: 's5-f4-stellung2-lk', station: 5, format: 'F4', level: 'LK', source: 'corpus-template',
     kern: 'datengestuetzte-stellungnahme',
-    prompt: '„Am Ende der Aufführung gab es ___ Applaus.“ Wähle datengestützt und formuliere eine kurze Stellungnahme, die den Befund einordnet.',
+    prompt: '„Am Ende der Aufführung gab es ___ Applaus.“ Mehrere Adjektive passen. Wähle das am festesten gebundene und ordne den Befund in einer kurzen Stellungnahme ein.',
     metasprache: ['Befund', 'Stellungnahme', 'Validität'],
     corpusQuery: Q_APPLAUS_ADJ,
-    bindings: { answer: ['logDice:1'], contrastPair: ['logDice:1', 'freq:1'], near: { rankRange: [3, 8] } },
+    bindings: { answer: ['logDice:1'], near: { rankRange: [1, 4] }, weitere: ['freq:1'] },
     payload: {
       sentence: 'Am Ende der Aufführung gab es ___ Applaus.',
       options: '@from:bindings',
       requireJustification: true,
-      belegContext: { lemma: 'Applaus', partner: 'tosend', adjacent: true, limit: 3 },
+      belegContext: { lemma: 'Applaus', partner: '{{logDice:1.lemma}}', adjacent: true, limit: 3 },
     },
     display: { showMetrics: true, metric: 'both' },
     solution: {
@@ -726,9 +725,9 @@ const TASKS = [
     feedback: {
       byLevel: {
         LK: {
-          onCorrect: 'Korrekt – „{{logDice:1.lemma}}er Applaus“ (logDice {{logDice:1.logDice}}) ist datengestützt die typische Wahl. Eine gute Stellungnahme nennt auch die Belastbarkeit (z. B. eher Feuilleton-/Berichts-Sprache).',
+          onCorrect: 'Korrekt – „{{logDice:1.lemma}}“ ist am festesten an „Applaus“ gebunden (logDice {{logDice:1.logDice}}), am häufigsten ist „{{freq:1.lemma}}“ (f {{freq:1.frequency}}). Eine gute Stellungnahme nennt auch die Belastbarkeit (z. B. eher Feuilleton-/Berichts-Sprache).',
           onChoice: {
-            '@selected': '„{{selected.lemma}}“ (logDice {{selected.logDice}}) bindet schwächer als „{{logDice:1.lemma}}“. Belege deine Stellungnahme – und benenne die Grenzen.',
+            '@selected': '„{{selected.lemma}}“ (logDice {{selected.logDice}}) passt auch, ist aber lockerer an „Applaus“ gebunden als „{{logDice:1.lemma}}“ ({{logDice:1.logDice}}). Benenne in der Stellungnahme auch die Grenzen des Befunds.',
           },
         },
       },
@@ -797,7 +796,7 @@ const TASKS = [
     payload: {
       table: [
         { verbindung: 'Verbindung X: 3 Belege, logDice hoch' },
-        { verbindung: 'Verbindung Y: 900 Belege, logDice mittel' },
+        { verbindung: ZEILE_VIELE_BELEGE },
       ],
       columns: ['verbindung'],
       questions: [
@@ -808,7 +807,7 @@ const TASKS = [
     display: { showMetrics: false, metric: 'none' },
     solution: {
       answers: {
-        q1: '900 Belege',
+        q1: ZEILE_VIELE_BELEGE,
         q2: {
           rubric: {
             criteria: [

@@ -90,9 +90,9 @@ const SekI = {
       items: [
         { op: 'Textsorten:', prompt: ' Nenne drei Textsorten, die in einem Korpus stecken können.', answerLines: 1, erwartung: 'z. B. Zeitungsartikel, politische Rede, Roman, Nachrichten, Blog, Gesetzestext.' },
         {
-          op: 'Konkordanz:', prompt: ' Welches Verb steht in allen drei Belegen neben „Entscheidung“? Kreise es ein.',
-          extraHtml: '<div style="margin-top:5pt;font-size:11.5pt;line-height:1.9;font-family:\'Gentium Plus\',serif">… musste eine wichtige <b>Entscheidung treffen</b>.<br>… will die <b>Entscheidung</b> erst morgen <b>treffen</b>.<br>… hat eine mutige <b>Entscheidung</b> ge<b>troffen</b>.</div>',
-          erwartung: '„treffen“ – die typische Verbindung „Entscheidung treffen“.',
+          op: 'Konkordanz:', prompt: ' Welches Verb gehört in allen drei Belegen zu „Entscheidung“? Kreise es ein und nenne die Grundform.',
+          extraHtml: '<div style="margin-top:5pt;font-size:11.5pt;line-height:1.9;font-family:\'Gentium Plus\',serif">Abschließend soll der Personalausschuss des Stadtrats dann eine <b>Entscheidung</b> treffen.<br>Heute werde für Egglham eine gute <b>Entscheidung</b> getroffen, betonte der Wahlausschussvorsitzende.<br>Wenn er wichtige <b>Entscheidungen</b> traf, hörte er auf die Stände des Landes.</div><div style="font-size:8pt;color:#666">Quellen: Wortschatz-Korpus Universität Leipzig 2022 und 2011 (CC BY); Wikipedia, „Schwedisches Reich“ (CC BY-SA 4.0).</div>',
+          erwartung: '*treffen*, *getroffen*, *traf* – Grundform „treffen“. Das Verb steht nicht immer direkt neben dem Nomen.',
         },
         { op: 'Annotation prüfen:', prompt: ' Die Maschine hat eine Wortart falsch bestimmt. Finde den Fehler: „Die (Artikel) Kinder (Nomen) laufen (Nomen) schnell (Adjektiv).“', answerLines: 1, erwartung: '„laufen“ ist ein *Verb*, kein Nomen. Auch die Maschine irrt sich – ein Annotationsfehler.' },
       ],
@@ -109,7 +109,7 @@ const SekII = {
     {
       type: 'wissen', label: 'Wissen · Frequenz und Assoziationsmaß',
       paras: [
-        'Die rohe **Frequenz** zählt nur, *wie oft* zwei Wörter zusammen vorkommen. Ein **Assoziationsmaß** wie **logDice** misst, *wie exklusiv* sie aneinander gebunden sind: Es verrechnet das gemeinsame Vorkommen mit dem Einzelvorkommen jedes Wortes.[^1][^2]',
+        'Die **Frequenz** zählt, *wie oft* zwei Wörter zusammen vorkommen. Ein **Assoziationsmaß** wie **logDice** misst, *wie fest* sie verbunden sind: Es setzt das gemeinsame Vorkommen ins Verhältnis zu allen Vorkommen beider Wörter.[^1][^2] Die gemeinsame Häufigkeit steckt also in beiden Zahlen.',
       ],
     },
     {
@@ -128,24 +128,24 @@ const SekII = {
       type: 'datablick', label: 'Datenblick · dieselben Zahlen wie in ①',
       caption: 'Adjektiv-Partner von „Fehler“ – hier verstehst du, wie sie zustande kommen.',
       rows: [
-        { verb: 'schwerer Fehler', frequency: '1 177', logDice: '8,47', mark: true },
-        { verb: 'großer Fehler', frequency: '2 047', logDice: '6,49', mark: true },
+        { verb: 'schwerwiegender Fehler', frequency: '973', logDice: '8,0', mark: true },
+        { verb: 'großer Fehler', frequency: '5.968', logDice: '5,3', mark: true },
       ],
-      note: '„großer Fehler“ ist **häufiger**, „schwerer Fehler“ hat den höheren **logDice** – die Zahl trennt *häufig* von *typisch*.',
+      note: '„großer Fehler“ ist **häufiger**, „schwerwiegender Fehler“ hat den höheren **logDice**, ist also **fester** verbunden.',
     },
     {
       type: 'wissen', label: 'Wissen · Der blinde Fleck: Korpus-Bias',
       paras: [
-        'Ein Korpus ist immer ein **Ausschnitt**. Was als „typisch“ erscheint, hängt von den enthaltenen Texten ab (**Korpus-Bias**): Ein parlamentarisch geprägtes Korpus zeigt andere Verbindungen als ein Roman-Korpus. Dazu kommen **Annotationsfehler** der Maschine.',
+        'Ein Korpus ist immer ein **Ausschnitt**. Was als „typisch“ erscheint, hängt von den enthaltenen Texten ab (**Korpus-Bias**): Ein Korpus mit vielen Parlamentsprotokollen zeigt andere Verbindungen als eines aus Romanen. Dazu kommen **Annotationsfehler** der Maschine.',
       ],
     },
-    { type: 'merke', text: 'Die Zahl misst Bindung, nicht Bedeutung – und sie kennt nur die Texte, die im Korpus stehen.' },
+    { type: 'merke', text: 'Die Zahlen sagen, **wie oft** und **wie fest** – nicht, was etwas bedeutet. Und sie kennen nur die Texte im Korpus.' },
     {
       type: 'aufgaben',
       items: [
-        { op: 'Erkläre', prompt: ' am Datenblick, warum die *häufigere* Verbindung („großer Fehler“) nicht die *typischere* ist.', answerLines: 2, erwartung: 'logDice misst Exklusivität, nicht Rohhäufigkeit. „groß“ passt zu fast jedem Nomen (unspezifisch → niedriger logDice); „schwer“ bindet spezifisch an „Fehler“ (höherer logDice). Häufig ≠ typisch.' },
+        { op: 'Erkläre', prompt: ' am Datenblick, warum die *häufigere* Verbindung („großer Fehler“) nicht die *festere* ist.', answerLines: 2, erwartung: 'logDice setzt das gemeinsame Vorkommen ins Verhältnis zu allen Vorkommen beider Wörter. „groß“ steht bei sehr vielen Nomen → der Anteil mit „Fehler“ ist klein, der logDice niedriger. „schwerwiegend“ ist selten, steht aber oft bei „Fehler“ → höherer logDice.' },
         { op: 'Ordne', prompt: ' die Pipeline-Schritte in die richtige Reihenfolge: *Kookkurrenz zählen · Grundform · Wortart · Rohtext · logDice*.', answerLines: 1, erwartung: 'Rohtext → Grundform → Wortart → Kookkurrenz zählen → logDice.' },
-        { op: 'Korpus-Bias:', prompt: ' Unser Korpus ist stark parlamentarisch/publizistisch geprägt. Nenne eine Verbindung, die dadurch überrepräsentiert sein könnte.', answerLines: 2, erwartung: 'z. B. „Debatte führen“, „Antrag stellen“, „Diskussion eröffnen“, „Maßnahme ergreifen“ – politisch/medial geprägte Kollokationen erscheinen dort typischer als in der Alltagssprache.' },
+        { op: 'Korpus-Bias:', prompt: ' Zu unserem Korpus gehören viele Parlamentsprotokolle. Dort heißt es ständig: „Ich rufe die Frage 12 auf.“ Erkläre, was das für das Wortprofil von „Frage“ bedeutet.', answerLines: 2, erwartung: '„Frage aufrufen“ steht im Profil weit oben, weil die Formel in Parlamentssitzungen ständig vorkommt. In anderen Texten ist sie vermutlich selten. Das Profil zeigt, was in *diesem* Korpus üblich ist; prüfen lässt es sich an den Quellen der Belege.' },
       ],
     },
     { type: 'transfer', text: 'Vergleiche in der **Kurs-Station ④** Frequenz und logDice einer Verbindung – wo fallen sie auseinander?' },
@@ -160,23 +160,23 @@ const LK = {
     {
       type: 'wissen', label: 'Wissen · Die logDice-Formel',
       paras: [
-        'logDice quantifiziert die **Exklusivität** der Bindung:[^1]',
+        'logDice misst, **wie fest** zwei Wörter verbunden sind:[^1]',
         '**logDice = 14 + log₂( 2 · f(A,B) / ( f(A) + f(B) ) )**',
-        'Der Zähler ist das gemeinsame Vorkommen f(A,B) (mal 2), der Nenner die Summe der Einzelvorkommen f(A)+f(B). Je exklusiver A mit B auftritt, desto näher an **14** (dem theoretischen Maximum). Der **Logarithmus** staucht große Verhältnisse, sodass die Skala vergleichbar bleibt.',
+        'Der Zähler ist das gemeinsame Vorkommen f(A,B) (mal 2), der Nenner die Summe *aller* Vorkommen von A und von B. Je größer der gemeinsame Anteil, desto näher liegt der Wert an **14**; das Maximum wäre erreicht, wenn A und B nur zusammen vorkämen. Wegen des **Logarithmus** bedeutet ein Punkt mehr: Der Anteil ist doppelt so groß.',
       ],
     },
     {
       type: 'wissen', label: 'Wissen · Was die Zahl nicht sagt',
       paras: [
-        'logDice sagt **nichts** über Bedeutung oder Stilwert, nichts über Angemessenheit und nichts über **Korpus-Bias**. Dazu kommen **Annotationsfehler**: Bei **Homonymen** – „die *Bank*“ (Sitzbank vs. Geldinstitut) – kann die Maschine Wortart oder Abhängigkeit verwechseln und die Zählung verfälschen.[^2]',
+        'logDice sagt **nichts** über Bedeutung oder Stilwert, nichts über Angemessenheit und nichts über **Korpus-Bias**. Bei **Homonymen** wie „die *Bank*“ (Sitzbank oder Geldinstitut) zählt die Maschine nur die **Form**; beide Bedeutungen landen in *einem* Profil. Dazu kommen **Annotationsfehler**, etwa eine falsch bestimmte Wortart oder Abhängigkeit.[^2]',
       ],
     },
-    { type: 'merke', text: 'logDice ist ein Maß für **Exklusivität** – kein Urteil über Bedeutung.' },
+    { type: 'merke', text: 'logDice misst, **wie fest** zwei Wörter verbunden sind – er ist kein Urteil über Bedeutung oder Stil.' },
     {
       type: 'aufgaben',
       items: [
-        { op: 'Formel deuten:', prompt: ' Erkläre am Term, warum eine *seltene*, aber exklusive Verbindung einen höheren logDice bekommt als eine *häufige*, aber beliebige.[^1]', answerLines: 2, erwartung: 'Entscheidend ist das Verhältnis f(A,B) zu f(A)+f(B). Kommt A fast nur mit B vor, ist der Bruch groß → hoher logDice, auch bei kleiner Rohfrequenz. Ein häufiges, aber beliebig kombinierbares Wort verteilt sich auf viele Partner → kleiner Bruch → niedriger logDice.' },
-        { op: 'Homonym:', prompt: ' „Die Bank“ kann zwei Dinge bedeuten. Erkläre, wie daraus ein Annotationsfehler entstehen kann.', answerLines: 2, erwartung: 'Die Wortform „Bank“ ist mehrdeutig (Homonym). Das automatische Tagging/Parsing entscheidet aus dem Kontext; bei unklarem Kontext ordnet es die falsche Lesart oder Abhängigkeit zu – und die Kookkurrenzzählung wird verfälscht.' },
+        { op: 'Formel deuten:', prompt: ' Erkläre am Term, warum eine *seltenere* Verbindung einen höheren logDice haben kann als eine *häufigere*.[^1]', answerLines: 2, erwartung: 'Entscheidend ist das Verhältnis von f(A,B) zu f(A)+f(B). Ist B selten und steht oft bei A, bleibt der Nenner klein → hoher logDice, auch bei kleinerem f(A,B). Ein sehr häufiges Wort wie „groß“ macht den Nenner groß → niedrigerer logDice, obwohl f(A,B) höher ist.' },
+        { op: 'Homonym:', prompt: ' „Die Bank“ kann zwei Dinge bedeuten. Erkläre, was das für das Wortprofil von „Bank“ bedeutet.', answerLines: 2, erwartung: 'Gezählt wird die Form, nicht die Bedeutung. Partner der Sitzbank und des Geldinstituts stehen deshalb in *einem* Profil. f(Bank) umfasst beide Lesarten, der logDice jedes Partners fällt dadurch niedriger aus als bei getrennter Zählung. Wer das Profil liest, muss die Lesarten selbst an den Belegen trennen.' },
         { op: 'Validität:', prompt: ' Nenne zwei Bedingungen, unter denen ein Korpusbefund *nicht* verallgemeinerbar ist.', answerLines: 2, erwartung: 'z. B. (1) zu kleines/zu einseitiges Korpus (Bias – nur eine Textsorte); (2) zu geringe Frequenz der Verbindung (statistisch nicht belastbar). → weiter in Station ⑤.' },
       ],
     },

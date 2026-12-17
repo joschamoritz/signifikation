@@ -23,7 +23,7 @@ const entwurf2 = {
     { text: 'einfache sprachliche Mittel und stilistische Merkmale auf Wortebene in ihrer Wirkung beschreiben', quelle: 'klp-deutsch-sek1-g9-2019', wesentlich: false },
     { text: 'sprachsystematische Aspekte erläutern: morphologische und syntaktische Aspekte der Sprache', quelle: 'klp-deutsch-sek2-2025', wesentlich: false },
   ],
-  begruendung: 'Wortarten sind kein Lernziel im engeren Sinne, sondern das grammatische Beschreibungsinstrument für die in ① eingeführten Kollokationen. Damit „Funktion im Satz“ nicht behauptet, sondern nachweisbar wird, tritt das topologische Feldermodell (Gallmann 2015) hinzu: Das finite Verb verankert sich an Position 2 (linke Satzklammer), und nur ein vollständiges Satzglied lässt sich als Ganzes ins Vorfeld verschieben. Diese Verschiebeprobe macht die abstrakte Funktion entdeckend und falsifizierbar erfahrbar und bereitet die Slot-/Dependenz-Perspektive von Station ③ vor. Die Sek-II/LK-Erweiterung (Wortart über Funktion, Satzklammer, FVG) greift die im KLP 2025 geforderten morphologischen/syntaktischen Aspekte auf.',
+  begruendung: 'Wortarten sind kein Lernziel im engeren Sinne, sondern das grammatische Beschreibungsinstrument für die in ① eingeführten Kollokationen. Damit „Funktion im Satz“ nicht behauptet, sondern nachweisbar wird, tritt das topologische Feldermodell (Gallmann 2015) hinzu: Das finite Verb verankert sich an Position 2 (linke Satzklammer), und nur ein vollständiges Satzglied lässt sich als Ganzes ins Vorfeld verschieben. Diese Verschiebeprobe macht die abstrakte Funktion entdeckend und falsifizierbar erfahrbar und bereitet die Slot-/Dependenz-Perspektive von Station ③ vor. Die Sek-II/LK-Erweiterung (Wortart und Satzglied, Satzklammer, FVG) greift die im KLP 2025 geforderten morphologischen/syntaktischen Aspekte auf.',
 
   dreiklang: {
     gegenstand: 'Wortarten und ihre syntaktischen Funktionen',
@@ -32,7 +32,7 @@ const entwurf2 = {
     wwlz: 'Die SuS beurteilen den Nutzen operationaler Proben, indem sie erkennen, dass die Verschiebeprobe die Funktion nachweisbar macht, während eine auswendig gelernte Definition das nicht leistet.',
     kompetenzbezug: 'KLP Deutsch Sek I (G9) 2019, Inhaltsfeld 1 Sprache – Wort- und Satzebene: Wortarten unterscheiden, Satzglieder über Proben bestimmen. KLP Deutsch Sek II 2025, Inhaltsfeld Sprache – morphologische und syntaktische Aspekte.',
   },
-  begruendungStunde: 'Die Stunde trennt die beiden Medien in zwei konzentrierte Blöcke, statt sie zu verzahnen – so entfällt der lernhemmende Medienwechsel mitten in der Bearbeitung (Kurs-Didaktik-Standards §5). Das begleitende Arbeitsblatt trägt die Erarbeitung: Wortart- und Feldermodell-Wissen werden – nach kurzer Plenums-Einführung der beiden Proben – strukturiert erarbeitet und erstmals angewandt. Die Verschiebeprobe wird dabei als falsifizierbares Verfahren eingeführt (finites Verb an Position 2; „Regel die“ scheitert sichtbar), nicht als Definition (Gallmann 2015). Die digitale Station übernimmt danach die vertiefte Anwendung (Wortart/Bauplan bestimmen, Verschiebeprobe interaktiv) als eigener, ununterbrochener Block. Das Form-vs-Funktion-Aha bei „Kritik üben“ verankert das Sek-II-Ziel als kognitive Überraschung.',
+  begruendungStunde: 'Die Stunde trennt die beiden Medien in zwei konzentrierte Blöcke, statt sie zu verzahnen – so entfällt der lernhemmende Medienwechsel mitten in der Bearbeitung (Kurs-Didaktik-Standards §5). Das begleitende Arbeitsblatt trägt die Erarbeitung: Wortart- und Feldermodell-Wissen werden – nach kurzer Plenums-Einführung der beiden Proben – strukturiert erarbeitet und erstmals angewandt. Die Verschiebeprobe wird dabei als falsifizierbares Verfahren eingeführt (finites Verb an Position 2; „Regel die“ scheitert sichtbar), nicht als Definition (Gallmann 2015). Die digitale Station übernimmt danach die vertiefte Anwendung (Wortart/Bauplan bestimmen, Verschiebeprobe interaktiv) als eigener, ununterbrochener Block. Der Vergleich von Wortart und Satzglied an „Kritik üben“ sichert das Sek-II-Ziel.',
 
   verlauf: [
     {
@@ -63,7 +63,7 @@ const entwurf2 = {
     {
       phase: 'III Stundenabschluss – Ergebnissicherung', anteil: 'Anteil 1',
       schritte: [
-        { schritt: 'Form-vs-Funktion-Aha: „Kritik üben“ – „üben“ ist Prädikat → Verb, auch wenn es nicht „trainieren“ bedeutet. Merksatz: „Die Wortart folgt der Funktion, nicht der Bedeutung – und die Funktion lässt sich proben.“', kommentar: 'Verankert das Sek-II-Lernziel und verklammert beide Werkzeuge (Wortart-Probe + Verschiebeprobe).', interaktion: 'Plenum', medien: 'Beamer-Schlussfolie' },
+        { schritt: 'Wortart oder Satzglied? „Die Kritik trifft ihn“ / „Sie übt Kritik“: „Kritik“ bleibt Nomen, wechselt aber vom Subjekt zum Objekt. Merksatz: „Wortart und Satzglied sind zweierlei – und beides lässt sich prüfen.“', kommentar: 'Verankert das Sek-II-Lernziel und verklammert beide Werkzeuge (Wortart-Probe + Verschiebeprobe).', interaktion: 'Plenum', medien: 'Beamer-Schlussfolie' },
         { schritt: 'Transfer/HA: eigenen Beispielsatz wählen, Baupläne + Felder bestimmen; am Kurs-Tab überprüfen.', kommentar: 'wwLz: Übertrag auf eigenes Material; Verschiebeprobe selbstständig anwenden.', interaktion: 'EA', medien: 'Kurs-Tab' },
       ],
     },
@@ -74,7 +74,7 @@ const entwurf2 = {
     'Verschiebeprobe (Gallmann 2015): Nur was sich als geschlossene Einheit ins Vorfeld verschieben lässt, ist ein Satzglied; das finite Verb bleibt an Position 2.',
     'Material: begleitendes Arbeitsblatt (Wissen + eigene Aufgaben) + Erwartungshorizont (aus demselben Content-Modell) + Beamer-Folien; digitale Station ② im Kurs-Tab.',
     'Zusammenspiel der Medien (zwei getrennte Blöcke, kein Wechsel mitten in der Bearbeitung): Arbeitsblatt = Erarbeitung (Wortart-/Feldermodell-Wissen sichern + erste Anwendung); digitale Station = vertiefte Anwendung (Wortart/Bauplan bestimmen, Verschiebeprobe interaktiv).',
-    'Differenzierung: Sek I bis „Bausteine + Satzglied per Verschiebeprobe“; Sek II bis „Wortart über Funktion + Konstituente“; LK bis „Feldanalyse mit Satzklammer + FVG/Konversion“.',
+    'Differenzierung: Sek I bis „Bausteine + Satzglied per Verschiebeprobe“; Sek II bis „Wortart und Satzglied unterscheiden + Konstituente“; LK bis „Feldanalyse mit Satzklammer + FVG/Konversion“.',
     'LK-Scaffolding: Funktionsverbgefüge (FVG) vorab kurz einführen – festes Verb-Nomen-Gefüge, in dem das Verb semantisch verblasst und das Nomen den Inhalt trägt (z. B. „in Frage stellen“, „zur Sprache bringen“, „Kritik üben“). Die Aufgabe trägt die Definition zur Sicherheit selbst.',
     'Reihenbezug: Station ① (Kollokationen) → ② (Wortart-Baupläne + Feldermodell) → ③ (Slots/Dependenz).',
   ],
@@ -98,12 +98,12 @@ const beamer2 = {
       'Direkt davor das Vorfeld: dort steht genau EIN Satzglied.',
       'Verschiebeprobe: Nur was sich als Ganzes ins Vorfeld schieben lässt, ist ein Satzglied.',
     ] },
-    { kind: 'bullets', kicker: 'Das Werkzeug', title: 'Form oder Funktion?', bullets: [
-      'Die Wortart richtet sich nach der Funktion im Satz, nicht nach der Bedeutung.',
-      'In „Die Stadt führt Gespräche“ ist „führt“ das Prädikat → Verb (niemand führt hier räumlich).',
-      'Probe: Was sich konjugieren lässt und das Satzverb ist, ist ein Verb.',
+    { kind: 'bullets', kicker: 'Das Werkzeug', title: 'Wortart oder Satzglied?', bullets: [
+      'Wortart: Formprobe. „führen“ lässt sich beugen (ich führe, sie führte) → Verb, auch in „Gespräche führen“.',
+      'Satzglied: Frageprobe. „Die Stadt führt Gespräche“: Wen oder was führt sie? Gespräche → Objekt.',
+      '„Die Gespräche beginnen“: Jetzt ist „Gespräche“ Subjekt. Ein Nomen bleibt es.',
     ] },
-    { kind: 'merksatz', title: 'Die Wortart folgt der Funktion, nicht der Bedeutung – und die Funktion lässt sich proben.' },
+    { kind: 'merksatz', title: 'Wortart und Satzglied sind zweierlei – und beides lässt sich prüfen.' },
   ],
 }
 

@@ -27,9 +27,6 @@ const STATION = {
 }
 
 const Q_ENTSCH_OBJ = { lemma: 'Entscheidung', pos: 'Substantiv', relation: '~OBJA', minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
-// AP21-QA Aufgaben-Ausbau: frische Objekt-Anker, gegen wortprofil.db verifiziert
-// (2026-07-01): Frage/~OBJA → stellen(10,8); Ziel/~OBJA → erreichen(11,7).
-// Belege (Nomen+Verb) in belege.db geprüft.
 const Q_FRAGE_OBJ   = { lemma: 'Frage',   pos: 'Substantiv', relation: '~OBJA', minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
 const Q_ZIEL_OBJ    = { lemma: 'Ziel',    pos: 'Substantiv', relation: '~OBJA', minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
 
@@ -38,12 +35,12 @@ const TASKS = [
   {
     id: 's3-f1-wertutwas-daz', station: 3, format: 'F1', level: 'DaZ', source: 'static',
     kern: 'akteur-handlung',
-    prompt: 'Wer tut was? Ordne zu.',
+    prompt: '„Das Gericht trifft eine Entscheidung.“ Wer oder was steht im Satz, und was tut er, sie oder es? Ordne zu.',
     metasprache: ['wer?', 'was tut die Person?'],
     payload: {
       anchors: [
-        { id: 'a1', label: 'Wer handelt?' },
-        { id: 'a2', label: 'Was tut er/sie?' },
+        { id: 'a1', label: 'Wer oder was?' },
+        { id: 'a2', label: 'Was tut er, sie oder es?' },
       ],
       candidates: [
         { id: 'c1', label: 'Das Gericht' },
@@ -61,8 +58,8 @@ const TASKS = [
     feedback: {
       byLevel: {
         DaZ: {
-          onCorrect: 'Genau – „Das Gericht“ handelt (wer?), „trifft“ ist die Handlung (was tut es?).',
-          onWrong: 'Frage: Wer macht etwas? Und: Was tut diese Person?',
+          onCorrect: 'Genau – „Das Gericht“ antwortet auf „Wer oder was?“, „trifft“ ist das Verb (was tut es?).',
+          onWrong: 'Wer trifft eine Entscheidung? „Das Gericht“. Was tut es? Es „trifft“.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -73,7 +70,7 @@ const TASKS = [
   {
     id: 's3-f2-wermarkieren-daz', station: 3, format: 'F2', level: 'DaZ', source: 'static',
     kern: 'akteur-handlung-markieren',
-    prompt: 'Markiere, wer handelt (S) und was er tut (P). Beschrifte mit dem Buchstaben.',
+    prompt: 'Wer oder was? Das ist S. Was tut er, sie oder es? Das Verb ist P. Beschrifte die Wörter mit S und P.',
     metasprache: ['wer? (S)', 'was tut? (P)'],
     payload: {
       sentence: 'Das Gericht trifft eine Entscheidung.',
@@ -91,8 +88,8 @@ const TASKS = [
     feedback: {
       byLevel: {
         DaZ: {
-          onCorrect: 'Richtig – „Das Gericht“ (S) handelt, „trifft“ (P) ist die Handlung.',
-          onWrong: 'Wer macht etwas? Das ist S. Was tut die Person? Das ist P.',
+          onCorrect: 'Richtig – „Das Gericht“ antwortet auf „Wer oder was?“ (S), „trifft“ ist das Verb (P).',
+          onWrong: 'Wer trifft eine Entscheidung? „Das Gericht“ (S). Was tut es? Es „trifft“ (P).',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -103,7 +100,7 @@ const TASKS = [
   {
     id: 's3-f2-wermarkieren2-daz', station: 3, format: 'F2', level: 'DaZ', source: 'static',
     kern: 'akteur-handlung-markieren',
-    prompt: 'Markiere, wer handelt (S) und was er tut (P). Beschrifte mit dem Buchstaben.',
+    prompt: 'Wer oder was? Das ist S. Was tut er, sie oder es? Das Verb ist P. Beschrifte die Wörter mit S und P.',
     metasprache: ['wer? (S)', 'was tut? (P)'],
     payload: {
       sentence: 'Die Kinder spielen draußen.',
@@ -120,8 +117,8 @@ const TASKS = [
     feedback: {
       byLevel: {
         DaZ: {
-          onCorrect: 'Richtig – „Die Kinder“ (S) handeln, „spielen“ (P) ist die Handlung.',
-          onWrong: 'Wer macht etwas? Das ist S. Was tun sie? Das ist P. („draußen“ gehört zu keinem von beiden.)',
+          onCorrect: 'Richtig – „Die Kinder“ antwortet auf „Wer oder was?“ (S), „spielen“ ist das Verb (P).',
+          onWrong: 'Wer spielt? „Die Kinder“ (S). Was tun sie? Sie „spielen“ (P). („draußen“ gehört zu keinem von beiden.)',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -132,12 +129,12 @@ const TASKS = [
   {
     id: 's3-f1-wertutwas2-daz', station: 3, format: 'F1', level: 'DaZ', source: 'static',
     kern: 'akteur-handlung',
-    prompt: 'Wer tut was? Ordne zu.',
+    prompt: '„Der Hund bellt.“ Wer oder was steht im Satz, und was tut er, sie oder es? Ordne zu.',
     metasprache: ['wer?', 'was tut die Person?'],
     payload: {
       anchors: [
-        { id: 'a1', label: 'Wer handelt?' },
-        { id: 'a2', label: 'Was tut er/sie?' },
+        { id: 'a1', label: 'Wer oder was?' },
+        { id: 'a2', label: 'Was tut er, sie oder es?' },
       ],
       candidates: [
         { id: 'c1', label: 'Der Hund' },
@@ -150,8 +147,8 @@ const TASKS = [
     feedback: {
       byLevel: {
         DaZ: {
-          onCorrect: 'Genau – „Der Hund“ handelt (wer?), „bellt“ ist die Handlung (was tut er?).',
-          onWrong: 'Frage: Wer macht etwas? Und: Was tut diese Person/dieses Tier?',
+          onCorrect: 'Genau – „Der Hund“ antwortet auf „Wer oder was?“, „bellt“ ist das Verb (was tut er?).',
+          onWrong: 'Wer bellt? „Der Hund“. Was tut er? Er „bellt“.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -162,7 +159,7 @@ const TASKS = [
   {
     id: 's3-f2-wermarkieren3-daz', station: 3, format: 'F2', level: 'DaZ', source: 'static',
     kern: 'akteur-handlung-markieren',
-    prompt: 'Markiere, wer handelt (S) und was er tut (P). Beschrifte mit dem Buchstaben.',
+    prompt: 'Wer oder was? Das ist S. Was tut er, sie oder es? Das Verb ist P. Beschrifte die Wörter mit S und P.',
     metasprache: ['wer? (S)', 'was tut? (P)'],
     payload: {
       sentence: 'Die Sonne scheint hell.',
@@ -179,8 +176,8 @@ const TASKS = [
     feedback: {
       byLevel: {
         DaZ: {
-          onCorrect: 'Richtig – „Die Sonne“ (S) handelt, „scheint“ (P) ist die Handlung. („hell“ beschreibt nur, wie sie scheint.)',
-          onWrong: 'Wer/was macht etwas? Das ist S. Was tut es? Das ist P.',
+          onCorrect: 'Richtig – „Die Sonne“ antwortet auf „Wer oder was?“ (S), „scheint“ ist das Verb (P). („hell“ beschreibt nur, wie sie scheint.)',
+          onWrong: 'Was scheint? „Die Sonne“ (S). Was tut sie? Sie „scheint“ (P).',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -191,7 +188,7 @@ const TASKS = [
   {
     id: 's3-f2-wermarkieren4-daz', station: 3, format: 'F2', level: 'DaZ', source: 'static',
     kern: 'akteur-handlung-markieren',
-    prompt: 'Markiere, wer handelt (S) und was er tut (P). Beschrifte mit dem Buchstaben.',
+    prompt: 'Wer oder was? Das ist S. Was tut er, sie oder es? Das Verb ist P. Beschrifte die Wörter mit S und P.',
     metasprache: ['wer? (S)', 'was tut? (P)'],
     payload: {
       sentence: 'Die Katze schläft ruhig.',
@@ -208,8 +205,8 @@ const TASKS = [
     feedback: {
       byLevel: {
         DaZ: {
-          onCorrect: 'Richtig – „Die Katze“ (S) handelt, „schläft“ (P) ist die Handlung.',
-          onWrong: 'Wer/was macht etwas? Das ist S. Was tut es? Das ist P. („ruhig“ gehört zu keinem von beiden.)',
+          onCorrect: 'Richtig – „Die Katze“ antwortet auf „Wer oder was?“ (S), „schläft“ ist das Verb (P).',
+          onWrong: 'Wer schläft? „Die Katze“ (S). Was tut sie? Sie „schläft“ (P). („ruhig“ gehört zu keinem von beiden.)',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -415,7 +412,7 @@ const TASKS = [
   {
     id: 's3-f3-kopf-dependent-sek2', station: 3, format: 'F3', level: 'SekII', source: 'corpus-template',
     kern: 'kopf-dependent',
-    prompt: 'Bestimme die Abhängigkeit: Markiere das regierende Verb als „Kopf“ und das abhängige Akkusativobjekt als „Dependent“.',
+    prompt: 'Bestimme die Abhängigkeit. Tippe genau zwei Wörter an: das regierende Verb als „Kopf“ und das Nomen, das als Kern seines Akkusativobjekts davon abhängt, als „Dependent“.',
     metasprache: ['Kopf', 'Dependent', 'Dependenz'],
     corpusQuery: Q_ENTSCH_OBJ,
     bindings: { answer: [1] },
@@ -428,12 +425,12 @@ const TASKS = [
       labelWords: { Kopf: '{{top.lemma}}', Dependent: 'Entscheidung' },
     },
     display: { showMetrics: false, metric: 'none' },
-    solution: { spans: [{ label: 'Kopf' }, { label: 'Dependent' }], note: 'Kopf = Verb „{{top.lemma}}“, Dependent = Akkusativobjekt „Entscheidung“.' },
+    solution: { spans: [{ label: 'Kopf', rolle: 'kollokator' }, { label: 'Dependent', rolle: 'basis' }], note: 'Kopf = Verb „{{top.lemma}}“, Dependent = Akkusativobjekt „Entscheidung“.' },
     feedback: {
       byLevel: {
         SekII: {
           onCorrect: 'Richtig – „{{top.lemma}}“ ist der Kopf, „Entscheidung“ das abhängige Akkusativobjekt.',
-          onWrong: 'Das Verb regiert das Objekt: „{{top.lemma}}“ (Kopf) → „Entscheidung“ (Dependent).',
+          onWrong: 'Das Verb regiert das Objekt: eine Form von „{{top.lemma}}“ (Kopf) → „Entscheidung“ (Dependent).',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -451,8 +448,8 @@ const TASKS = [
     payload: {
       sentence: 'Das Gremium muss eine Entscheidung {{top.lemma}}.',
       options: [
-        { id: 'o1', label: 'Objekt (jemand trifft sie)' },
-        { id: 'o2', label: 'Subjekt (sie handelt selbst)' },
+        { id: 'o1', label: 'Objekt (Frage: wen oder was?)' },
+        { id: 'o2', label: 'Subjekt (Frage: wer oder was?)' },
         { id: 'o3', label: 'Prädikativ' },
       ],
       requireJustification: true,
@@ -471,9 +468,9 @@ const TASKS = [
     feedback: {
       byLevel: {
         SekII: {
-          onCorrect: 'Richtig – hier ist „Entscheidung“ das Objekt (jemand trifft sie), darum „{{top.lemma}}“.',
+          onCorrect: 'Richtig – „eine Entscheidung“ ist das Akkusativobjekt zu „{{top.lemma}}“. Subjekt ist „Das Gremium“.',
           onChoice: {
-            '@selected': 'Frage: Wer/was handelt? Das Gremium. „Entscheidung“ ist das Ziel der Handlung → Objekt-Slot → „{{top.lemma}}“.',
+            '@selected': 'Mach die Frageprobe: Wer oder was muss etwas {{top.lemma}}? Das Gremium (Subjekt). Wen oder was muss es {{top.lemma}}? Eine Entscheidung → Objekt-Slot.',
           },
         },
       },
@@ -505,8 +502,8 @@ const TASKS = [
         q1: {
           rubric: {
             criteria: [
-              'im Objekt-Slot ist „Entscheidung“ Ziel einer Handlung → Handlungsverben (treffen/fällen)',
-              'im Subjekt-Slot ist sie Träger des Geschehens → Vorgangsverben (fallen/ergehen)',
+              'als Objekt steht „Entscheidung“ im Akkusativ, das Subjekt nennt, wer entscheidet → treffen, fällen',
+              'als Subjekt steht sie im Nominativ, wer entscheidet, bleibt ungenannt → Vorgangsverben wie fallen, ergehen',
               'der typische Partner hängt von der syntaktischen Funktion ab, nicht nur vom Wort',
             ],
             minHits: 2,
@@ -518,7 +515,7 @@ const TASKS = [
       byLevel: {
         SekII: {
           onCorrect: 'Genau – der Slot bestimmt den Partner: Objekt → treffen/fällen, Subjekt → fallen/ergehen. Die Funktion entscheidet.',
-          onWrong: 'Frag, ob „Entscheidung“ handelt (Subjekt) oder ob mit ihr gehandelt wird (Objekt) – daran hängt der Verbpartner.',
+          onWrong: 'Frag nach dem Kasus: Wer oder was fällt morgen? Die Entscheidung (Subjekt). Wen oder was trifft er? Eine Entscheidung (Objekt). Das Verb „treffen“ braucht jemanden, der entscheidet, „fallen“ nicht.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -529,7 +526,7 @@ const TASKS = [
   {
     id: 's3-f3-kopf-dependent2-sek2', station: 3, format: 'F3', level: 'SekII', source: 'corpus-template',
     kern: 'kopf-dependent',
-    prompt: 'Bestimme die Abhängigkeit: Markiere das regierende Verb als „Kopf“ und das abhängige Akkusativobjekt als „Dependent“.',
+    prompt: 'Bestimme die Abhängigkeit. Tippe genau zwei Wörter an: das regierende Verb als „Kopf“ und das Nomen, das als Kern seines Akkusativobjekts davon abhängt, als „Dependent“.',
     metasprache: ['Kopf', 'Dependent', 'Dependenz'],
     corpusQuery: Q_FRAGE_OBJ,
     bindings: { answer: [1] },
@@ -540,12 +537,12 @@ const TASKS = [
       labelWords: { Kopf: '{{top.lemma}}', Dependent: 'Frage' },
     },
     display: { showMetrics: false, metric: 'none' },
-    solution: { spans: [{ label: 'Kopf' }, { label: 'Dependent' }], note: 'Kopf = Verb „{{top.lemma}}“, Dependent = Akkusativobjekt „Frage“.' },
+    solution: { spans: [{ label: 'Kopf', rolle: 'kollokator' }, { label: 'Dependent', rolle: 'basis' }], note: 'Kopf = Verb „{{top.lemma}}“, Dependent = Akkusativobjekt „Frage“.' },
     feedback: {
       byLevel: {
         SekII: {
           onCorrect: 'Richtig – „{{top.lemma}}“ ist der Kopf, „Frage“ das abhängige Akkusativobjekt.',
-          onWrong: 'Das Verb regiert das Objekt: „{{top.lemma}}“ (Kopf) → „Frage“ (Dependent).',
+          onWrong: 'Das Verb regiert das Objekt: eine Form von „{{top.lemma}}“ (Kopf) → „Frage“ (Dependent).',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -563,8 +560,8 @@ const TASKS = [
     payload: {
       sentence: 'Der Vorstand will dieses ehrgeizige Ziel {{top.lemma}}.',
       options: [
-        { id: 'o1', label: 'Objekt (jemand erreicht es)' },
-        { id: 'o2', label: 'Subjekt (es handelt selbst)' },
+        { id: 'o1', label: 'Objekt (Frage: wen oder was?)' },
+        { id: 'o2', label: 'Subjekt (Frage: wer oder was?)' },
         { id: 'o3', label: 'Prädikativ' },
       ],
       requireJustification: true,
@@ -582,9 +579,9 @@ const TASKS = [
     feedback: {
       byLevel: {
         SekII: {
-          onCorrect: 'Richtig – hier ist „Ziel“ das Objekt (jemand erreicht es), darum „{{top.lemma}}“.',
+          onCorrect: 'Richtig – „dieses ehrgeizige Ziel“ ist das Akkusativobjekt zu „{{top.lemma}}“. Subjekt ist „Der Vorstand“.',
           onChoice: {
-            '@selected': 'Frage: Wer/was handelt? Der Vorstand. „Ziel“ ist das Ziel der Handlung → Objekt-Slot → „{{top.lemma}}“.',
+            '@selected': 'Mach die Frageprobe: Wer oder was will etwas {{top.lemma}}? Der Vorstand (Subjekt). Wen oder was will er {{top.lemma}}? Dieses Ziel → Objekt-Slot.',
           },
         },
       },
@@ -614,8 +611,8 @@ const TASKS = [
         q1: {
           rubric: {
             criteria: [
-              'im Objekt-Slot ist „Diskussion“ Ziel einer Handlung → Handlungsverben (führen)',
-              'im Subjekt-Slot ist sie Träger des Geschehens → Vorgangsverben (entstehen/aufkommen)',
+              'als Objekt steht „Diskussion“ im Akkusativ, das Subjekt nennt, wer diskutiert → führen',
+              'als Subjekt steht sie im Nominativ, wer diskutiert, bleibt ungenannt → Vorgangsverben wie entstehen, aufkommen',
               'der typische Partner hängt von der syntaktischen Funktion ab, nicht nur vom Wort',
             ],
             minHits: 2,
@@ -627,7 +624,7 @@ const TASKS = [
       byLevel: {
         SekII: {
           onCorrect: 'Genau – der Slot bestimmt den Partner: Objekt → führen, Subjekt → entstehen/aufkommen. Die Funktion entscheidet.',
-          onWrong: 'Frag, ob „Diskussion“ geführt wird (Objekt) oder selbst geschieht (Subjekt) – daran hängt der Verbpartner.',
+          onWrong: 'Frag nach dem Kasus: Wen oder was führen sie? Eine Diskussion (Objekt). Wer oder was entsteht? Eine Diskussion (Subjekt). „führen“ braucht jemanden, der diskutiert, „entstehen“ nicht.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -701,7 +698,7 @@ const TASKS = [
     feedback: {
       byLevel: {
         LK: {
-          onCorrect: 'Korrekt – S „Der Senat“, P „trifft“, adverbiale Bestimmung „nach langer Beratung“, O „eine Entscheidung“. Das Prädikat regiert das Akkusativobjekt; die adverbiale Bestimmung ist frei verschiebbar (Verschiebeprobe).',
+          onCorrect: 'Korrekt – S „Der Senat“, P „trifft“, adverbiale Bestimmung „nach langer Beratung“, O „eine Entscheidung“. Das Prädikat regiert das Akkusativobjekt; die adverbiale Bestimmung verlangt das Verb nicht, sie ist weglassbar (Weglassprobe).',
           onWrong: 'Gehe die Satzglieder durch: Wer? (S) – was geschieht? (P) – wann/wie? (Adv) – wen/was? (O). Die Verschiebeprobe trennt die Satzglieder.',
         },
       },
@@ -735,7 +732,7 @@ const TASKS = [
     feedback: {
       byLevel: {
         LK: {
-          onCorrect: 'Korrekt – „Die Begründung“ ist Subjekt, „der Entscheidung“ als Genitivattribut bestimmt „Begründung“ näher, „überzeugt“ ist das Prädikat, „niemanden“ das Akkusativobjekt. Das Genitivattribut ist Teil des Subjekts, aber eine eigene Satzgliedfunktion.',
+          onCorrect: 'Korrekt – „Die Begründung“ ist Subjekt, „der Entscheidung“ als Genitivattribut bestimmt „Begründung“ näher, „überzeugt“ ist das Prädikat, „niemanden“ das Akkusativobjekt. Das Genitivattribut ist kein eigenes Satzglied, sondern Teil des Subjekts: Im Vorfeld steht es nur zusammen mit „Die Begründung“.',
           onWrong: 'Suche zuerst S/P/O wie gewohnt. Das Genitivattribut steckt INNERHALB des Subjekts und hängt an einem Nomen („Begründung“), nicht am Verb.',
         },
       },
@@ -810,7 +807,7 @@ const TASKS = [
     feedback: {
       byLevel: {
         LK: {
-          onCorrect: 'Korrekt – S „Der Trainer“, P „lobt“, adverbiale Bestimmung „nach dem Spiel“, O „die Mannschaft“. Das Prädikat regiert das Akkusativobjekt; die adverbiale Bestimmung ist frei verschiebbar (Verschiebeprobe).',
+          onCorrect: 'Korrekt – S „Der Trainer“, P „lobt“, adverbiale Bestimmung „nach dem Spiel“, O „die Mannschaft“. Das Prädikat regiert das Akkusativobjekt; die adverbiale Bestimmung verlangt das Verb nicht, sie ist weglassbar (Weglassprobe).',
           onWrong: 'Gehe die Satzglieder durch: Wer? (S) – was geschieht? (P) – wann? (Adv) – wen/was? (O). Die Verschiebeprobe trennt die Satzglieder.',
         },
       },

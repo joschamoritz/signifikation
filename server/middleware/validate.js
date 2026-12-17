@@ -757,8 +757,8 @@ export const courseTasksQuerySchema = z.object({
   resolve: z.enum(['interactive']).optional(),
 })
 
-/** GET /api/v1/course/stations/:id/lektion (query) – DaZ ist dort eine Hilfe, keine Stufe */
-export const courseLektionQuerySchema = z.object({ level: z.enum(['SekI', 'SekII', 'LK']) })
+/** GET /api/v1/course/stations/:id/lektion (query) – 404, wenn die Station die Stufe nicht hat */
+export const courseLektionQuerySchema = z.object({ level: COURSE_LEVEL })
 
 /** GET /api/v1/course/stations/:id/materials (query) */
 export const courseMaterialsQuerySchema = z.object({

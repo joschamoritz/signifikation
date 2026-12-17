@@ -2,9 +2,10 @@
 // Den Zustand hält Lektion.jsx; hier kommt nur der Durchgang `t` herein
 // ({ x, a, st, msg }, siehe logik.js) und jede Eingabe geht über onAntwort.
 import { useContext, useId, useRef, useState } from 'react'
+import { Bild, Bilderleiste } from './Bilder'
 import PaarKarte from './PaarKarte'
-import { Balken, Beleg, Formel, HilfeKontext, Pfeil, Tabelle, Text, VerdeckteBelege } from './Bausteine'
-import { dez, offen, rangliste, reglerText, schreibt, setzePunkt, zahl } from './logik'
+import { Balken, Beleg, Formel, HilfeKontext, Nachschlagen, Pfeil, Probe, Quotient, Tabelle, Text, Verben, VerdeckteBelege } from './Bausteine'
+import { dez, offen, pruefeVerb, rangliste, reglerText, satzStimmt, schreibt, setzePunkt, zahl } from './logik'
 
 const ohneMarken = (s) => s.replace(/[~*]/g, '')
 
@@ -37,10 +38,11 @@ function Zuordnen({ x, t, onAntwort }) {
   const tippe = (i, ziel) => onAntwort(x.paare.map((_, k) => (k === i ? ziel : a[k])))
   return (
     <div className="lek-optionen">
-      {x.paare.map(([wort, richtig], i) => (
-        <div className={`lek-zeile${x.breit ? ' lek-zeile--breit' : ''}`} key={wort}>
-          {x.breit ? <span><Text>{wort}</Text></span> : <strong>{wort}</strong>}
-          <div className="lek-ziele" role="group" aria-label={ohneMarken(wort)}>
+      {x.paare.map(([wort, richtig, bild], i) => (
+        <div className={`lek-zeile${x.breit ? ' lek-zeile--breit' : ''}${bild ? ' lek-zeile--bild' : ''}`} key={wort}>
+          {bild && <Bild name={bild} />}
+          {x.breit ? <span><Text>{wort}</Text></span> : <strong><Text>{wort}</Text></strong>}
+          <div className="lek-ziele" role="group" aria-label={ohneMarken(wort).replace('___', 'Lücke')}>
             {x.ziele.map((name, ziel) => {
               const klasse = !zu ? '' : ziel === richtig ? 'ist-richtig' : a[i] === ziel ? 'ist-falsch' : ''
               return (
@@ -79,6 +81,121 @@ function KarteLesen({ x, t, onAntwort }) {
   )
 }
 
+/** Text, in dem das Unpassende angetippt wird; danach steht das Richtige daneben. */
+function Finden({ x, t, onAntwort }) {
+  const zu = !offen(t)
+  const a = t.a ?? []
+  const tippe = (i) => onAntwort(a.includes(i) ? a.filter((j) => j !== i) : [...a, i])
+  return (
+    <p className={`lek-text${x.zeilen ? ' lek-text--zeilen' : ''}`}>
+      {x.saetze.map((s, i) => {
+        // Das Satzzeichen bleibt am Wort, sonst steht es auf schmalen Geräten allein am Zeilenanfang.
+        const [, zeichen, rest] = /^([.,!?]*)(.*)$/.exec(s.danach)
+        return (
+          <span key={s.davor}>
+            <Text>{s.davor}</Text>{' '}
+            {!x.zeilen && zu && s.falsch && <><del>{s.wort}</del>{' '}</>}
+            <span className="lek-fest">
+              {x.zeilen && <>{x.zeilen} {zu && s.falsch && <><del>{s.wort}</del>{' '}</>}</>}
+              {!zu && <button type="button" aria-pressed={a.includes(i)} onClick={() => tippe(i)}>{s.wort}</button>}
+              {zu && (s.falsch ? <ins>{s.gut}</ins> : s.wort)}
+              {zeichen}
+            </span>
+            <Text>{rest}</Text>{' '}
+          </span>
+        )
+      })}
+    </p>
+  )
+}
+
+/** Sätze, in denen ein schiefes Verb durch ein selbst getipptes ersetzt wird. */
+function Ersetzen({ x, t, werk, onAntwort, onPruefen }) {
+  const [auf, setAuf] = useState(null)
+  const zu = !offen(t)
+  const a = t.a ?? []
+  const tippe = (i, wort) => onAntwort(x.saetze.map((_, k) => (k === i ? wort : a[k] ?? '')))
+  return (
+    <div className="lek-optionen">
+      {x.saetze.map((s, i) => {
+        const [davor, alt, danach, nomen, gut] = s
+        // Ein Urteil gilt nur, solange das geprüfte Wort noch dasteht.
+        const urteil = t.zuletzt && t.zuletzt[i] === a[i] ? pruefeVerb(s, a[i]) : null
+        const loesung = urteil?.ok ? a[i].trim() : gut[0][0]
+        const auch = gut.map(([w]) => w).filter((w) => w !== loesung)
+        const hinweis = !zu && (urteil?.form ?? urteil?.hinweis)
+        const [, zeichen, rest] = /^([.,:!?]*)(.*)$/.exec(danach)
+        return (
+          <div className="lek-ersatz" key={nomen}>
+            <p>
+              <Text>{davor}</Text> <del>{alt}</del>{' '}
+              <span className="lek-fest">
+                {zu
+                  ? <ins>{loesung}</ins>
+                  : (
+                    <input
+                      type="text"
+                      lang="de"
+                      autoComplete="off"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck="false"
+                      aria-label={`Besseres Verb für „${nomen}“`}
+                      aria-describedby={hinweis ? `hinweis-${i}` : undefined}
+                      className={urteil?.ok ? 'ist-richtig' : undefined}
+                      value={a[i] ?? ''}
+                      onChange={(e) => tippe(i, e.target.value)}
+                      onKeyDown={(e) => { if (e.key === 'Enter') onPruefen() }}
+                    />
+                  )}
+                {zeichen}
+              </span>
+              <Text>{rest}</Text>
+            </p>
+            {zu && auch.length > 0 && <p className="lek-klein">Auch möglich: {auch.join(', ')}</p>}
+            {!zu && urteil?.ok && <p className="lek-ersatz-gut">Passt.</p>}
+            {hinweis && <p className="lek-ersatz-hinweis" id={`hinweis-${i}`}><Text>{hinweis}</Text></p>}
+            <button type="button" className="lek-auf" aria-expanded={auf === i} onClick={() => setAuf(auf === i ? null : i)}>„{nomen}“ nachschlagen</button>
+            {auf === i && <Verben werk={werk} nomen={nomen} fest={x.nachschlagen.fest} />}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+/** Satz aus Teilen: Antippen setzt ein Wort ans Ende, noch einmal antippen nimmt es heraus. */
+function Bauen({ x, t, onAntwort }) {
+  const zu = !offen(t)
+  const a = t.a ?? []
+  const tippe = (i, k) => {
+    const folge = a[i] ?? []
+    onAntwort(x.saetze.map((_, j) => (j !== i ? a[j] ?? [] : folge.includes(k) ? folge.filter((m) => m !== k) : [...folge, k])))
+  }
+  return (
+    <div className="lek-optionen">
+      {x.saetze.map((s, i) => {
+        const folge = a[i] ?? []
+        const richtig = zu && satzStimmt(s, folge)
+        const worte = zu && !richtig ? s.teile : folge.map((k) => s.karten[k])
+        return (
+          <div className="lek-bau" key={s.vor} role="group" aria-label={`Satz ${i + 1}: ${s.vor}`}>
+            <p aria-live="polite">
+              {s.vor} <b className={zu ? 'ist-richtig' : undefined}>{worte.join(' ')}</b>
+              {worte.length < s.teile.length ? <span className="lek-bau-rest"> {s.teile.slice(worte.length).map((_, n) => <i key={n} />)}</span> : '.'}
+            </p>
+            {!zu && (
+              <div className="lek-bau-karten">
+                {s.karten.map((k, n) => <button key={k} type="button" aria-pressed={folge.includes(n)} onClick={() => tippe(i, n)}>{k}</button>)}
+              </div>
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
 function KarteSetzen({ x, t, onAntwort }) {
   const zu = !offen(t)
   const a = t.a ?? { o: {}, w: x.setz[0].w }
@@ -111,13 +228,13 @@ function KarteSetzen({ x, t, onAntwort }) {
   )
 }
 
-function Rechnen({ t, onAntwort, onPruefen }) {
+function Rechnen({ x, t, onAntwort, onPruefen }) {
   const id = useId()
   return (
     <>
-      <Formel />
+      {x.formel ? <Quotient teile={x.formel} /> : <Formel />}
       <div className="lek-rechnung">
-        <label htmlFor={id}>logDice ≈</label>
+        <label htmlFor={id}>{x.label ?? 'logDice'} ≈</label>
         <input
           id={id}
           type="text"
@@ -225,7 +342,7 @@ function Schreiben({ x, t, partner, rueckRef, onAntwort }) {
   )
 }
 
-const TYP = { wahl: Wahl, zuordnen: Zuordnen, karte: KarteLesen, setzen: KarteSetzen, rechnen: Rechnen, text: Schreiben, regler: Schreiben }
+const TYP = { wahl: Wahl, zuordnen: Zuordnen, karte: KarteLesen, finden: Finden, ersetzen: Ersetzen, bauen: Bauen, setzen: KarteSetzen, rechnen: Rechnen, text: Schreiben, regler: Schreiben }
 
 function Rueckmeldung({ x, t, letzteRunde }) {
   if (t.msg) {
@@ -255,11 +372,12 @@ function Rueckmeldung({ x, t, letzteRunde }) {
   )
 }
 
-export default function Aufgabe({ t, partner, letzteRunde, rueckRef, onAntwort, onPruefen }) {
+export default function Aufgabe({ t, partner, werk, letzteRunde, rueckRef, onAntwort, onPruefen }) {
   const { x } = t
   const Antwort = TYP[x.typ]
   return (
     <>
+      {x.bilder && <Bilderleiste bilder={x.bilder} />}
       {x.kwic && <VerdeckteBelege gruppen={x.kwic} aufgedeckt={!offen(t)} />}
       {x.listen && (
         <div className="lek-listen">
@@ -271,9 +389,11 @@ export default function Aufgabe({ t, partner, letzteRunde, rueckRef, onAntwort, 
           ))}
         </div>
       )}
+      {x.probe && <Probe gruppen={x.probe} />}
       {x.tabelle && <Tabelle tabelle={x.tabelle} />}
       {x.tabelle2 && <Tabelle tabelle={x.tabelle2} links />}
-      <Antwort x={x} t={t} partner={partner} rueckRef={rueckRef} onAntwort={onAntwort} onPruefen={onPruefen} />
+      {x.nachschlagen?.nomen && <Nachschlagen werk={werk} {...x.nachschlagen} />}
+      <Antwort x={x} t={t} partner={partner} werk={werk} rueckRef={rueckRef} onAntwort={onAntwort} onPruefen={onPruefen} />
       {/* Schreibaufgaben zeigen ihren Vergleichstext selbst und bekommen dort den Blick. */}
       {!schreibt(x) && (
         <div ref={rueckRef} className="lek-rueckplatz" aria-live="polite">

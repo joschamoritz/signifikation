@@ -12,6 +12,7 @@
 // Voraussetzung: wortprofil.db + belege.db vorhanden (sonst leere Korpuswerte,
 // strukturell gültiges Material) und `npx playwright install chromium`.
 
+import '../server/env.js' // WORTPROFIL_DB/BELEGE_DB, vor allem anderen
 import { generateStationPdfs } from '../server/course/pdf/generate.js'
 import logger from '../server/logger.js'
 

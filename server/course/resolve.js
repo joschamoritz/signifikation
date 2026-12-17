@@ -19,12 +19,17 @@
  *   - Kandidaten/Optionen werden DETERMINISTISCH geordnet (alphabetisch), nicht
  *     gemischt: reproduzierbare PDFs, und die Lösung steht nie an fester Stelle.
  *
- * Rang-Referenz-Grammatik (Engine-Spec §4):
- *   N (Ganzzahl)  → logDice-Rang N (Ergebnis ist ORDER BY logDice DESC)
- *   "logDice:N"   → logDice-Rang N · "logDice:last" → schwächster im Pool
- *   "freq:N"      → Frequenz-Rang N (derselbe Pool, nach frequency DESC) · "freq:last"
- *   "top" / "rank:N" → in Platzhaltern Alias für logDice:1 bzw. logDice:N
+ * Rang-Referenz-Grammatik (Engine-Spec §4), drei Sichten auf denselben Pool:
+ *   "typ:N"       → Rang N nach Häufigkeit × logDice, die Rangfolge des Spiels „Kollokationen“
+ *                   (typisch = häufig UND fest) · "typ:last" → schwächster im Pool
+ *   "freq:N"      → Rang N nach Belegen (häufig) · "freq:last"
+ *   "logDice:N"   → Rang N nach logDice (fest) · "logDice:last"
+ *   "wort:treffen" → genau dieser Kollokator, wenn er im Pool steht
+ *   "neben:machen" → vorgegebenes, hier unübliches Wort ohne Werte (nur für Aufgaben ohne Zahlen)
+ *   N (Ganzzahl), "top", "rank:N" → Alias für typ:N bzw. typ:1; auch rankRange zählt so
  */
+
+import { ohneSatzzeichen, satzWoerter } from './wortform.js'
 
 const PLACEHOLDER_RE = /\{\{\s*([^}]+?)\s*\}\}/g
 
@@ -42,24 +47,22 @@ export function fmtFrequency(value) {
   return n.toLocaleString('de-DE')
 }
 
-/** Pool nach Frequenz absteigend (stabile Kopie; logDice-Reihenfolge bleibt im Original). */
-function sortedByFreq(pool) {
-  return [...pool].sort((a, b) => b.frequency - a.frequency)
+/** Die drei Sichten auf einen Pool: typisch (Häufigkeit × logDice), häufig, fest. */
+export function baueSichten(rows) {
+  const pool = rows.map(r => ({ lemma: r.lemma, frequency: Number(r.frequency), logDice: Number(r.logDice) }))
+  const nach = (wert) => [...pool].sort((a, b) => wert(b) - wert(a))
+  return { typ: nach(r => r.frequency * r.logDice), freq: nach(r => r.frequency), logDice: nach(r => r.logDice) }
 }
 
 /**
  * Zeilen für die Fremd-Lemma-Distraktoren (item.distractorQuery) holen. Bewusst
  * UNABHÄNGIG vom Anker-Lemma (auch „Eigenes Lemma“ lässt das Distraktor-Lemma
- * fix), damit die Distraktoren verlässlich abwegig bleiben. ORDER BY logDice DESC
- * wie queryRelation. Ohne distractorQuery → leer.
+ * fix), damit die Distraktoren verlässlich abwegig bleiben. Typischste zuerst.
+ * Ohne distractorQuery → leer.
  */
 function fetchDistractorRows(item, corpus) {
   if (!item.distractorQuery || !corpus?.queryRelation) return []
-  return (corpus.queryRelation({ ...item.distractorQuery }) ?? []).map(r => ({
-    lemma: r.lemma,
-    frequency: Number(r.frequency),
-    logDice: Number(r.logDice),
-  }))
+  return baueSichten(corpus.queryRelation({ ...item.distractorQuery }) ?? []).typ
 }
 
 /**
@@ -68,8 +71,8 @@ function fetchDistractorRows(item, corpus) {
  * payload.belegContext { lemma, partner, limit } (überlebt so den DB-Round-Trip).
  * @returns {Array<{satz,quelle}>|null}
  */
-function resolveBelegContext(item, corpus) {
-  const bc = item.payload?.belegContext
+function resolveBelegContext(payload, corpus) {
+  const bc = payload?.belegContext
   if (!bc || !corpus?.fetchBelege) return null
   // adjacent=true → attributive Adjektiv+Nomen-Belege (z. B. „scharfe Kritik“).
   const rows = corpus.fetchBelege(bc.lemma, bc.partner, { limit: bc.limit ?? 3, adjacent: !!bc.adjacent })
@@ -88,7 +91,11 @@ function resolveKwic(payload, { corpus, ankerLemma }) {
   const k = payload.kwic
   if (!k) return payload
   if (corpus?.fetchBelege) {
-    const rows = corpus.fetchBelege(ankerLemma, k.partner, { limit: k.limit ?? 4, adjacent: !!k.adjacent })
+    const limit = k.limit ?? 4
+    // `ohne`: Sätze mit einer anderen festen Wendung auslassen („in Frage stellen“ bei „eine Frage stellen“)
+    const rows = corpus.fetchBelege(ankerLemma, k.partner, { limit: k.ohne ? limit + 6 : limit, adjacent: !!k.adjacent })
+      .filter(r => !k.ohne || !r.satz.includes(k.ohne))
+      .slice(0, limit)
     payload.lines = rows.map(r => ({ satz: r.satz, quelle: r.quelle }))
   }
   if (!payload.node) payload.node = ankerLemma
@@ -97,38 +104,39 @@ function resolveKwic(payload, { corpus, ankerLemma }) {
 }
 
 /**
- * Löst eine einzelne Rang-Referenz gegen die beiden Pool-Sichten auf.
+ * Löst eine einzelne Rang-Referenz gegen die Pool-Sichten auf (Grammatik im Dateikopf).
  * @returns {object|null} corpusRow {lemma, frequency, logDice} oder null
  */
-function resolveRef(ref, byLogDice, byFreq) {
+function resolveRef(ref, sichten) {
   if (ref == null) return null
-  if (typeof ref === 'number') return byLogDice[ref - 1] ?? null
-
   const s = String(ref).trim()
-  const m = /^(logDice|freq):(\d+|last)$/.exec(s)
-  if (m) {
-    const view = m[1] === 'freq' ? byFreq : byLogDice
-    const idx = m[2] === 'last' ? view.length - 1 : Number(m[2]) - 1
-    return view[idx] ?? null
-  }
-  // blanker Ganzzahl-String
-  if (/^\d+$/.test(s)) return byLogDice[Number(s) - 1] ?? null
-  return null
+  const wort = /^wort:(.+)$/.exec(s)
+  if (wort) return sichten.typ.find(r => r.lemma.toLowerCase() === wort[1].toLowerCase()) ?? null
+  const neben = /^neben:(.+)$/.exec(s)
+  if (neben) return { lemma: neben[1], frequency: null, logDice: null }
+  const m = /^(?:(typ|logDice|freq|rank):)?(\d+|last)$/.exec(s === 'top' ? 'typ:1' : s)
+  if (!m) return null
+  const view = sichten[m[1]] ?? sichten.typ
+  return view[m[2] === 'last' ? view.length - 1 : Number(m[2]) - 1] ?? null
 }
 
 /** Liste von Referenzen → Liste von Rows (null gefiltert). */
-function resolveRefs(refs, byLogDice, byFreq) {
-  return (refs ?? [])
-    .map(r => resolveRef(r, byLogDice, byFreq))
-    .filter(Boolean)
+function resolveRefs(refs, sichten) {
+  return (refs ?? []).map(r => resolveRef(r, sichten)).filter(Boolean)
 }
 
 /**
- * Baut den Platzhalter-Kontext (top/rank:N/logDice:N/freq:N + lemma) aus den
- * Pools. Wird für die String-Ersetzung in prompt/feedback/solution genutzt.
+ * Wie resolveRefs, aber ohne Dubletten: Führt ein Wort zwei Sichten an („großer Erfolg“ ist das
+ * häufigste und das festeste), rückt das nächsttypische nach. Zwei gleiche Zeilen oder Optionen
+ * machen eine Aufgabe unlösbar.
  */
-function buildPlaceholderContext({ byLogDice, byFreq, lemma }) {
-  return { byLogDice, byFreq, lemma }
+function resolveVerschiedene(refs, sichten) {
+  const rows = [...new Set(resolveRefs(refs, sichten))]
+  for (const r of sichten.typ) {
+    if (rows.length >= Math.min((refs ?? []).length, sichten.typ.length)) break
+    if (!rows.includes(r)) rows.push(r)
+  }
+  return rows
 }
 
 /** Wert eines Platzhalter-Pfads wie "top.lemma" / "logDice:1.logDice" / "lemma". */
@@ -139,11 +147,7 @@ function placeholderValue(path, ctx) {
   // selected/chosen sind interaktiv-only → im Druck nicht auflösbar
   if (head === 'selected' || head === 'chosen') return null
 
-  let ref = head
-  if (head === 'top') ref = 'logDice:1'
-  else if (head.startsWith('rank:')) ref = `logDice:${head.slice(5)}`
-
-  const row = resolveRef(ref, ctx.byLogDice, ctx.byFreq)
+  const row = resolveRef(head, ctx.sichten)
   if (!row) return null
   if (field === 'lemma' || !field) return row.lemma
   if (field === 'logDice') return fmtLogDice(row.logDice)
@@ -192,8 +196,8 @@ const ALPHA = (a, b) => String(a).localeCompare(String(b), 'de')
  * Lösung(en) + Distraktoren aus near/mid, deterministisch alphabetisch sortiert.
  * Markiert jede Karte mit `isAnswer`, vergibt stabile Ids c1…cn.
  */
-function buildCandidates({ bindings, byLogDice, byFreq, distractorRows = [] }) {
-  const answers = resolveRefs(bindings.answer ?? [1], byLogDice, byFreq)
+function buildCandidates({ bindings, sichten, distractorRows = [] }) {
+  const answers = resolveRefs(bindings.answer ?? [1], sichten)
   const answerSet = new Set(answers.map(r => r.lemma))
 
   const sliceRange = (range, pool) => {
@@ -201,19 +205,21 @@ function buildCandidates({ bindings, byLogDice, byFreq, distractorRows = [] }) {
     const [a, b] = range
     return pool.slice(a - 1, b)
   }
-  const near = sliceRange(bindings.near?.rankRange, byLogDice)
-  const mid = sliceRange(bindings.mid?.rankRange, byLogDice)
+  const near = sliceRange(bindings.near?.rankRange, sichten.typ)
+  const mid = sliceRange(bindings.mid?.rankRange, sichten.typ)
   // Fremd-Lemma-Distraktoren (AP21-QA, SekI/DaZ-„echte Entscheidung“): bewusst
   // ABWEGIGE Partner aus einem ANDEREN Lemma, damit nicht jede Karte „irgendwie
   // passt". Quelle ist die separate distractorQuery (→ distractorRows). Sie sind
   // nie Lösung.
   const distractors = sliceRange(bindings.distractors?.rankRange, distractorRows)
+  // Weitere Optionen per Referenz: 'neben:dick' (steht nicht im Profil) oder 'freq:1'
+  const weitere = resolveRefs(bindings.weitere, sichten)
 
   // Lösungen + Distraktoren zusammenführen, nach lemma deduplizieren. Antworten
   // haben Vorrang vor (zufällig gleichlautenden) Distraktoren.
   const seen = new Set()
   const pool = []
-  for (const r of [...answers, ...near, ...mid, ...distractors]) {
+  for (const r of [...answers, ...near, ...mid, ...distractors, ...weitere]) {
     if (seen.has(r.lemma)) continue
     seen.add(r.lemma)
     pool.push(r)
@@ -229,9 +235,9 @@ function buildCandidates({ bindings, byLogDice, byFreq, distractorRows = [] }) {
 }
 
 /** Variantenpaar aus contrastPair (F3): zwei Vergleichsoptionen. */
-function buildContrastVariants({ bindings, byLogDice, byFreq }) {
-  const pair = resolveRefs(bindings.contrastPair ?? [], byLogDice, byFreq)
-  const answers = resolveRefs(bindings.answer ?? [1], byLogDice, byFreq)
+function buildContrastVariants({ bindings, sichten }) {
+  const pair = resolveVerschiedene(bindings.contrastPair, sichten)
+  const answers = resolveRefs(bindings.answer ?? [1], sichten)
   const answerSet = new Set(answers.map(r => r.lemma))
   return pair.map((r, i) => ({
     id: `v${i + 1}`,
@@ -243,10 +249,8 @@ function buildContrastVariants({ bindings, byLogDice, byFreq }) {
 }
 
 /** Datentabelle aus tableRows (F5). `verbindung` = Partnerlemma (Anker im Caption). */
-function buildTable({ bindings, byLogDice, byFreq }) {
-  const rows = resolveRefs(bindings.tableRows ?? [], byLogDice, byFreq)
-  // nach logDice absteigend für eine ruhige Leserichtung
-  return rows.map(r => ({
+function buildTable({ bindings, sichten }) {
+  return resolveVerschiedene(bindings.tableRows, sichten).map(r => ({
     verbindung: r.lemma,
     frequency: r.frequency,
     logDice: r.logDice,
@@ -274,11 +278,11 @@ function resolvePayloadDirectives(payload, bindCtx) {
 function resolveSolution(solution, { payload, bindCtx }) {
   if (!solution) return null
   const sol = JSON.parse(JSON.stringify(solution))
-  const { byLogDice, byFreq } = bindCtx
+  const { bindings, sichten } = bindCtx
 
   // F1: map { aX: '@from:bindings.answer' } → korrekte candidate-Ids
   if (sol.map) {
-    const answerLemmas = new Set(resolveRefs(bindCtx.bindings.answer ?? [1], byLogDice, byFreq).map(r => r.lemma))
+    const answerLemmas = new Set(resolveRefs(bindings.answer ?? [1], sichten).map(r => r.lemma))
     const candById = payload.candidates ?? []
     const answerIds = candById.filter(c => c.isAnswer || answerLemmas.has(c.label)).map(c => c.id)
     for (const k of Object.keys(sol.map)) {
@@ -296,14 +300,48 @@ function resolveSolution(solution, { payload, bindCtx }) {
   // F5: answers mit contrastPair-Referenzen
   if (sol.answers) {
     for (const [qid, ans] of Object.entries(sol.answers)) {
-      if (ans === '@from:bindings.contrastPair[freq]') {
-        sol.answers[qid] = resolveRef('freq:1', byLogDice, byFreq)?.lemma ?? null
-      } else if (ans === '@from:bindings.contrastPair[logDice]') {
-        sol.answers[qid] = resolveRef('logDice:1', byLogDice, byFreq)?.lemma ?? null
-      }
+      if (typeof ans !== 'string') continue
+      // „@ref:freq:1“ = Wort an dieser Stelle; die beiden Langformen sind die ältere Schreibweise
+      const ref = ans === '@from:bindings.contrastPair[freq]' ? 'freq:1'
+        : ans === '@from:bindings.contrastPair[logDice]' ? 'logDice:1'
+        : ans.startsWith('@ref:') ? ans.slice(5) : null
+      if (ref) sol.answers[qid] = resolveRef(ref, sichten)?.lemma ?? null
     }
   }
   return sol
+}
+
+/**
+ * Trägt die Wortpositionen in die Lösung einer Markieraufgabe ein (`spans[].tokenRange`), damit
+ * die Oberfläche exakt auswertet statt über Wortanfänge – „traf“ ist sonst kein Treffer für „treffen“.
+ *   - Belegsatz: `rolle: 'basis' | 'kollokator'` je Span, Positionen vom Korpus-Adapter
+ *   - fester Satz: `payload.labelWords` nennt das Wort, es muss genau einmal vorkommen
+ * Ohne eindeutige Position bleibt die Lösung, wie sie ist (tolerante Prüfung der Oberfläche).
+ */
+function mitWortpositionen(solution, payload, positionen) {
+  const spans = solution?.spans
+  if (!spans?.length || !payload.sentence) return solution
+  const stelle = (span) => {
+    if (span.rolle) return positionen?.[span.rolle]
+    const wort = payload.labelWords?.[span.label]
+    if (!wort) return undefined
+    const treffer = satzWoerter(payload.sentence)
+      .flatMap((w, i) => (ohneSatzzeichen(w) === ohneSatzzeichen(wort) ? [i] : []))
+    return treffer.length === 1 ? treffer[0] : undefined
+  }
+  const neu = spans.map((span) => {
+    if (span.tokenRange) return span
+    const i = stelle(span)
+    return i == null ? null : { ...span, text: ohneSatzzeichen(satzWoerter(payload.sentence)[i]), tokenRange: [i, i + 1] }
+  })
+  return neu.includes(null) ? solution : { ...solution, spans: neu }
+}
+
+/** Belegsatz zum Markieren in den payload schreiben; gibt Quelle und Wortpositionen zurück. */
+function setzeBelegsatz(payload, { corpus, ankerLemma, relation }) {
+  const beleg = corpus?.fetchBeleg?.(ankerLemma, payload.belegQuery.partner, { relation })
+  if (beleg) payload.sentence = beleg.satz
+  return { beleghinweis: beleg?.quelle ?? null, positionen: beleg?.positionen ?? null }
 }
 
 /**
@@ -334,7 +372,7 @@ function resolveFeedback(feedback, level, ctx) {
 export function resolveItem(item, { corpus, lemma } = {}) {
   // ── static: keine Korpus-Abfrage, keine Direktiven ──────────────────
   if (item.source === 'static') {
-    const emptyCtx = buildPlaceholderContext({ byLogDice: [], byFreq: [], lemma: null })
+    const emptyCtx = { sichten: baueSichten([]), lemma: null }
     return {
       id: item.id,
       format: item.format,
@@ -343,7 +381,7 @@ export function resolveItem(item, { corpus, lemma } = {}) {
       prompt: item.prompt,
       metasprache: item.metasprache ?? [],
       payload: item.payload,
-      solution: item.solution ?? null,
+      solution: mitWortpositionen(item.solution ?? null, item.payload ?? {}),
       feedback: resolveFeedback(item.feedback, item.level, emptyCtx),
       display: item.display ?? { metric: 'none' },
       beleg: item.beleg ?? [],
@@ -355,17 +393,10 @@ export function resolveItem(item, { corpus, lemma } = {}) {
   const q = { ...item.corpusQuery }
   const ankerLemma = lemma ?? q.lemma
   q.lemma = ankerLemma
-  const rows = (corpus?.queryRelation?.(q) ?? []).map(r => ({
-    lemma: r.lemma,
-    frequency: Number(r.frequency),
-    logDice: Number(r.logDice),
-  }))
-
-  const byLogDice = rows // queryRelation liefert bereits ORDER BY logDice DESC
-  const byFreq = sortedByFreq(rows)
-  const ctx = buildPlaceholderContext({ byLogDice, byFreq, lemma: ankerLemma })
-  const distractorRows = fetchDistractorRows(item, corpus, lemma)
-  const bindCtx = { bindings: item.bindings ?? {}, byLogDice, byFreq, distractorRows }
+  const sichten = baueSichten(corpus?.queryRelation?.(q) ?? [])
+  const ctx = { sichten, lemma: ankerLemma }
+  const distractorRows = fetchDistractorRows(item, corpus)
+  const bindCtx = { bindings: item.bindings ?? {}, sichten, distractorRows }
 
   // payload: erst Direktiven, dann Platzhalter
   let payload = resolvePayloadDirectives(item.payload, bindCtx)
@@ -373,13 +404,9 @@ export function resolveItem(item, { corpus, lemma } = {}) {
 
   // Belegsatz (F2/F4): belegQuery → echter Satz aus belege.db
   let beleghinweis = null
+  let positionen = null
   if (payload.belegQuery && corpus?.fetchBeleg) {
-    const partner = payload.belegQuery.partner // bereits gefüllt (z. B. „treffen“)
-    const beleg = corpus.fetchBeleg(ankerLemma, partner)
-    if (beleg) {
-      payload.sentence = beleg.satz
-      beleghinweis = beleg.quelle
-    }
+    ;({ beleghinweis, positionen } = setzeBelegsatz(payload, { corpus, ankerLemma, relation: q.relation }))
     delete payload.belegQuery
   }
 
@@ -388,7 +415,7 @@ export function resolveItem(item, { corpus, lemma } = {}) {
 
   const solution = resolveSolution(item.solution, { payload, bindCtx })
   // Platzhalter auch im Erwartungshorizont (rubric.criteria etc.) füllen
-  const solutionFilled = fillDeep(solution, ctx)
+  const solutionFilled = mitWortpositionen(fillDeep(solution, ctx), payload, positionen)
 
   return {
     id: item.id,
@@ -479,7 +506,7 @@ function resolveFeedbackInteractive(feedback, level, ctx) {
  */
 export function resolveItemInteractive(item, { corpus, lemma } = {}) {
   if (item.source === 'static') {
-    const emptyCtx = buildPlaceholderContext({ byLogDice: [], byFreq: [], lemma: null })
+    const emptyCtx = { sichten: baueSichten([]), lemma: null }
     return {
       id: item.id,
       format: item.format,
@@ -488,29 +515,22 @@ export function resolveItemInteractive(item, { corpus, lemma } = {}) {
       prompt: item.prompt,
       metasprache: item.metasprache ?? [],
       payload: item.payload,
-      solution: item.solution ?? null,
+      solution: mitWortpositionen(item.solution ?? null, item.payload ?? {}),
       feedback: resolveFeedbackInteractive(item.feedback, item.level, emptyCtx),
       display: item.display ?? { metric: 'none' },
       beleg: item.beleg ?? [],
       beleghinweis: null,
-      belegContext: resolveBelegContext(item, corpus),
+      belegContext: resolveBelegContext(item.payload, corpus),
     }
   }
 
   const q = { ...item.corpusQuery }
   const ankerLemma = lemma ?? q.lemma
   q.lemma = ankerLemma
-  const rows = (corpus?.queryRelation?.(q) ?? []).map(r => ({
-    lemma: r.lemma,
-    frequency: Number(r.frequency),
-    logDice: Number(r.logDice),
-  }))
-
-  const byLogDice = rows
-  const byFreq = sortedByFreq(rows)
-  const ctx = buildPlaceholderContext({ byLogDice, byFreq, lemma: ankerLemma })
-  const distractorRows = fetchDistractorRows(item, corpus, lemma)
-  const bindCtx = { bindings: item.bindings ?? {}, byLogDice, byFreq, distractorRows }
+  const sichten = baueSichten(corpus?.queryRelation?.(q) ?? [])
+  const ctx = { sichten, lemma: ankerLemma }
+  const distractorRows = fetchDistractorRows(item, corpus)
+  const bindCtx = { bindings: item.bindings ?? {}, sichten, distractorRows }
 
   // payload: Direktiven + (nicht-selected) Platzhalter — payload trägt nie selected.
   let payload = resolvePayloadDirectives(item.payload, bindCtx)
@@ -518,14 +538,11 @@ export function resolveItemInteractive(item, { corpus, lemma } = {}) {
 
   // F2-Belegsatz (belege.db) + Zielwörter für die clientseitige Markier-Prüfung.
   let beleghinweis = null
+  let positionen = null
   if (payload.belegQuery) {
     const partner = payload.belegQuery.partner
-    if (corpus?.fetchBeleg) {
-      const beleg = corpus.fetchBeleg(ankerLemma, partner)
-      if (beleg) { payload.sentence = beleg.satz; beleghinweis = beleg.quelle }
-    }
-    // Zielwörter (Anker + stärkster Partner): der Client matcht tolerant, weil
-    // exakte Token-Indizes im flektierten Belegsatz nicht vorliegen (Spec §11.2).
+    ;({ beleghinweis, positionen } = setzeBelegsatz(payload, { corpus, ankerLemma, relation: q.relation }))
+    // Zielwörter: Anzeige nach der Abgabe und Rückfall, falls der Satz keine Positionen hat.
     payload.targetWords = [ankerLemma, partner].filter(Boolean)
     delete payload.belegQuery
   }
@@ -533,7 +550,9 @@ export function resolveItemInteractive(item, { corpus, lemma } = {}) {
   // KWIC/Konkordanz als Aufgabenkörper (echte Belegzeilen).
   resolveKwic(payload, { corpus, ankerLemma })
 
-  const solution = fillDeep(resolveSolution(item.solution, { payload, bindCtx }), ctx)
+  const solution = mitWortpositionen(
+    fillDeep(resolveSolution(item.solution, { payload, bindCtx }), ctx), payload, positionen,
+  )
 
   return {
     id: item.id,
@@ -548,7 +567,7 @@ export function resolveItemInteractive(item, { corpus, lemma } = {}) {
     display: item.display ?? { metric: 'none' },
     beleg: item.beleg ?? [],
     beleghinweis,
-    belegContext: resolveBelegContext(item, corpus),
+    belegContext: resolveBelegContext(payload, corpus),
   }
 }
 

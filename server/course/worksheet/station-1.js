@@ -32,7 +32,7 @@ const DaZ = {
       type: 'kontrast', label: 'So sagt man es · und so nicht',
       rows: [
         { ok: 'Zähne putzen', no: 'Zähne waschen' },
-        { ok: 'Musik hören', no: 'Musik machen', noNote: '(= etwas anderes)' },
+        { ok: 'ein Foto machen', no: 'ein Foto nehmen' },
         { ok: 'einen Fehler machen', no: 'einen Fehler tun' },
       ],
     },
@@ -83,24 +83,24 @@ const SekI = {
         { op: 'Begründe:', prompt: ' Warum sagt man „Hilfe *leisten*“, aber nicht „Hilfe *tun*“? Erkläre in einem Satz mit dem Wort *üblich*.', answerLines: 2, erwartung: '„Hilfe *leisten*“ ist die *übliche* (usuelle) Verbindung; „Hilfe tun“ wird im Deutschen nicht verwendet – nicht unverständlich, aber unüblich.' },
       ],
     },
-    { type: 'transfer', text: 'Nimm eines **deiner** Nomen aus Aufgabe 3 und prüfe in der **Kurs-Station ①**, ob deine Partner dort auch als typisch auftauchen.' },
+    { type: 'transfer', text: 'Nimm *Fehler* oder *Frage* aus Aufgabe 3 und prüfe deine Verben mit **Eigenes Lemma** im Spiel „Kollokationen“.' },
   ],
 }
 
 const SekII = {
   title: 'Wortpartner & Kollokationen',
   ipa: 'kɔlokaˈt͡si̯oːn',
-  sub: 'Sekundarstufe II · Häufig ist nicht typisch – Typikalität begründen',
+  sub: 'Sekundarstufe II · Häufig, fest, typisch – zwei Zahlen lesen und begründen',
   belege: ['reder-2006', 'steyer-2000', 'bubenhofer-2015', 'loebner-semantik'],
   blocks: [
     {
-      type: 'wissen', label: 'Wissen · Frequenz und Assoziationsstärke',
+      type: 'wissen', label: 'Wissen · Zwei Zahlen: wie oft und wie fest',
       paras: [
-        'Eine Kollokation ist eine **usuelle** (übliche) Wortverbindung – abzugrenzen von der freien Kombination und vom Idiom.[^1] Ob zwei Wörter typisch zusammengehören, lässt sich am **Korpus** messen. Dabei sind **zwei** Größen zu trennen:',
-        ' – **Frequenz**: *wie oft* eine Verbindung vorkommt.\n – **Assoziationsstärke** (logDice): *wie exklusiv* zwei Wörter aneinander gebunden sind.',
-        '„großer Fehler“ ist **häufiger**, „schwerer Fehler“ ist **typischer**: *groß* passt zu fast allem, *schwer* bindet spezifisch an *Fehler*.[^2][^3]',
+        'Eine Kollokation ist eine **usuelle** (übliche) Wortverbindung – abzugrenzen von der freien Kombination und vom Idiom.[^1] Wie üblich eine Verbindung ist, lässt sich am **Korpus** messen. Zwei Zahlen geben zwei Auskünfte:',
+        ' – **Frequenz**: *wie oft* zwei Wörter zusammen vorkommen.\n – **logDice** (Assoziationsmaß): *wie fest* sie verbunden sind, also wie oft sie zusammen vorkommen, gemessen an allen Vorkommen beider Wörter.',
+        '„großer Fehler“ ist **häufiger**, „schwerwiegender Fehler“ ist **fester** gebunden: *groß* steht auch bei sehr vielen anderen Nomen, *schwerwiegend* nur bei wenigen.[^2][^3] **Typisch** heißt in diesem Kurs: häufig *und* fest zugleich.',
       ],
-      forward: 'logDice bleibt hier eine Black Box: höher = stärker gebunden (Skala bis 14). **Wie** ein Korpus das genau misst – Formel, Grenzen – lernst du in **Station ④**.',
+      forward: 'logDice bleibt hier eine Black Box: höher = fester gebunden (Skala bis 14). **Wie** ein Korpus das genau misst – Formel, Grenzen – lernst du in **Station ④**.',
     },
     {
       type: 'skala', variant: 'kontinuum', label: 'Wissen · Wie fest ist eine Verbindung?', axis: ['frei', 'fest'],
@@ -110,17 +110,17 @@ const SekII = {
         { stufe: 'Idiom', bsp: 'ins Gras beißen', erkl: 'fest & bildlich – nicht wörtlich zu verstehen.' },
       ],
     },
-    { type: 'merke', text: 'Häufigkeit lügt – die **Assoziationsstärke** misst Typizität.' },
+    { type: 'merke', text: 'Zwei Zahlen, zwei Auskünfte: **wie oft** und **wie fest**.' },
     {
       type: 'datablick', label: 'Datenblick · Adjektiv-Partner von „Fehler“',
-      caption: 'Korpusdaten aus dem Signifikation-Korpus – geordnet nach Assoziationsstärke.',
+      caption: 'Daten aus dem Signifikation-Korpus, geordnet nach logDice.',
       rows: [
-        { verb: 'schwerer Fehler', frequency: '1 177', logDice: '8,47', mark: true },
-        { verb: 'gravierender Fehler', frequency: '208', logDice: '8,32' },
-        { verb: 'großer Fehler', frequency: '2 047', logDice: '6,49', mark: true },
-        { verb: 'dicker Fehler', frequency: '19', logDice: '4,60' },
+        { verb: 'schwerwiegender Fehler', frequency: '973', logDice: '8,0', mark: true },
+        { verb: 'gravierender Fehler', frequency: '769', logDice: '7,8' },
+        { verb: 'schwerer Fehler', frequency: '2.989', logDice: '7,3' },
+        { verb: 'großer Fehler', frequency: '5.968', logDice: '5,3', mark: true },
       ],
-      note: 'Am **häufigsten**: „großer Fehler“. Am **typischsten** (höchster logDice): „schwerer Fehler“. Beides fällt hier auseinander.',
+      note: 'Am **häufigsten**: „großer Fehler“. Am **festesten** (höchster logDice): „schwerwiegender Fehler“. Alle vier Verbindungen sind gutes Deutsch.',
     },
     {
       type: 'wissen', label: 'Wissen · Bedeutung und Angemessenheit',
@@ -133,12 +133,12 @@ const SekII = {
       type: 'aufgaben',
       items: [
         { op: 'Prüfe:', prompt: ' Ist „ins Gras beißen“ eine Kollokation? Begründe mit der Abgrenzung *frei – Kollokation – Idiom*.[^1]', answerLines: 2, erwartung: 'Nein – es ist ein *Idiom*: fest gebunden UND bildlich/undurchsichtig (= sterben). Kollokationen sind fest, aber in ihrer Bedeutung noch durchschaubar.' },
-        { op: 'Erkläre', prompt: ' anhand des Datenblicks in eigenen Worten, warum die *häufigere* Verbindung nicht automatisch die *typischere* ist.[^3]', answerLines: 3, erwartung: 'Frequenz zählt nur, *wie oft*; logDice misst, *wie exklusiv* gebunden. „groß“ ist häufig, passt aber zu fast jedem Nomen (unspezifisch → niedriger logDice); „schwer“ bindet spezifisch an „Fehler“ (höherer logDice). Also: häufiger ≠ typischer.' },
-        { op: 'Ersetze', prompt: ' in einem sachlichen Text „ein großer Fehler“ durch den spezifischer gebundenen Partner und **begründe** die Wirkung.[^4]', answerLines: 2, erwartung: 'z. B. „ein *schwerer* / *gravierender* Fehler“ – spezifischer gebunden, wirkt präziser und stilistisch angemessener als das unspezifische „groß“.' },
-        { op: 'Notiere', prompt: ' aus der Datenblick-Aufgabe der App ein weiteres Nomen, bei dem *häufig* und *typisch* auseinanderfallen – mit den beiden Verbindungen.', answerLines: 1, erwartung: 'individuell (aus der App); erwartet: ein Nomen mit zwei Partnern, bei denen der häufigste nicht der logDice-stärkste ist (analog groß/schwer bei „Fehler“).' },
+        { op: 'Erkläre', prompt: ' anhand des Datenblicks in eigenen Worten, warum die *häufigste* Verbindung hier nicht die *festeste* ist.[^3]', answerLines: 2, erwartung: 'Die Frequenz zählt, *wie oft* beide Wörter zusammenstehen; logDice setzt das ins Verhältnis zu allen Vorkommen beider Wörter. „groß“ steht bei sehr vielen Nomen, „Fehler“ ist nur ein kleiner Teil davon → niedrigerer logDice. „schwerwiegend“ ist seltener, steht dann aber oft bei „Fehler“ → höherer logDice. Beide Zahlen sind richtig, sie beantworten nur verschiedene Fragen.' },
+        { op: 'Ersetze', prompt: ' in einem sachlichen Text „ein großer Fehler“ durch einen fester gebundenen Partner aus dem Datenblick und **beschreibe**, was sich an der Wirkung ändert.[^4]', answerLines: 2, erwartung: 'z. B. „ein *schwerwiegender* / *gravierender* Fehler“ – betont die Folgen und klingt förmlicher, passt also gut in einen sachlichen Text. „großer Fehler“ bleibt richtig: Fester gebunden heißt nicht automatisch besser.' },
+        { op: 'Notiere', prompt: ' aus der Datenblick-Aufgabe der App ein weiteres Nomen, bei dem die *häufigste* und die *festeste* Verbindung auseinanderfallen – mit beiden Verbindungen.', answerLines: 1, erwartung: 'aus der App, z. B. *Problem*: am häufigsten „großes Problem“, am festesten „technisches Problem“.' },
       ],
     },
-    { type: 'transfer', text: 'Wähle ein eigenes Nomen, vermute den typischsten Partner und prüfe an der **Kurs-Station ①**, ob er dort als typisch (hoher logDice) auftaucht.' },
+    { type: 'transfer', text: 'Wähle ein eigenes Nomen und vermute den typischsten Partner. Prüfe ihn mit **Eigenes Lemma** im Spiel „Kollokationen“: Nach der Runde stehen dort Belege und logDice.' },
   ],
 }
 
@@ -159,8 +159,8 @@ const LK = {
       type: 'skala', variant: 'faerbung', label: 'Wissen · Die Färbung eines Verbs (axiologisch)', axis: ['negativ', 'positiv'],
       stops: [
         { stufe: 'negativ', bsp: 'anrichten', erkl: 'Schaden, Chaos, Unheil – fast nur Unerwünschtes.' },
-        { stufe: 'neutral', bsp: 'bewirken', erkl: 'Positives wie Negatives möglich.' },
-        { stufe: 'positiv', bsp: 'bescheren', erkl: 'Freude, Glück – meist Erwünschtes.' },
+        { stufe: 'neutral', bsp: 'bewirken', erkl: 'Veränderung, Gegenteil, Wunder – beides möglich.' },
+        { stufe: 'positiv', bsp: 'genießen', erkl: 'Ansehen, Schutz, Vertrauen – meist Erwünschtes.' },
       ],
     },
     {
@@ -170,16 +170,16 @@ const LK = {
         'Wer die Färbung kennt, steuert die **Wirkung** bewusst – Kollokationswissen ist auch Stilwissen.',
       ],
     },
-    { type: 'merke', text: 'Nicht wie oft – sondern wie exklusiv. Und die Zahl kennt keine Bedeutung.' },
+    { type: 'merke', text: 'Die Zahlen sagen, **wie oft** und **wie fest** – nicht, welche **Färbung** ein Wort hat.' },
     {
       type: 'aufgaben',
       items: [
         { op: 'Prosodie erkennen:', prompt: ' Finde ein Verb oder Adjektiv, das fast nur in *negativen* Kontexten steht, und belege es mit zwei eigenen Beispielsätzen.[^1]', answerLines: 2, erwartung: 'z. B. *anrichten* (Schaden/Unheil), *zufügen*, *verursachen*, *sich zusammenbrauen* – mit zwei Sätzen, die die negative Umgebung belegen. Bewertet wird, ob die Beispiele die Färbung tatsächlich zeigen.' },
         { op: 'Konnotation vergleichen:', prompt: ' Ordne die drei Verbindungen nach *Register* (gehoben → neutral → salopp) und beschreibe die Wirkung.[^2]', chips: ['einen Fehler begehen', 'einen Fehler machen', 'einen Fehler verzapfen'], chipsSerif: true, answerLines: 1, erwartung: '*begehen* = gehoben · *machen* = neutral · *verzapfen* = salopp/umgangssprachlich. Wirkung: Die Registerwahl steuert Distanz und Wertung; „verzapfen“ wirkt abwertend-ironisch.' },
-        { op: 'Bedeutung vs. Messung:', prompt: ' Ein hoher logDice zeigt starke *Bindung*, aber nicht die *Bedeutung/Färbung*. Belege das an einem Paar mit den Korpuswerten (Frequenz + logDice) und ergänze, welche Konnotation die Zahl *nicht* erfasst.', answerLines: 2, erwartung: 'logDice zeigt nur die *Bindungsstärke* (z. B. „schwerer Fehler“ 8,47), nicht ob die Verbindung positiv/negativ konnotiert ist oder in welchem Register sie steht. Erwartet: konkretes Paar mit Werten + Nennung der nicht erfassten Färbung.' },
+        { op: 'Bedeutung vs. Messung:', prompt: ' Ein hoher logDice zeigt starke *Bindung*, aber nicht die *Bedeutung/Färbung*. Belege das an einem Paar mit den Korpuswerten (Frequenz + logDice) und ergänze, welche Konnotation die Zahl *nicht* erfasst.', answerLines: 2, erwartung: 'logDice zeigt nur, *wie fest* zwei Wörter verbunden sind (z. B. „schwerwiegender Fehler“, Werte aus der App), nicht ob die Verbindung positiv/negativ konnotiert ist oder in welchem Register sie steht. Erwartet: konkretes Paar mit Werten + Nennung der nicht erfassten Färbung.' },
       ],
     },
-    { type: 'transfer', text: 'Wähle ein eigenes Nomen, benenne den typischsten Partner **und** dessen Konnotation. Prüfe an der **Kurs-Station ①**, ob der Partner dort als typisch (hoher logDice) auftaucht.' },
+    { type: 'transfer', text: 'Wähle ein eigenes Nomen, vermute den typischsten Partner **und** beschreibe dessen Konnotation. Prüfe den Partner mit **Eigenes Lemma** im Spiel „Kollokationen“: Nach der Runde stehen dort Belege und logDice.' },
   ],
 }
 

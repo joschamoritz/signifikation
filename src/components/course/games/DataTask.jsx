@@ -1,7 +1,7 @@
 // F5 · Konkordanz-/Datenblick. Korpusdaten-Tabelle (Frequenz + logDice) lesen
 // und deuten. pick-row-Fragen werden geschlossen bewertet (gegen
 // solution.answers), explain/compare-Fragen sind Selbstkontrolle (Rubrik nach
-// Abgabe). Kern der Häufig-≠-typisch-Einsicht (Station ④, Brücke aus ①).
+// Abgabe). Kern der Einsicht „wie oft – wie fest“ (Station ④, Brücke aus ①).
 
 import { useMemo, useState, useEffect } from 'react'
 import { TaskHead, TaskActions, FeedbackBlock, FeedbackRegion } from './TaskShell'

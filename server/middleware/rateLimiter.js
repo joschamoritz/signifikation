@@ -96,18 +96,18 @@ const debugLogStore = new CleanupStore(60_000)
 const customLemmaStore = new CleanupStore(60_000)
 const lemmaApiStore = new CleanupStore(15 * 60_000)
 
+// Nur für den E2E-Lauf (playwright.config.js setzt den Schalter): Jeder Test meldet sich neu an und lädt eine
+// Admin-Seite mit mehreren Anfragen, ein serieller Lauf überschreitet 60 pro Minute nach wenigen Tests.
+// In Produktion wirkt der Schalter nie.
+const E2E_LOCKERE_LIMITS = process.env.NODE_ENV !== 'production' && process.env.E2E_LOCKERE_LIMITS === '1'
+
 export const belegeLimiter = rateLimit({
-  windowMs: 60_000, max: 30,
+  windowMs: 60_000, max: E2E_LOCKERE_LIMITS ? 6000 : 30,
   store: belegeStore,
   keyGenerator: getClientIp,
   standardHeaders: true, legacyHeaders: false,
   message: { error: 'Zu viele Anfragen, bitte kurz warten.' },
 })
-
-// Nur für den E2E-Lauf (playwright.config.js setzt den Schalter): Jeder Test meldet sich neu an und lädt eine
-// Admin-Seite mit mehreren Anfragen, ein serieller Lauf überschreitet 60 pro Minute nach wenigen Tests.
-// In Produktion wirkt der Schalter nie.
-const E2E_LOCKERE_LIMITS = process.env.NODE_ENV !== 'production' && process.env.E2E_LOCKERE_LIMITS === '1'
 
 export const adminLimiter = rateLimit({
   windowMs: 60_000, max: E2E_LOCKERE_LIMITS ? 6000 : 60,

@@ -31,7 +31,7 @@ const entwurf1 = {
     { text: 'sprachliche Mittel und stilistische Merkmale auf Wortebene in ihrer Wirkung beschreiben', quelle: 'klp-deutsch-sek1-g9-2019', wesentlich: false },
     { text: 'innere und äußere Mehrsprachigkeit: Unterschiede zwischen Sprachen erkennen (kontrastiver Baustein)', quelle: 'klp-deutsch-sek1-g9-2019', wesentlich: false },
   ],
-  begruendung: 'Kollokationen werden im KLP nicht als eigener Gegenstand genannt; sie sind das Vehikel für die Wortschatz- und Wortbedeutungs-Kompetenzen des Inhaltsfelds Sprache. Die Station bündelt rezeptive (erkennen) und produktive (selbst bilden) Wortschatzarbeit und legt die korpusbasierte Grundlage (Typikalität statt bloßer Häufigkeit) für die spätere Korpus-Station ④.',
+  begruendung: 'Kollokationen werden im KLP nicht als eigener Gegenstand genannt; sie sind das Vehikel für die Wortschatz- und Wortbedeutungs-Kompetenzen des Inhaltsfelds Sprache. Die Station bündelt rezeptive (erkennen) und produktive (selbst bilden) Wortschatzarbeit und legt die korpusbasierte Grundlage (zwei Auskünfte: wie häufig und wie fest) für die spätere Korpus-Station ④.',
 
   // II — Dreiklang (§1a: SpLz direktes Präsens + „indem“).
   dreiklang: {
@@ -73,7 +73,7 @@ const entwurf1 = {
     {
       phase: 'III Stundenabschluss – Ergebnissicherung', anteil: 'Anteil 1',
       schritte: [
-        { schritt: 'Daten-Aha im Plenum (Beamer „häufig ≠ typisch“, Sek II/LK) bzw. Rückschau auf die Leitfrage; HA: eigenes Wort wählen und in der digitalen Station ① prüfen.', kommentar: 'Überprüft den Lernerfolg, verankert das wwLz (Sprachspezifik) und schließt den Kreis: das AB stellt die Hypothese, die App prüft sie.', interaktion: 'Plenum → EA (HA)', medien: 'Beamer-Schlussfolie / Kurs-Tab' },
+        { schritt: 'Daten-Aha im Plenum (Beamer „Häufig oder fest?“, Sek II/LK) bzw. Rückschau auf die Leitfrage; HA: eigenes Wort wählen und mit „Eigenes Lemma“ im Spiel „Kollokationen“ prüfen (angemeldet, ein Wort am Tag frei).', kommentar: 'Überprüft den Lernerfolg, verankert das wwLz (Sprachspezifik) und schließt den Kreis: das AB stellt die Hypothese, die App prüft sie.', interaktion: 'Plenum → EA (HA)', medien: 'Beamer-Schlussfolie / Kurs-Tab' },
       ],
     },
   ],
@@ -84,7 +84,7 @@ const entwurf1 = {
     'Material: begleitendes Arbeitsblatt (Wissensblock + eigene Aufgaben + Transfer) + Erwartungshorizont (aus demselben Content-Modell) + Beamer-Folien; digitale Station ① im Kurs-Tab.',
     'Zusammenspiel der Medien (zwei getrennte Blöcke, kein Wechsel mitten in der Bearbeitung): Arbeitsblatt = Erarbeitung (Fachwissen sichern + erste Anwendung auf Papier); digitale Station = vertiefte Anwendung (üben mit Sofort-Feedback am Korpus). Die HA schließt den Kreis (AB stellt die Hypothese → App prüft sie).',
     'Differenzierung: Niveau-Arbeitsblätter (DaZ / Sek I / Sek II / LK) aus demselben Content-Modell.',
-    'Für Sek II / LK: logDice bleibt Black Box (höher = stärker gebunden, Skala bis ca. 14); die Formel/Mechanik gehört Station ④. Datenfolie „häufig ≠ typisch“ nur zur Anschauung; Werte liefert das Korpus zur Laufzeit (keine festen Zahlen im Material).',
+    'Für Sek II / LK: logDice bleibt Black Box (höher = fester gebunden, Skala bis 14); die Formel/Mechanik gehört Station ④. Datenfolie „Häufig oder fest?“ nur zur Anschauung; ihre Werte liefert das Korpus zur Laufzeit.',
   ],
 
   belege: ['reder-2006', 'hausmann-wortverbindungen', 'steyer-2000', 'vonbrand-2010', 'klp-deutsch-sek1-g9-2019', 'script-leitfaden-2020'],
@@ -97,7 +97,7 @@ const entwurf1 = {
  *   2. Plenums-Auftakt = „Werkzeug modellieren“ (Basis/Kollokator + Kontinuum-
  *      Skala), bevor die SuS das AB am Stück bearbeiten,
  *   3. Ergebnissicherung (AB-Merksatz „Typisch = üblich“ zur Plateaubildung +
- *      Daten-Aha „häufig ≠ typisch“ als Schlussfolie, Sek II/LK).
+ *      Daten-Aha „Häufig oder fest?“ als Schlussfolie, Sek II/LK).
  * Beispiel-Politik: Fachbegriffe/Skala-Labels/Merksatz sind medienübergreifend
  * IDENTISCH (Konsolidierung); die konkreten Beispielwörter sind hier bewusst
  * ANDERE als im AB und in der digitalen Station (mehr Kontakt, echtes Üben statt
@@ -132,7 +132,7 @@ const beamer1 = {
     // Schlussfolie (Daten-Aha, Sek II/LK): Datenfolie wird hier angehängt (dataFrom).
   ],
   // Datenfolie aus einem aufgelösten Item (Frequenz/logDice) bauen – ans Ende.
-  dataFrom: { itemId: 's1-f5-fehler-datenblick-sek2', insertAfter: 4, title: 'Häufig ist nicht gleich typisch', kicker: 'Datenblick · „Fehler“' },
+  dataFrom: { itemId: 's1-f5-fehler-datenblick-sek2', insertAfter: 4, title: 'Häufig oder fest? Zwei Zahlen, zwei Auskünfte', kicker: 'Datenblick · „Fehler“' },
 }
 
 export const lesson1 = { entwurf: entwurf1, beamer: beamer1 }

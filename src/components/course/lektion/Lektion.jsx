@@ -10,12 +10,13 @@ import { ApiError, apiGet } from '../../../api/client'
 import { apiFetch } from '../../../utils/apiFetch'
 import { NIVEAU_LABELS } from '../useGlobalNiveau'
 import Aufgabe from './Aufgabe'
+import { Bilderseite } from './Bilder'
 import PaarKarte from './PaarKarte'
-import { Beleg, Formel, HilfeKontext, Pfeil, Text, erklaerung } from './Bausteine'
-import { SCHRITTE, antworte, fertigAus, gehe, leer, neuerLauf, offen, pruefeLauf, schreibt, wiederhole, zuSchritt } from './logik'
+import { Anteile, Bauplan, Beleg, Formel, HilfeKontext, Pfeil, Protokoll, Skala, Text, erklaerung } from './Bausteine'
+import { antworte, fertigAus, gehe, leer, neuerLauf, offen, pruefeLauf, schreibt, schritteVon, wiederhole, zuSchritt } from './logik'
 import '../../../styles/lektion.css'
 
-/** DaZ ist in der neuen Bauart keine eigene Stufe, sondern Sek I mit Hilfe. */
+/** DaZ ist in ① bis ⑤ keine eigene Stufe, sondern Sek I mit Hilfe. */
 export const lektionsStufe = (niveau) => (niveau === 'DaZ' ? 'SekI' : niveau)
 
 const HILFE_KEY = 'kurs:daz-hilfe'
@@ -23,10 +24,7 @@ function gemerkteHilfe() {
   try { return localStorage.getItem(HILFE_KEY) === '1' } catch { return false }
 }
 
-const glyph = (nr) => String.fromCharCode(0x245f + nr)
-
-export default function Lektion({ stationId, niveau, onBack, loginHinweis }) {
-  const stufe = lektionsStufe(niveau)
+export default function Lektion({ stationId, glyph, niveau, stufe = lektionsStufe(niveau), onBack, loginHinweis }) {
   const [zustand, setZustand] = useState('laedt') // laedt | bereit | anmelden | fehler
   const [versuch, setVersuch] = useState(0)
   const [inhalt, setInhalt] = useState(null)
@@ -59,7 +57,7 @@ export default function Lektion({ stationId, niveau, onBack, loginHinweis }) {
       <div className="test-wrapper">
         <div className="course-detail lektion">
           {zustand === 'bereit'
-            ? <Ablauf key={`${stationId}-${stufe}`} inhalt={inhalt} ergebnisse={ergebnisse} niveau={niveau} stufe={stufe} onBack={onBack} />
+            ? <Ablauf key={`${stationId}-${stufe}`} glyph={glyph} inhalt={inhalt} ergebnisse={ergebnisse} niveau={niveau} stufe={stufe} onBack={onBack} />
             : (
               <>
                 <Kopf onBack={onBack} />
@@ -79,7 +77,7 @@ export default function Lektion({ stationId, niveau, onBack, loginHinweis }) {
   )
 }
 
-function Kopf({ onBack, station, geschafft, gesamt }) {
+function Kopf({ onBack, glyph, station, geschafft, gesamt }) {
   return (
     <header className="course-topbar">
       <button type="button" className="back-btn" onClick={onBack} aria-label="Zurück zum Lernpfad">
@@ -88,7 +86,7 @@ function Kopf({ onBack, station, geschafft, gesamt }) {
       {station && (
         <>
           <h2 className="course-topbar-title">
-            <span className="course-topbar-glyph" aria-hidden="true">{glyph(station.orderNo)}</span>
+            {glyph && <span className="course-topbar-glyph" aria-hidden="true">{glyph}</span>}
             {station.title}
           </h2>
           <span className="course-topbar-progress" aria-label={`${geschafft} von ${gesamt} Aufgaben geschafft`}>{geschafft}/{gesamt}</span>
@@ -98,8 +96,8 @@ function Kopf({ onBack, station, geschafft, gesamt }) {
   )
 }
 
-function Ablauf({ inhalt, ergebnisse, niveau, stufe, onBack }) {
-  const { station, aufgaben, glossar, sehen, merksatz, partner } = inhalt
+function Ablauf({ glyph, inhalt, ergebnisse, niveau, stufe, onBack }) {
+  const { station, aufgaben, glossar, sehen, merksatz, partner, nachschlagen } = inhalt
   const [lauf, setLauf] = useState(() => neuerLauf(aufgaben, fertigAus(ergebnisse)))
   const [hilfe, setHilfe] = useState(() => niveau === 'DaZ' || gemerkteHilfe())
   const [wort, setWort] = useState(null)
@@ -111,6 +109,7 @@ function Ablauf({ inhalt, ergebnisse, niveau, stufe, onBack }) {
 
   const seite = lauf.folge[lauf.pos]
   const t = lauf.stand[seite.id] ?? null
+  const zeigen = lauf.stand[seite.zu]?.x
   const geschafft = aufgaben.filter((x) => lauf.fertig[x.id]).length
 
   // Neue Seite: nach oben und den Fokus auf die Überschrift. Auch beim ersten
@@ -160,7 +159,7 @@ function Ablauf({ inhalt, ergebnisse, niveau, stufe, onBack }) {
 
   const hilfeWert = useMemo(() => ({ hilfe, glossar, onWort: (w) => setWort((alt) => (alt === w ? null : w)) }), [hilfe, glossar])
 
-  const schritt = seite.id === 'sehen' ? 'Sehen' : t?.x.schritt
+  const schritt = seite.id === 'sehen' ? 'Sehen' : (t?.x ?? zeigen)?.schritt
   const gruppe = t ? aufgaben.filter((x) => x.schritt === schritt) : []
   const marke = seite.id === 'ende' ? NIVEAU_LABELS[stufe]
     : seite.runde ? 'Noch einmal'
@@ -170,8 +169,10 @@ function Ablauf({ inhalt, ergebnisse, niveau, stufe, onBack }) {
   let aktion
   if (seite.id === 'sehen') {
     aktion = lauf.sehen < sehen.punkte.length
-      ? { text: 'Nächstes Adjektiv', tun: () => setLauf((l) => ({ ...l, sehen: l.sehen + 1 })) }
+      ? { text: sehen.naechstes, tun: () => setLauf((l) => ({ ...l, sehen: l.sehen + 1 })) }
       : { text: 'Entdecken', tun: weiter }
+  } else if (zeigen) {
+    aktion = { text: 'Üben', tun: weiter }
   } else if (seite.id === 'ende') {
     aktion = geschafft < aufgaben.length
       ? { text: 'Offene üben', tun: () => nochmal(aufgaben.filter((x) => !lauf.fertig[x.id]).map((x) => x.id)) }
@@ -184,10 +185,10 @@ function Ablauf({ inhalt, ergebnisse, niveau, stufe, onBack }) {
 
   return (
     <HilfeKontext.Provider value={hilfeWert}>
-      <Kopf onBack={onBack} station={station} geschafft={geschafft} gesamt={aufgaben.length} />
+      <Kopf onBack={onBack} glyph={glyph} station={station} geschafft={geschafft} gesamt={aufgaben.length} />
       <p className="lek-unterzeile">{station.unterzeile} <span>{NIVEAU_LABELS[stufe]}</span></p>
       <nav className="lek-schritte" aria-label="Schritte der Station">
-        {SCHRITTE.map((s) => {
+        {schritteVon(aufgaben).map((s) => {
           const g = aufgaben.filter((x) => x.schritt === s)
           return (
             <button key={s} type="button" aria-current={s === schritt ? 'step' : undefined} onClick={() => setLauf((l) => zuSchritt(l, aufgaben, s))}>
@@ -201,10 +202,12 @@ function Ablauf({ inhalt, ergebnisse, niveau, stufe, onBack }) {
       <div className="lek-koerper" ref={koerper}>
         <div className="lek-marke">
           <span>{marke}</span>
-          <button type="button" className="lek-schalter" role="switch" aria-checked={hilfe} onClick={schalteHilfe}>DaZ-Hilfe<i aria-hidden="true" /></button>
+          {/* Der Einstieg ist selbst für DaZ gemacht, dort bleibt die Hilfe an. */}
+          {stufe !== 'DaZ' && <button type="button" className="lek-schalter" role="switch" aria-checked={hilfe} onClick={schalteHilfe}>DaZ-Hilfe<i aria-hidden="true" /></button>}
         </div>
 
         {seite.id === 'sehen' && <Sehen sehen={sehen} merksatz={merksatz} gezeigt={lauf.sehen} titelRef={titel} />}
+        {zeigen && <Bilderseite zeigen={zeigen.zeigen} titelRef={titel} />}
         {seite.id === 'ende' && <Ende inhalt={inhalt} fertig={lauf.fertig} geschafft={geschafft} titelRef={titel} onNochmal={(id) => nochmal([id])} />}
         {t && (
           <>
@@ -213,6 +216,7 @@ function Ablauf({ inhalt, ergebnisse, niveau, stufe, onBack }) {
               key={`${seite.id}-${lauf.pos}`}
               t={t}
               partner={partner}
+              werk={nachschlagen}
               letzteRunde={!!lauf.runde}
               rueckRef={rueck}
               onAntwort={(a) => setLauf((l) => antworte(l, seite.id, a))}
@@ -243,13 +247,23 @@ const Merksatz = ({ children }) => <p className="lek-merk"><small>Merksatz</smal
 function Sehen({ sehen, merksatz, gezeigt, titelRef }) {
   const { hilfe } = useContext(HilfeKontext)
   const p = sehen.punkte[gezeigt - 1]
-  const sichtbar = sehen.punkte.slice(0, gezeigt).map((q) => q.w)
+  const erklaert = useRef(null)
+  // Das Bild darüber wächst mit: Die neue Erklärung darf nicht unter dem Rand landen.
+  useEffect(() => {
+    if (gezeigt > 1) erklaert.current?.scrollIntoView?.({ block: 'nearest' })
+  }, [gezeigt])
+  const bisher = sehen.punkte.slice(0, gezeigt)
+  const sichtbar = bisher.map((q) => q.w)
   return (
     <>
       <h3 className="lek-stichwort" ref={titelRef} tabIndex={-1}><Text>{sehen.stichwort}</Text><span>, {sehen.artikel}</span></h3>
       <p className="lek-frage"><Text>{sehen.einstieg}</Text></p>
-      <PaarKarte karte={sehen.karte} punkte={sehen.karte.p.filter((q) => sichtbar.includes(q.w))} gewaehlt={[p.w]} neu={p.w} />
-      <div className="lek-stapel" aria-live="polite">
+      {sehen.karte && <PaarKarte karte={sehen.karte} punkte={sehen.karte.p.filter((q) => sichtbar.includes(q.w))} gewaehlt={[p.w]} neu={p.w} />}
+      {sehen.skala && <Skala proben={sehen.skala} punkte={bisher} neu={p.w} />}
+      {sehen.bauplan && <Bauplan plan={sehen.bauplan} punkte={bisher} neu={p.w} />}
+      {sehen.anteile && <Anteile anteile={sehen.anteile} punkte={bisher} gesamt={sehen.punkte} neu={p.w} />}
+      {sehen.protokoll && <Protokoll punkte={bisher} neu={p.w} />}
+      <div className="lek-stapel" aria-live="polite" ref={erklaert}>
         <p><b><Text>{`~${p.w}~`}</Text>: {p.titel}.</b> <Text>{p.text}</Text></p>
         <Beleg beleg={hilfe && p.leicht ? p.leicht : p.b} />
       </div>

@@ -16,6 +16,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { resolve, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import '../server/env.js' // WORTPROFIL_DB/BELEGE_DB, vor allem anderen
 import logger from '../server/logger.js'
 import { getCorpusData, fmtBytes } from '../server/course/beamer/corpus.js'
 import { buildDeckHtml } from '../server/course/beamer/strecken.js'

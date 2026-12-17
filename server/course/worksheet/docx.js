@@ -218,6 +218,17 @@ function renderDatablick(b) {
   return out
 }
 
+/** extraHtml (Beispielsätze, Belege) als Absätze: eine Zeile je <br>/<div>, <b>/.term bleibt fett. */
+function extraAbsaetze(html) {
+  if (!html) return []
+  const klartext = (s) => s.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+  return html.split(/<br\s*\/?>|<\/div>/).filter(z => klartext(z).trim()).map(zeile => new Paragraph({
+    spacing: { after: 60 },
+    children: zeile.split(/(<b>.*?<\/b>|<span class="term">.*?<\/span>)/).filter(t => klartext(t))
+      .map(t => new TextRun({ text: klartext(t), font: FONT, bold: /^<(b|span)/.test(t) })),
+  }))
+}
+
 function renderTaskItem(item, i) {
   const out = [new Paragraph({
     spacing: { before: 160, after: 40 },
@@ -236,6 +247,7 @@ function renderTaskItem(item, i) {
       ]),
     }))
   }
+  out.push(...extraAbsaetze(item.extraHtml))
   if ((item.fields ?? []).length) {
     out.push(new Paragraph({
       spacing: { after: 60 },

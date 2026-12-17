@@ -46,7 +46,8 @@ const STATIONS = {
   },
 }
 
-const mentionsLogDice = (obj) => /logDice/i.test(JSON.stringify(obj))
+// {{logDice:1.lemma}} ist nur der Verweis auf das festeste Wort; angezeigt wird das Wort
+const mentionsLogDice = (obj) => /logDice/i.test(JSON.stringify(obj).replace(/\{\{logDice:\w+\.lemma\}\}/g, ''))
 
 describe.each(Object.entries(STATIONS))('Station %s – Content (Engine-Spec + Differenzierung)', (sid, { mod, num, expect: expectedFormats }) => {
   const items = mod.tasks

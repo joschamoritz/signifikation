@@ -12,7 +12,7 @@
  * bei jedem Durchgang (logik.js › mische). Aufgabentexte dürfen sich deshalb nie
  * auf eine Position beziehen („die zweite Antwort“, „Liste C“).
  *   letzte: 1              Antwort bleibt am Ende („bei beiden …“)
- *   vorrat + ziehe         je Ziel ein Wortvorrat, daraus wird ausgelost
+ *   vorrat + ziehe         je Ziel ein Wortvorrat (zwei oder drei), daraus wird ausgelost
  *   listen (je Ziel eine)  bekommen ihren Buchstaben ausgelost; {0}, {1}, {2} in
  *                          `loesung` werden zum Buchstaben der Liste
  */
@@ -80,6 +80,7 @@ const APPLAUS = [['geben', 882, 1.27], ['groß', 706, 2.26], ['bekommen', 650, 3
 const SEHEN = {
   stichwort: '~Applaus~',
   artikel: 'der',
+  naechstes: 'Nächstes Adjektiv',
   einstieg: {
     SekI: 'Vier ~Adjektive~, die bei „Applaus“ stehen. **Weiter rechts** heißt: Das Paar kommt öfter vor. **Weiter oben** heißt: Die beiden Wörter gehören enger zusammen.',
     SekII: 'Vier ~Adjektive~ zu „Applaus“, zwei Fragen: **Wie oft** steht das Paar im Korpus (nach rechts)? **Wie fest** hängen die beiden Wörter aneinander (nach oben)?',

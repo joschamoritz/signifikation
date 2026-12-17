@@ -1,11 +1,12 @@
 // Prüft Inhalte und Logik der neuen Kursstationen zusammen: Jede Aufgabe muss in
 // jeder ausgelosten Fassung lösbar sein, und die Lösung darf kein Schema haben.
 import { describe, expect, it } from 'vitest'
-import { LEKTIONEN, LEKTION_STUFEN, aufgabenZeilen, getLektion } from '../../../../server/course/lektion/index.js'
+import { LEKTIONEN, aufgabenZeilen, getLektion, stufenVon } from '../../../../server/course/lektion/index.js'
 import {
-  antworte, fertigAus, gehe, hatSchema, leer, mische, neuerLauf, pruefe, pruefeLauf, rangliste, setzePunkt, wiederhole, zuSchritt,
+  antworte, fertigAus, gehe, hatSchema, leer, mische, neuerLauf, pruefe, pruefeLauf, pruefeVerb, rangliste, schritteVon, setzePunkt, wiederhole, zuSchritt,
 } from './logik'
 import { erklaerung } from './Bausteine'
+import { BILD_NAMEN } from './Bilder'
 
 // Wiederholbarer Zufall (mulberry32), damit ein Fehlschlag nachstellbar bleibt.
 function zufallAus(saat) {
@@ -18,7 +19,7 @@ function zufallAus(saat) {
   }
 }
 const DURCHGAENGE = 300
-const ALLE = LEKTIONEN.flatMap((l) => LEKTION_STUFEN.flatMap((s) => l.aufgaben[s].map((x) => [x.id, x])))
+const ALLE = LEKTIONEN.flatMap((l) => stufenVon(l).flatMap((s) => l.aufgaben[s].map((x) => [x.id, x])))
 const durchgaenge = (x) => Array.from({ length: DURCHGAENGE }, (_, i) => mische(x, zufallAus(i + 1)))
 
 /** Musterlösung eines Durchgangs, abgeleitet aus den Inhalten. */
@@ -30,7 +31,10 @@ function loesung(x) {
     }
     case 'zuordnen': return x.paare.map(([, ziel]) => ziel)
     case 'karte': return x.einer ? x.ziel.slice(0, 1) : x.ziel
+    case 'finden': return x.saetze.flatMap((s, i) => (s.falsch ? [i] : []))
     case 'setzen': return { o: Object.fromEntries(x.setz.map((p) => [p.w, { f: p.f, d: p.d }])), w: x.setz[0].w }
+    case 'ersetzen': return x.saetze.map(([, , , , gut]) => gut[0][0])
+    case 'bauen': return x.saetze.map((s) => s.teile.map((t) => s.karten.indexOf(t)))
     case 'rechnen': return String(x.wert.toFixed(1)).replace('.', ',')
     case 'regler': return { r: 5, lw: 5, qz: 7, text: x.muster }
     default: return { text: x.muster }
@@ -68,12 +72,130 @@ describe('Aufgaben der neuen Kursstationen', () => {
     expect(ids.every((id) => /^[A-Za-z0-9-]{1,96}$/.test(id))).toBe(true)
   })
 
+  it('jede Station hat je Stufe Einstieg, Zusatz, Merksatz und Quelle', () => {
+    for (const { station } of LEKTIONEN.filter((l) => l.sehen)) {
+      for (const stufe of ['SekI', 'SekII', 'LK']) {
+        const l = getLektion(station.id, stufe)
+        for (const text of [l.sehen.einstieg, l.sehen.zusatz, l.sehen.naechstes, l.merksatz, l.quelle]) expect(text).toEqual(expect.any(String))
+        expect([l.sehen.karte, l.sehen.skala, l.sehen.bauplan, l.sehen.anteile, l.sehen.protokoll].filter(Boolean)).toHaveLength(1)
+      }
+    }
+  })
+
   it('jedes mit ~ markierte Wort hat eine Erklärung', () => {
     for (const l of LEKTIONEN) {
       const worte = [...JSON.stringify([l.aufgaben, l.sehen]).matchAll(/~([^~"]+)~/g)].map((m) => m[1])
       expect(worte.length).toBeGreaterThan(0)
       expect(worte.filter((w) => !erklaerung(l.glossar, w))).toEqual([])
     }
+  })
+})
+
+describe('Einstieg „Erste Wortpaare“', () => {
+  const l = getLektion('erste-wortpaare', 'DaZ')
+  const { aufgaben } = l
+
+  it('hat nur die Stufe DaZ, die anderen Stationen haben sie nicht', () => {
+    expect(getLektion('erste-wortpaare', 'SekI')).toBeNull()
+    expect(getLektion('wortpaare', 'DaZ')).toBeNull()
+    expect([l.sehen, l.merksatz.length > 0, l.quelle.length > 0]).toEqual([null, true, true])
+  })
+
+  it('zeigt zwölf verschiedene Paare in drei Runden, jedes mit einem Bild', () => {
+    const runden = aufgaben.filter((x) => x.zeigen)
+    expect(schritteVon(aufgaben)).toEqual(runden.map((x) => x.schritt))
+    const paare = runden.flatMap((x) => x.zeigen.paare)
+    expect(new Set(paare.map(([bild]) => bild)).size).toBe(12)
+    expect([...BILD_NAMEN].sort()).toEqual(paare.map(([bild]) => bild).sort())
+    for (const x of aufgaben) for (const bild of [...(x.alle ?? []).map((z) => z[2]), ...(x.bilder ?? []).map((z) => z[0])]) expect(BILD_NAMEN).toContain(bild)
+  })
+
+  it('jede Runde beginnt mit den Bildern und endet mit einem eigenen Text', () => {
+    const lauf = neuerLauf(aufgaben)
+    expect(lauf.folge.slice(0, 2)).toEqual([{ id: 'zeigen', zu: aufgaben[0].id }, { id: aufgaben[0].id }])
+    for (const s of schritteVon(aufgaben)) {
+      const da = zuSchritt(lauf, aufgaben, s)
+      expect(da.folge[da.pos].id).toBe('zeigen')
+      expect(aufgaben.filter((x) => x.schritt === s).at(-1).typ).toBe('text')
+    }
+    // Wer die erste Runde geschafft hat, steigt bei den Bildern der zweiten ein.
+    const weiter = neuerLauf(aufgaben, Object.fromEntries(aufgaben.slice(0, 3).map((x) => [x.id, 'gelöst'])))
+    expect(weiter.folge[weiter.pos]).toEqual({ id: 'zeigen', zu: aufgaben[3].id })
+  })
+
+  it.each(aufgaben.filter((x) => x.typ === 'bauen').map((x) => [x.id, x]))('%s: Teile liegen nie schon richtig, falsche Folgen fallen auf', (_, aufgabe) => {
+    for (const x of durchgaenge(aufgabe)) {
+      expect(x.saetze).toHaveLength(aufgabe.ziehe)
+      for (const s of x.saetze) expect(s.karten).not.toEqual(s.teile)
+      const eins = [loesung(x)[0], x.saetze[1].karten.map((_k, i) => i)]
+      expect(pruefe(x, eins).hinweis).toContain('1 von 2 stimmt')
+      expect(leer(x, [eins[0]])).toBe(true)
+      expect(leer(x, [eins[0], eins[1].slice(1)])).toBe(true)
+    }
+  })
+})
+
+describe('Nachschlagen und Ersetzen', () => {
+  const { nachschlagen: werk } = getLektion('werkstatt', 'SekI')
+  const ersetzen = ALLE.filter(([, x]) => x.typ === 'ersetzen')
+
+  it('jedes aufschlagbare Nomen hat Verben mit Zahlen, Beleg und Quelle', () => {
+    const gebraucht = ALLE.flatMap(([, x]) => [...(x.nachschlagen?.nomen ?? []), ...(x.typ === 'ersetzen' ? x.saetze.map((s) => s[3]) : [])])
+    expect(new Set(gebraucht)).toEqual(new Set(Object.keys(werk.nomen)))
+    for (const { verben } of Object.values(werk.nomen)) {
+      for (const [verb, belege, logDice, jeSorte, satz, quelle] of verben) {
+        expect([belege > 0, logDice > 0, jeSorte.length], verb).toEqual([true, true, werk.textsorten.length])
+        expect(satz.split('**').length, satz).toBeGreaterThanOrEqual(3)
+        expect(quelle).toMatch(/^(Deutscher Bundestag|Wortschatz-Korpus)/)
+      }
+      const zahlen = verben.map((v) => v[1])
+      expect(zahlen).toEqual([...zahlen].sort((p, q) => q - p))
+    }
+  })
+
+  it.each(ersetzen)('%s: zu jedem Verb im Nachschlagewerk hat jeder Satz ein eigenes Urteil', (_, x) => {
+    for (const s of x.saetze) {
+      for (const [verb] of werk.nomen[s[3]].verben) {
+        const u = pruefeVerb(s, verb)
+        expect(u.ok || u.form || !u.hinweis.startsWith('Ob „'), `${s[3]}: ${verb}`).toBeTruthy()
+      }
+      // Das durchgestrichene Verb darf nicht selbst als Lösung gelten.
+      expect(pruefeVerb(s, s[1]).ok, s[0]).toBeUndefined()
+    }
+  })
+
+  it.each(ersetzen)('%s: zieht eine Auswahl in der Reihenfolge der Geschichte', (_, x) => {
+    const lagen = durchgaenge(x).map((y) => y.saetze.map((s) => x.saetze.indexOf(s)))
+    expect(lagen.every((l) => l.length === x.ziehe && l.every((n, i) => !i || n > l[i - 1]))).toBe(true)
+    expect(new Set(lagen.flat()).size).toBe(x.saetze.length)
+  })
+
+  it('nimmt andere Schreibweisen an, unterscheidet Form, Sinn und Unbekanntes', () => {
+    const x = ersetzen[0][1]
+    const kritik = x.saetze.find((s) => s[3] === 'Kritik')
+    for (const w of ['geübt', ' Geübt. ', 'geuebt', 'Kritik geäußert']) expect(pruefeVerb(kritik, w)).toEqual({ ok: true })
+    expect(pruefeVerb(kritik, 'üben').form).toContain('gutes Verb')
+    expect(pruefeVerb(kritik, 'geerntet').hinweis).toContain('wird kritisiert')
+    expect(pruefeVerb(kritik, 'geflogen').hinweis).toContain('kann die App nicht sagen')
+    for (const w of ['gesagt', 'gemacht']) expect(pruefeVerb(kritik, w).hinweis).toContain('im Nachschlagewerk nicht')
+    expect(pruefeVerb(kritik, '?!').hinweis).toBeTruthy()
+    const eins = { ...x, saetze: [kritik, x.saetze.find((s) => s[3] === 'Fehler')] }
+    expect(pruefe(eins, ['üben', 'gemacht'])).toHaveProperty('teil')
+    expect(pruefe(eins, ['geerntet', 'gemacht']).hinweis).toContain('1 von 2 stimmt')
+  })
+})
+
+describe('Auszeichnung in den Texten', () => {
+  const texte = (o) => (typeof o === 'string' ? [o] : o && typeof o === 'object' ? Object.values(o).flatMap(texte) : [])
+
+  it('~Wort~ steht nie in **fett**, sonst bliebe das Zeichen sichtbar', () => {
+    for (const t of LEKTIONEN.flatMap((l) => texte([l.aufgaben, l.sehen, l.merksatz]))) {
+      for (const fett of t.split('**').filter((_, i) => i % 2)) expect(fett, t).not.toContain('~')
+    }
+  })
+
+  it('in antippbaren Antworten gibt es keine Erklärwörter: Tippen hieße sonst zweierlei', () => {
+    for (const [id, x] of ALLE) for (const o of x.opt ?? []) expect(o.t, id).not.toContain('~')
   })
 })
 
@@ -95,6 +217,26 @@ describe('Lösungen ohne Schema', () => {
     const anzahl = durchgaenge(aufgabe).map((x) => x.paare.filter(([, ziel]) => ziel === 0).length)
     expect(new Set(anzahl).size).toBe(3)
     expect(durchgaenge(aufgabe).every((x) => x.paare.length === aufgabe.ziehe)).toBe(true)
+  })
+
+  it.each(ALLE.filter(([, x]) => x.typ === 'finden'))('%s: schiefe Verben wechseln, jedes Verb steht mal so, mal so', (_, aufgabe) => {
+    const lagen = durchgaenge(aufgabe).map((x) => x.saetze.map((s) => Number(s.falsch)))
+    expect(lagen.filter(hatSchema)).toEqual([])
+    expect(new Set(lagen.map((l) => l.reduce((s, n) => s + n))).size).toBeGreaterThan(1)
+    aufgabe.saetze.forEach(([, gut, schlecht], i) => {
+      const anteil = lagen.filter((l) => l[i]).length / lagen.length
+      expect(anteil).toBeGreaterThan(0.25)
+      expect(anteil).toBeLessThan(0.75)
+      expect(schlecht).not.toBe(gut)
+    })
+  })
+
+  it('finden: meldet ein zu Unrecht angetipptes Verb und zählt, was noch fehlt', () => {
+    const x = mische(ALLE.find(([, y]) => y.typ === 'finden')[1], zufallAus(1))
+    const richtig = loesung(x)
+    const passend = x.saetze.findIndex((s) => !s.falsch)
+    expect(pruefe(x, [...richtig, passend]).hinweis).toContain(`„${x.saetze[passend].paar}“ ist ein übliches Paar`)
+    expect(pruefe(x, richtig.slice(1)).teil).toMatch(/fehl(t|en) noch/)
   })
 
   it.each(ALLE.filter(([, x]) => x.typ === 'wahl' && !x.mehr))('%s: die richtige Antwort steht nicht immer am selben Platz', (_, aufgabe) => {

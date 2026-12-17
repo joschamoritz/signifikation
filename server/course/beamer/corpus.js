@@ -3,13 +3,14 @@
  *
  * Live-Werte für die Beamer-Strecken aus wortprofil.db (NICHT hartcodiert).
  *
- * Zieht für ein Anker-Lemma die stärksten Adjektiv-Attribute (Relation ATTR,
- * ORDER BY logDice DESC) und leitet daraus ab:
- *   - spektrum: das typischste Kollokat (Hook „blondes Haar“)
+ * Zieht für ein Anker-Lemma die Adjektiv-Attribute in der Rangfolge des Spiels
+ * (relationRangfolge, häufig × fest) und leitet daraus ab:
+ *   - spektrum: das am festesten gebundene Adjektiv (Hook „blondes Haar“)
+ *   - haeufig:  das häufigste Adjektiv daneben („langes Haar“)
  *   - logdice:  strong/mid/weak + 0–14-Skala (alle logDice-Zahlen live)
  *   - daten:    reale DB-Größe + eine echte Top-Verbindung als Ergebnis-Beleg
  *
- * Bewusst lemmatisiert: queryRelation liefert Grundformen (`blond`), keine
+ * Bewusst lemmatisiert: relationRangfolge liefert Grundformen (`blond`), keine
  * Flexionsformen. Für natürlich lesbare Phrasen flektieren wir attributiv
  * (starke Deklination, Nom. Sg.) über eine kleine Genus-Tabelle für die
  * kuratierten Anker; bei unbekanntem Genus fällt die Anzeige auf „adj · Lemma“.
@@ -21,7 +22,7 @@
 import { statSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { queryRelation } from '../../wortprofil.js'
+import { relationRangfolge } from '../../wortprofil.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const DB_PATH = process.env.WORTPROFIL_DB
@@ -68,10 +69,10 @@ function pick(row, lemma) {
 /**
  * Liest alle Live-Werte für ein Anker-Lemma.
  * @param {string} lemma   Anker-Substantiv (Default „Haar“)
- * @returns {{ lemma, ok, strong, mid, weak, scale, db }}
+ * @returns {{ lemma, ok, strong, haeufig, mid, weak, scale, db }}
  */
 export function getCorpusData(lemma = 'Haar') {
-  const rows = queryRelation(lemma, 'Substantiv', 'ATTR', 30, 5, 0)
+  const rows = relationRangfolge(lemma, 'Substantiv', 'ATTR', { plaetze: 30 })
     .filter(r => !/\s/.test(r.lemma))           // nur Einzelwörter
     .map(r => ({ adj: r.lemma, logDice: Number(r.logDice), frequency: Number(r.frequency) }))
 
@@ -81,10 +82,12 @@ export function getCorpusData(lemma = 'Haar') {
     return { lemma, ok: false, db }
   }
 
-  // logDice-absteigend (queryRelation liefert das bereits) → Extreme + Mitte.
+  // logDice-absteigend → festestes, lockerstes und mittleres Adjektiv
   const sorted = [...rows].sort((a, b) => b.logDice - a.logDice)
   const strong = sorted[0]
   const weak = sorted[sorted.length - 1]
+  // Häufigstes Adjektiv; ist es zugleich das festeste, das zweithäufigste
+  const haeufig = [...rows].sort((a, b) => b.frequency - a.frequency).find(r => r !== strong)
   // mid = das Kollokat, dessen logDice dem Mittelwert strong/weak am nächsten
   // liegt → drei sichtbar getrennte Punkte auf der 0–14-Skala (kein Überlappen).
   const target = (strong.logDice + weak.logDice) / 2
@@ -102,13 +105,14 @@ export function getCorpusData(lemma = 'Haar') {
     ok: true,
     db,
     strong: S,
+    haeufig: pick(haeufig, lemma),
     mid: M,
     weak: W,
-    // Skala schwach → erkennbar → typisch
+    // Skala locker → mittel → fest
     scale: [
-      { ...W, qual: 'schwach' },
-      { ...M, qual: 'erkennbar' },
-      { ...S, qual: 'typisch' },
+      { ...W, qual: 'locker' },
+      { ...M, qual: 'mittel' },
+      { ...S, qual: 'fest' },
     ],
   }
 }

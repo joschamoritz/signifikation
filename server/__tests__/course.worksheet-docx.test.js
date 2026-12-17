@@ -15,6 +15,7 @@ import worksheet1 from '../course/worksheet/station-1.js'
 import worksheet2 from '../course/worksheet/station-2.js'
 import worksheet3 from '../course/worksheet/station-3.js'
 import worksheet4 from '../course/worksheet/station-4.js'
+import worksheet5 from '../course/worksheet/station-5.js'
 
 async function docxText(doc) {
   const buffer = await Packer.toBuffer(doc)
@@ -65,6 +66,15 @@ describe('Arbeitsblatt DOCX – Blocktypen der übrigen Stationen', () => {
   it('Pipeline-Block (Station ④)', async () => {
     const xml = await docxText(renderWorksheetDocx(worksheet4, 'SekI'))
     expect(xml).toMatch(/Kookkurrenz|Grundform/)
+  })
+})
+
+describe('Arbeitsblatt DOCX – Beispielsätze zur Aufgabe', () => {
+  it('enthält die Belege, nach denen die Aufgabe fragt, samt Quelle', async () => {
+    const xml = await docxText(renderWorksheetDocx(worksheet5, 'DaZ'))
+    expect(xml).toMatch(/Ich stelle gern/)
+    expect(xml).toMatch(/Plenarprotokoll 19\/151/)
+    expect(xml).not.toMatch(/&lt;(b|div)|nbsp/)
   })
 })
 

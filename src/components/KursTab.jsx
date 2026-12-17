@@ -7,7 +7,8 @@ import { useActiveSnapCard } from '../hooks/useActiveSnapCard'
 import { useSnapCardNav } from '../hooks/useSnapCardNav'
 import { useScrollPersist } from '../hooks/useScrollPersist'
 import { useSwipeHint } from '../hooks/useSwipeHint'
-import StationDetail, { LoginNotice } from './course/StationDetail'
+import LoginNotice from './course/LoginNotice'
+import Material from './course/Material'
 import Lektion, { lektionsStufe } from './course/lektion/Lektion'
 import { useCourseStation, openCourseStation, closeCourseStation } from './course/courseRouting'
 import { useGlobalNiveau } from './course/useGlobalNiveau'
@@ -16,84 +17,127 @@ import { apiGet } from '../api/client'
 import { API } from '../config'
 import '../styles/course.css'
 
-// Lernpfad-Stationen laut Kurs-Tab-IA.md (Ebene 1). `apiId` mappt auf die
-// course_stations-Zeile (Backend-Inhalt). Die Stationen ①–⑤ haben seit AP10
-// interaktiven Content und öffnen die Detailansicht; Druckmaterial für ②–⑤
-// folgt (AP20), die „Üben“-Aufgaben sind aber vollständig.
-// Exportiert für den Konsistenz-Test (K3): die Reihenfolge hier bestimmt die
-// "Weiter zur nächsten Station"-Sprünge (NextStationCta in StationDetail.jsx),
-// der dort angezeigte Glyph kommt aber aus dem Server-order_no. Beide Quellen
-// müssen übereinstimmen — s. KursTab.orderConsistency.test.js.
+// Der Lernpfad: fünf Stationen in der Bauart Sehen, Entdecken, Üben, Anwenden
+// (Lektion.jsx). `apiId` ist die Zeile in course_stations. Die Nummer steht nur
+// hier: order_no in der Datenbank zählt weiter 6 bis 10, weil ausgelieferte
+// App-Versionen ihre Ziffer von dort nehmen und 1 bis 5 den archivierten Stationen
+// s1 bis s5 gehört (StationDetail.jsx).
+//
+// Davor steht mit der Stufe DaZ der Einstieg, dahinter immer das Material.
 export const KURS_MODULES = [
   {
-    id: 'wortpartner',
-    apiId: 's1',
+    id: 'wortpaare',
+    apiId: 'wortpaare',
     glyph: '①',
-    marginalia: 'KOLLO.',
-    title: 'Wortpartner',
-    ipa: '[ˈvɔʁtˌpaʁtnɐ]',
+    marginalia: 'LEX.',
+    title: 'Wortpaare',
+    ipa: '[ˈvɔʁtˌpaːʁə]',
     category: 'Lexikologie',
-    definition: 'Für ein Wort die typischen Wortpartner schätzen, häufige von typischen Verbindungen trennen und am Korpus prüfen.',
+    definition: 'Welche Wörter gehören zusammen? Freie Verbindungen, feste Paare und Redewendungen unterscheiden und beim Schreiben das übliche Wort treffen.',
   },
   {
-    id: 'funktion',
-    apiId: 's2',
+    id: 'bauplaene',
+    apiId: 'bauplaene',
     glyph: '②',
     marginalia: 'SYNT.',
-    title: 'Wortfunktionen',
-    ipa: '[ˈvɔʁtfʊŋkˌtsi̯oːnən]',
+    title: 'Baupläne',
+    ipa: '[ˈbaʊ̯ˌplɛːnə]',
     category: 'Syntax',
-    definition: 'Subjekt, Objekt und Prädikativ verstehen – Wörter über ihre Funktion im Satz erkennen.',
+    definition: 'Wie sind die Paare gebaut? Subjekt, Objekt und Attribut mit Proben bestimmen und sehen, warum dasselbe Nomen zwei Verben braucht.',
   },
   {
-    id: 'dependenz',
-    apiId: 's3',
-    glyph: '③',
-    marginalia: 'DEP.',
-    title: 'Abhängigkeiten',
-    ipa: '[apˈhɛŋɪçkaɪtn̩]',
-    category: 'Syntax',
-    definition: 'Grammatische Abhängigkeiten lesen: welche Wörter regieren welche – Dependenzen im Satz erkennen.',
-  },
-  {
-    id: 'korpus',
-    apiId: 's4',
-    glyph: '④',
-    marginalia: 'TEOR.',
-    title: 'Annotation',
-    ipa: '[anotaˈtsi̯oːn]',
-    category: 'Theorie',
-    definition: 'Wie entstehen Textkorpora? Repräsentativität, automatische Annotation und die Grenzen der Methode.',
-  },
-  {
-    id: 'recherche',
-    apiId: 's5',
-    glyph: '⑤',
-    marginalia: 'ANWND.',
-    title: 'Korpusbelege',
-    ipa: '[ˈkɔʁpʊsbəˌleːɡə]',
-    category: 'Anwendung',
-    definition: 'Eigene Fragestellung in einem kleinen Beispielkorpus – eine Behauptung am echten Beleg prüfen.',
-  },
-  {
-    // Erste Station in der neuen Bauart (Sehen, Entdecken, Üben, Anwenden).
-    // Steht am Ende, solange die übrigen nicht umgebaut sind: Arbeitsblätter und
-    // ausgelieferte App-Versionen nennen die Nummern ① bis ⑤.
     id: 'haeufig-und-fest',
     apiId: 'haeufig-und-fest',
-    lektion: true,
-    glyph: '⑥',
+    glyph: '③',
     marginalia: 'KORP.',
     title: 'Häufig und fest',
     ipa: '[ˈhɔɪ̯fɪç ʊnt ˈfɛst]',
     category: 'Korpus',
     definition: 'Was macht ein Paar stark? Auf einer Karte ablesen, wie oft zwei Wörter zusammenstehen und wie eng sie zusammengehören.',
   },
+  {
+    id: 'im-korpus',
+    apiId: 'im-korpus',
+    glyph: '④',
+    marginalia: 'KORP.',
+    title: 'Im Korpus',
+    ipa: '[ɪm ˈkɔʁpʊs]',
+    category: 'Korpus',
+    definition: 'Woher wissen wir das? Sehen, aus welchen Texten die Zahlen kommen, was die Suche übersieht und was ein Korpus nicht zeigen kann.',
+  },
+  {
+    id: 'werkstatt',
+    apiId: 'werkstatt',
+    glyph: '⑤',
+    marginalia: 'WERK.',
+    title: 'Werkstatt',
+    ipa: '[ˈvɛʁkʃtat]',
+    category: 'Recherche',
+    definition: 'Was finde ich selbst heraus? Verben nachschlagen und Texte verbessern, Vermutungen prüfen und eine eigene kleine Untersuchung schreiben.',
+  },
 ]
 
-function KursTab({ gesamtausgabe = false, loggedIn = false, onNavigateToKonto }) {
+/** Einstieg für alle, die gerade erst Deutsch lernen. Er hat nur die Stufe DaZ. */
+export const EINSTIEG = {
+  id: 'erste-wortpaare',
+  apiId: 'erste-wortpaare',
+  art: 'Einstieg',
+  stufe: 'DaZ',
+  glyph: 'Aa',
+  marginalia: 'DAZ.',
+  title: 'Erste Wortpaare',
+  ipa: '[ˈeːɐ̯stə ˈvɔʁtˌpaːʁə]',
+  category: 'Alltag',
+  definition: 'Zwölf Wortpaare für jeden Tag, mit Bildern: Zähne putzen, Pause machen, Platz nehmen. Ansehen, üben und einen eigenen Satz schreiben.',
+}
+
+const MATERIAL = {
+  id: 'material',
+  art: 'Material',
+  glyph: '¶',
+  marginalia: 'MAT.',
+  title: 'Arbeitsblätter',
+  ipa: '[ˈaʁbaɪ̯t͡sˌblɛtɐ]',
+  category: 'Unterricht',
+  definition: 'Fünf Themen zum Ausdrucken, mit Lösungen, Unterrichtsentwürfen und Folien. Die Blätter sind aus der ersten Fassung des Kurses und üben dieselben Inhalte.',
+}
+
+const ohneEinstieg = [...KURS_MODULES, MATERIAL]
+const mitEinstieg = [EINSTIEG, ...ohneEinstieg]
+
+function KursTab({ loggedIn = false, gesamtausgabe = false, onNavigateToKonto }) {
+  const stationId = useCourseStation()
+  const station = mitEinstieg.find((m) => m.id === stationId)
+  // Alte Links auf archivierte Stationen (#kurs/s1) führen zur Übersicht.
+  useEffect(() => { if (stationId && !station) closeCourseStation() }, [stationId, station])
+  const [niveau, setNiveau] = useGlobalNiveau()
+
+  // Ebene 2: Station-Detail, sobald ein Stations-Hash gesetzt ist.
+  if (station === MATERIAL) {
+    return <Material niveau={niveau} onNiveau={setNiveau} gesamtausgabe={gesamtausgabe} onBack={closeCourseStation} onNavigateToKonto={onNavigateToKonto} />
+  }
+  if (station) {
+    return (
+      <Lektion
+        stationId={stationId}
+        glyph={station.art ? null : station.glyph}
+        niveau={station.stufe ?? niveau}
+        stufe={station.stufe}
+        onBack={closeCourseStation}
+        loginHinweis={<LoginNotice onNavigateToKonto={onNavigateToKonto} />}
+      />
+    )
+  }
+
+  return <Uebersicht loggedIn={loggedIn} gesamtausgabe={gesamtausgabe} niveau={niveau} setNiveau={setNiveau} />
+}
+
+// Eigene Komponente, damit Kartenbeobachter und Scrollposition nach dem Schließen
+// einer Station an der neu aufgebauten Liste hängen.
+function Uebersicht({ loggedIn, gesamtausgabe, niveau, setNiveau }) {
+  const eintraege = niveau === 'DaZ' ? mitEinstieg : ohneEinstieg
   const entriesRef = useRef(null)
-  const activeCard = useActiveSnapCard(entriesRef)
+  const activeCard = useActiveSnapCard(entriesRef, eintraege.length)
   const { scrollToCard, handleSnapKeyDown } = useSnapCardNav(entriesRef, activeCard)
   useScrollPersist(entriesRef, 'kurs')
   const { show: showSwipeHint, fade: swipeHintFade, onInteract: handleEntriesScroll } = useSwipeHint('kurs')
@@ -102,8 +146,18 @@ function KursTab({ gesamtausgabe = false, loggedIn = false, onNavigateToKonto })
   const [desktopInfoOpen, setDesktopInfoOpen] = useState(false)
   const [sheetOpen, setSheetOpen] = useState(false)
 
-  const stationId = useCourseStation()
-  const [niveau, setNiveau] = useGlobalNiveau()
+  const status = (mod, prog) => {
+    if (mod === MATERIAL) return gesamtausgabe ? 'Freigeschaltet.' : 'Teil der Gesamtausgabe.'
+    if (!loggedIn) return 'Üben kostenlos mit Konto.'
+    if (!summaryReady) return 'Lädt …'
+    return prog ? `${prog.done}/${prog.total} geschafft` : 'Bereit.'
+  }
+
+  // Wer DaZ wählt, soll den Einstieg sehen, der dann vorn dazukommt.
+  const waehleNiveau = (neu) => {
+    setNiveau(neu)
+    if (neu === 'DaZ' && niveau !== 'DaZ') requestAnimationFrame(() => entriesRef.current?.scrollTo?.(0, 0))
+  }
 
   // Stations-Fortschritt (gelöst/gesamt je Niveau) für die Übersicht. Üben ist
   // frei → für jeden eingeloggten Nutzer laden; best effort (optional).
@@ -113,10 +167,6 @@ function KursTab({ gesamtausgabe = false, loggedIn = false, onNavigateToKonto })
   const [summaryReady, setSummaryReady] = useState(false)
   useEffect(() => {
     if (!loggedIn) { setSummary([]); setSummaryReady(true); return undefined }
-    // Die Übersicht ist nur bei geschlossener Station sichtbar. Während eine
-    // Station offen ist, nicht laden — beim Zurückkehren (stationId → null)
-    // feuert der Effekt erneut und holt den aktualisierten Fortschritt.
-    if (stationId) return undefined
     let cancelled = false
     const controller = new AbortController()
     setSummaryReady(false)
@@ -128,52 +178,12 @@ function KursTab({ gesamtausgabe = false, loggedIn = false, onNavigateToKonto })
       finally { if (!cancelled) setSummaryReady(true) }
     })()
     return () => { cancelled = true; controller.abort() }
-  }, [loggedIn, stationId])
+  }, [loggedIn])
 
   const progressFor = useCallback(
-    (mod) => {
-      const stufe = mod.lektion ? lektionsStufe(niveau) : niveau
-      return summary.find((s) => s.stationId === mod.apiId && s.level === stufe) ?? null
-    },
-    [summary, niveau],
+    (apiId, stufe) => (loggedIn && summary.find((s) => s.stationId === apiId && s.level === stufe && s.attempted > 0 && s.total > 0)) || null,
+    [loggedIn, summary],
   )
-
-  // Üben ist frei, aber Login nötig (Fortschritt/Sperre ans Konto gebunden).
-  // Bewusst IMMER die Station öffnen, auch ohne Login: die Stations-Detailseite
-  // fängt den 401 selbst ab und zeigt den erklärenden Login-Hinweis (LoginNotice)
-  // — damit sieht ein nicht eingeloggter Nutzer denselben Screen, egal ob er über
-  // diese Liste oder per Deep-Link einsteigt (vorher: hier ein kommentarloser
-  // Direktsprung ins Konto-Tab, per Deep-Link aber die Erklärung).
-  const openStation = useCallback((mod) => {
-    if (!mod.apiId) return
-    openCourseStation(mod.apiId)
-  }, [])
-
-  // Ebene 2: Station-Detail, sobald ein Stations-Hash gesetzt ist.
-  if (stationId) {
-    // Folgestation im Lernpfad (für den Abschluss-Sprung jeder Station).
-    const idx = KURS_MODULES.findIndex((m) => m.apiId === stationId)
-    const next = idx >= 0 ? KURS_MODULES[idx + 1] : null
-    if (KURS_MODULES[idx]?.lektion) {
-      return (
-        <Lektion
-          stationId={stationId}
-          niveau={niveau}
-          onBack={closeCourseStation}
-          loginHinweis={<LoginNotice onNavigateToKonto={onNavigateToKonto} />}
-        />
-      )
-    }
-    return (
-      <StationDetail
-        stationId={stationId}
-        gesamtausgabe={gesamtausgabe}
-        onBack={closeCourseStation}
-        onNavigateToKonto={onNavigateToKonto}
-        onOpenNextStation={next ? () => openCourseStation(next.apiId) : null}
-      />
-    )
-  }
 
   return (
     <div className="test-page kurs-tab">
@@ -182,9 +192,9 @@ function KursTab({ gesamtausgabe = false, loggedIn = false, onNavigateToKonto })
           extraRight={
             <NiveauSelect
               niveau={niveau}
-              onChange={setNiveau}
+              onChange={waehleNiveau}
               className="niveau-select--compact"
-              ariaLabel="Differenzierungsstufe wählen – gilt für Aufgaben und Material aller Stationen"
+              ariaLabel="Differenzierungsstufe wählen – gilt für alle Stationen"
             />
           }
         />
@@ -197,9 +207,9 @@ function KursTab({ gesamtausgabe = false, loggedIn = false, onNavigateToKonto })
           <div className="test-raster-end">
             <NiveauSelect
               niveau={niveau}
-              onChange={setNiveau}
+              onChange={waehleNiveau}
               className="niveau-select--folio"
-              ariaLabel="Differenzierungsstufe wählen – gilt für Aufgaben und Material aller Stationen"
+              ariaLabel="Differenzierungsstufe wählen – gilt für alle Stationen"
             />
           </div>
         </nav>
@@ -209,10 +219,10 @@ function KursTab({ gesamtausgabe = false, loggedIn = false, onNavigateToKonto })
         <main>
           <ol className="test-entries" aria-label="Kurs-Module" ref={entriesRef} onKeyDown={handleSnapKeyDown} onScroll={handleEntriesScroll}>
 
-            {KURS_MODULES.map((mod, idx) => {
+            {eintraege.map((mod, idx) => {
               const isFirst = idx === 0 // Schmuck-Initiale wie auf der Spielmodi-Startseite
-              const prog = loggedIn ? progressFor(mod) : null
-              const started = prog && prog.attempted > 0 && prog.total > 0
+              const istMaterial = mod === MATERIAL
+              const prog = istMaterial ? null : progressFor(mod.apiId, mod.stufe ?? lektionsStufe(niveau))
               return (
                 <li key={mod.id} className={`test-entry${isFirst ? ' test-drop-cap' : ''}`}>
                   <div className="test-entry-number" aria-hidden="true">
@@ -232,7 +242,7 @@ function KursTab({ gesamtausgabe = false, loggedIn = false, onNavigateToKonto })
                       <span className="test-ipa" aria-label={`Aussprache: ${mod.ipa}`}>{mod.ipa}</span>
                     </div>
                     <div className="test-entry-grammar" aria-hidden="true">
-                      <span className="test-pos">Station</span>
+                      <span className="test-pos">{mod.art ?? 'Station'}</span>
                       <span className="test-pos-rule" />
                       <span className="test-entry-category">{mod.category}</span>
                     </div>
@@ -240,20 +250,16 @@ function KursTab({ gesamtausgabe = false, loggedIn = false, onNavigateToKonto })
 
                     <div className="test-entry-footer">
                       <span className="test-status">
-                        {!loggedIn
-                          ? 'Üben kostenlos mit Konto.'
-                          : !summaryReady
-                            ? 'Lädt …'
-                            : started
-                              ? mod.lektion ? `${prog.done}/${prog.total} geschafft` : `${prog.solved}/${prog.total} gelöst`
-                              : 'Bereit.'}
+                        {status(mod, prog)}
                       </span>
+                      {/* Auch ohne Login öffnen: Die Station zeigt dann selbst den
+                          Anmelde-Hinweis, genau wie beim Einstieg per Link. */}
                       <button
                         type="button"
                         className="test-cta"
-                        onClick={() => openStation(mod)}
+                        onClick={() => openCourseStation(mod.id)}
                       >
-                        {!loggedIn ? 'Anmelden' : started ? 'Weiter' : 'Zur Aufgabe'}
+                        {istMaterial ? 'Ansehen' : !loggedIn ? 'Anmelden' : prog ? 'Weiter' : 'Zur Aufgabe'}
                         <span className="test-cta-arrow" aria-hidden="true">›</span>
                       </button>
                     </div>
@@ -289,11 +295,11 @@ function KursTab({ gesamtausgabe = false, loggedIn = false, onNavigateToKonto })
           {/* ── Vertikale Badge-Navigation (nur mobil) ───────── */}
           <nav className="snap-nav" aria-label="Kurs-Navigation">
             <div className="snap-nav-games">
-              {KURS_MODULES.map((mod, i) => (
+              {eintraege.map((mod, i) => (
                 <button
                   key={mod.id}
                   className={`snap-nav-btn${activeCard === i ? ' snap-nav-btn--active' : ''}`}
-                  aria-label={`Station ${i + 1}: ${mod.title}`}
+                  aria-label={`${mod.art ?? `Station ${KURS_MODULES.indexOf(mod) + 1}`}: ${mod.title}`}
                   aria-current={activeCard === i ? 'true' : undefined}
                   onClick={() => scrollToCard(i)}
                 >{mod.glyph}</button>

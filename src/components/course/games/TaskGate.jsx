@@ -2,7 +2,7 @@
 //
 // QA Station 1 (planning/Kurs-AP11-QA-Manuell Station 1.md, Abschluss) +
 // Nutzerentscheidung 2026-06-25: Eine kuratierte Aufgabe ist nach der Abgabe
-// GESPERRT (kein „Nochmal“) und nur über den Reset im Profil neu spielbar. Das
+// GESPERRT (kein „Nochmal“) und nur über den Reset auf der Kursseite (KursNote) neu spielbar. Das
 // Ergebnis (richtig/falsch/Selbstkontrolle) ist ans eingeloggte Konto gebunden.
 //
 // Zwei Sperr-Darstellungen:
@@ -15,7 +15,7 @@ import { useEffect, useState } from 'react'
 import TaskPlayer from './TaskPlayer'
 import { TaskHead } from './TaskShell'
 
-const LOCKED_NOTE = 'Gespeichert. Im Profil unter „Kurs-Fortschritt“ neu spielbar.'
+const LOCKED_NOTE = 'Gespeichert. Zum Wiederholen setzt du auf der Kursseite deinen Fortschritt zurück.'
 
 export default function TaskGate({ task, index, result = null, onResult, onChecked }) {
   // In dieser Sitzung selbst abgegeben → Aufgabe stehen lassen (Feedback
@@ -72,7 +72,7 @@ function LockedTask({ task, index, correct }) {
       <div className={`course-feedback ${statusClass}`} role="status">
         <p className="course-fb-status">{statusLabel}</p>
         <p className="course-fb-text">{note}</p>
-        <p className="course-task-locked-note">Im Profil unter „Kurs-Fortschritt“ neu spielbar.</p>
+        <p className="course-task-locked-note">Zum Wiederholen setzt du auf der Kursseite deinen Fortschritt zurück.</p>
       </div>
     </div>
   )

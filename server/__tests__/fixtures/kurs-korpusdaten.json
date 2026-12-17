@@ -1,0 +1,3917 @@
+{
+ "fetchBeleg [\"Beitrag\",\"leisten\",{\"relation\":\"~OBJA\"}]": {
+  "satz": "Fünf musikalische Gruppen, die ihren Beitrag zum großen Ganzen leisten wollen.",
+  "quelle": "Leipzig (deu_news) 2014 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY",
+  "positionen": {
+   "basis": 5,
+   "kollokator": 9
+  }
+ },
+ "fetchBeleg [\"Bestellung\",\"aufgeben\",{\"relation\":\"~OBJA\"}]": {
+  "satz": "Die Bestellung wurde von zwei Polizisten aufgegeben, die ein Bordell überwachen.",
+  "quelle": "Mafia, Pizza, Razzia. Wikipedia. https://de.wikipedia.org/wiki/Mafia%2C_Pizza%2C_Razzia · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0",
+  "positionen": {
+   "basis": 1,
+   "kollokator": 6
+  }
+ },
+ "fetchBeleg [\"Entscheidung\",\"treffen\",{\"relation\":\"~OBJA\"}]": {
+  "satz": "Wenn er wichtige Entscheidungen traf, hörte er auf die Stände des Landes.",
+  "quelle": "Schwedisches Reich. Wikipedia. https://de.wikipedia.org/wiki/Schwedisches_Reich · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0",
+  "positionen": {
+   "basis": 3,
+   "kollokator": 4
+  }
+ },
+ "fetchBeleg [\"Frage\",\"stellen\",{\"relation\":\"~OBJA\"}]": {
+  "satz": "Betroffene und Interessierte haben die Möglichkeit, Fragen zu stellen und miteinander zu diskutieren.",
+  "quelle": "Leipzig (deu_news) 2009 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY",
+  "positionen": {
+   "basis": 6,
+   "kollokator": 8
+  }
+ },
+ "fetchBeleg [\"Gespräch\",\"führen\",{\"relation\":\"~OBJA\"}]": {
+  "satz": "Außerdem habe die Gruppe politische Gespräche mit dem jüdischen Ehepaar Kahn geführt.",
+  "quelle": "Paul Sonntag (NS-Opfer). Wikipedia. https://de.wikipedia.org/wiki/Paul_Sonntag_%28NS-Opfer%29 · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0",
+  "positionen": {
+   "basis": 5,
+   "kollokator": 11
+  }
+ },
+ "fetchBeleg [\"Kritik\",\"scharf\",{\"relation\":\"ATTR\"}]": {
+  "satz": "Auch Barroso erntet in einem Kommentar des Chefredakteurs Roger Köppel scharfe Kritik.",
+  "quelle": "Leipzig (deu_newscrawl) 2018 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY",
+  "positionen": {
+   "basis": 11,
+   "kollokator": 10
+  }
+ },
+ "fetchBeleg [\"Rede\",\"halten\",{\"relation\":\"~OBJA\"}]": {
+  "satz": "Er wollte eine Rede für die Menschenrechte und gegen den Vietnamkrieg halten.",
+  "quelle": "Democratic National Convention 1968. Wikipedia. https://de.wikipedia.org/wiki/Democratic_National_Convention_1968 · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0",
+  "positionen": {
+   "basis": 3,
+   "kollokator": 11
+  }
+ },
+ "fetchBeleg [\"Regen\",\"strömend\",{\"relation\":\"ATTR\"}]": {
+  "satz": "Verzweifelt läuft Isabelle davon und sucht im strömenden Regen nach dem Grab.",
+  "quelle": "Der Seerosenteich. Wikipedia. https://de.wikipedia.org/wiki/Der_Seerosenteich · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0",
+  "positionen": {
+   "basis": 8,
+   "kollokator": 7
+  }
+ },
+ "fetchBelege [\"Applaus\",\"tosend\",{\"limit\":3,\"adjacent\":true}]": [
+  {
+   "satz": "In der Arena erwartet den Schneider tosender Applaus – und ein Löwe.",
+   "quelle": "Androklus und der Löwe (Film). Wikipedia. https://de.wikipedia.org/wiki/Androklus_und_der_L%C3%B6we_%28Film%29 · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  },
+  {
+   "satz": "Wir sind wieder da\", sind seine letzten Worte vor dem tosenden Applaus.",
+   "quelle": "Leipzig (deu_news) 2018 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY"
+  },
+  {
+   "satz": "Die Festoper \"Libuše\" wurde 1881 mit tosendem Applaus für den Komponisten aufgenommen.",
+   "quelle": "Bedřich Smetana. Wikipedia. https://de.wikipedia.org/wiki/Bed%C5%99ich_Smetana · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  }
+ ],
+ "fetchBelege [\"Entscheidung\",\"treffen\",{\"limit\":3,\"adjacent\":false}]": [
+  {
+   "satz": "Wenn er wichtige Entscheidungen traf, hörte er auf die Stände des Landes.",
+   "quelle": "Schwedisches Reich. Wikipedia. https://de.wikipedia.org/wiki/Schwedisches_Reich · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  },
+  {
+   "satz": "Er trifft deswegen die Entscheidung, ein Zimmer in Lizas Wohnung zu mieten.",
+   "quelle": "Liza, die Fuchsfee. Wikipedia. https://de.wikipedia.org/wiki/Liza%2C_die_Fuchsfee · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  },
+  {
+   "satz": "Am Ende musste diese Entscheidung individuell und von jedem selbst getroffen werden.",
+   "quelle": "Leipzig (deu_news) 2022 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY"
+  }
+ ],
+ "fetchBelege [\"Entscheidung\",\"vertrauen\",{\"limit\":3,\"adjacent\":false}]": [
+  {
+   "satz": "Das Osmanische Reich vertraute bei dieser Entscheidung auf die Stärke seiner Seestreitkräfte.",
+   "quelle": "Londoner Vertrag (1827). Wikipedia. https://de.wikipedia.org/wiki/Londoner_Vertrag_%281827%29 · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  },
+  {
+   "satz": "Menschen vertrauen oftmals auf ihr Bauchgefühl und treffen damit nicht nur gute Entscheidungen, sondern haben auch diverse Vorteile.",
+   "quelle": "Leipzig (deu_news) 2022 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY"
+  },
+  {
+   "satz": "Politiker und Unternehmer werden aber nicht abgestraft für unterlassene Reformen oder schlechte Entscheidungen, sondern für mangelndes Vertrauen und fehlende Glaubwürdigkeit.",
+   "quelle": "Leipzig (deu_news) 2005 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY"
+  }
+ ],
+ "fetchBelege [\"Fehler\",\"machen\",{\"limit\":4,\"adjacent\":false}]": [
+  {
+   "satz": "In 20 Jahren hat man Erfolge, aber es werden auch Fehler gemacht.",
+   "quelle": "Leipzig (deu_newscrawl) 2020 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY"
+  },
+  {
+   "satz": "Reshevsky machte im 18. Zug einen Fehler, den Euwe nicht ausnutzte.",
+   "quelle": "Schachweltmeisterschaft 1948. Wikipedia. https://de.wikipedia.org/wiki/Schachweltmeisterschaft_1948 · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  },
+  {
+   "satz": "Der so Gescholtene gibt gegenüber der FR zu, einen Fehler gemacht zu haben.",
+   "quelle": "Leipzig (deu_news) 2004 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY"
+  },
+  {
+   "satz": "Auch ihre große Emotionalität ließen sie häufig bei wichtigen Gelegenheiten taktische Fehler machen.",
+   "quelle": "Georgette Thiollière. Wikipedia. https://de.wikipedia.org/wiki/Georgette_Thiolli%C3%A8re · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  }
+ ],
+ "fetchBelege [\"Fehler\",\"schwerwiegend\",{\"limit\":3,\"adjacent\":true}]": [
+  {
+   "satz": "Typischerweise bezieht sich negatives Wissen auf typische sowie auf sehr schwerwiegende Fehler.",
+   "quelle": "Lernen aus Fehlern. Wikipedia. https://de.wikipedia.org/wiki/Lernen_aus_Fehlern · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0",
+   "jahr": null
+  },
+  {
+   "satz": "Die Ärztin, die den schwerwiegenden Fehler begangen hatte, habe über 20 Jahre Berufserfahrung.",
+   "quelle": "Leipzig (deu_news) 2006 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY",
+   "jahr": 2006
+  },
+  {
+   "satz": "Sie machen einen schwerwiegenden Fehler, unterschätzen die Situation, zögern zu lange.",
+   "quelle": "Leipzig (deu_news) 2019 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY",
+   "jahr": 2019
+  }
+ ],
+ "fetchBelege [\"Frage\",\"stellen\",{\"limit\":10,\"adjacent\":false}]": [
+  {
+   "satz": "Betroffene und Interessierte haben die Möglichkeit, Fragen zu stellen und miteinander zu diskutieren.",
+   "quelle": "Leipzig (deu_news) 2009 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY"
+  },
+  {
+   "satz": "Das Konzept der ununterbrochenen Rechtsstaatlichkeit wurde deshalb auch in Frage gestellt.",
+   "quelle": "Tschechoslowakische Exilregierung. Wikipedia. https://de.wikipedia.org/wiki/Tschechoslowakische_Exilregierung · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  },
+  {
+   "satz": "Vielen Dank. – Eine weitere Frage stellt die Kollegin Filiz Polat.",
+   "quelle": "BT-PlPr. 19/151, 11.03.2020 · Deutscher Bundestag – Dokumentations- und Informationssystem (DIP), dip.bundestag.de · Datenlizenz Deutschland BY 2.0"
+  },
+  {
+   "satz": "Wenn die Frage hier gestellt wird, muss sie hier beantwortet werden.",
+   "quelle": "BT-PlPr. 19/151, 11.03.2020 · Deutscher Bundestag – Dokumentations- und Informationssystem (DIP), dip.bundestag.de · Datenlizenz Deutschland BY 2.0"
+  },
+  {
+   "satz": "Gleichzeitig stellt der Roman die Frage, ob nicht alles Schreiben ein Fälschungsprozess ist.",
+   "quelle": "Die Fälschung (Roman). Wikipedia. https://de.wikipedia.org/wiki/Die_F%C3%A4lschung_%28Roman%29 · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  },
+  {
+   "satz": "Daher stellt sich die Frage, auf wen die entscheidenden Bauideen zurückgehen.",
+   "quelle": "Dom zu Pisa. Wikipedia. https://de.wikipedia.org/wiki/Dom_zu_Pisa · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  },
+  {
+   "satz": "Nun stellte sich allerdings die Frage, welcher Fluss als Quellfluss des Lawa anzusehen ist.",
+   "quelle": "Maroni (Fluss). Wikipedia. https://de.wikipedia.org/wiki/Maroni_%28Fluss%29 · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  },
+  {
+   "satz": "Vielen Dank. – Eine weitere Frage stellt der Kollege Hunko.",
+   "quelle": "BT-PlPr. 19/151, 11.03.2020 · Deutscher Bundestag – Dokumentations- und Informationssystem (DIP), dip.bundestag.de · Datenlizenz Deutschland BY 2.0"
+  },
+  {
+   "satz": "Und Sie haben ja gerade in der Regierungsbefragung ausführlich auch noch mal Fragen gestellt.",
+   "quelle": "BT-PlPr. 20/193, 16.10.2024 · Deutscher Bundestag – Dokumentations- und Informationssystem (DIP), dip.bundestag.de · Datenlizenz Deutschland BY 2.0"
+  },
+  {
+   "satz": "Millionen Menschen stellen die bange Frage: Wie steht es um die Existenz meines Betriebs?",
+   "quelle": "BT-PlPr. 19/153, 13.03.2020 · Deutscher Bundestag – Dokumentations- und Informationssystem (DIP), dip.bundestag.de · Datenlizenz Deutschland BY 2.0"
+  }
+ ],
+ "fetchBelege [\"Frage\",\"stellen\",{\"limit\":3,\"adjacent\":false}]": [
+  {
+   "satz": "Betroffene und Interessierte haben die Möglichkeit, Fragen zu stellen und miteinander zu diskutieren.",
+   "quelle": "Leipzig (deu_news) 2009 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY"
+  },
+  {
+   "satz": "Das Konzept der ununterbrochenen Rechtsstaatlichkeit wurde deshalb auch in Frage gestellt.",
+   "quelle": "Tschechoslowakische Exilregierung. Wikipedia. https://de.wikipedia.org/wiki/Tschechoslowakische_Exilregierung · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  },
+  {
+   "satz": "Vielen Dank. – Eine weitere Frage stellt die Kollegin Filiz Polat.",
+   "quelle": "BT-PlPr. 19/151, 11.03.2020 · Deutscher Bundestag – Dokumentations- und Informationssystem (DIP), dip.bundestag.de · Datenlizenz Deutschland BY 2.0"
+  }
+ ],
+ "fetchBelege [\"Gericht\",\"treffen\",{\"limit\":3,\"adjacent\":false}]": [
+  {
+   "satz": "Die Gerichte in Guinea dürften keine Entscheidungen in Bezug auf ausländische Unternehmen treffen.",
+   "quelle": "Leipzig (deu_news) 2010 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY"
+  },
+  {
+   "satz": "Jedoch hatte das Gericht in \"Thompson\" keine Grundsatzentscheidung getroffen.",
+   "quelle": "Roper v. Simmons. Wikipedia. https://de.wikipedia.org/wiki/Roper_v._Simmons · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  },
+  {
+   "satz": "Das Gericht hat vielmehr die Feststellung getroffen, daß eine solche Beschimpfung möglicherweise gar nicht vorliegt.",
+   "quelle": "BT-PlPr. 12/243, 21.09.1994 · Deutscher Bundestag – Dokumentations- und Informationssystem (DIP), dip.bundestag.de · Datenlizenz Deutschland BY 2.0"
+  }
+ ],
+ "fetchBelege [\"Haar\",\"blond\",{\"limit\":3,\"adjacent\":true}]": [
+  {
+   "satz": "Darüber hinaus zeigt sie eine Frisur aus blondem Haar mit einem Dutt.",
+   "quelle": "Viehmarkt (Werefkin). Wikipedia. https://de.wikipedia.org/wiki/Viehmarkt_%28Werefkin%29 · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  },
+  {
+   "satz": "Raffiniert war er … Raffler hat sich auf blondes Haar und Extensions spezialisiert.",
+   "quelle": "Leipzig (deu_news) 2022 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY"
+  },
+  {
+   "satz": "Das blonde Haar lässt die Stirn frei und fällt scheinbar ungeordnet zur Seite.",
+   "quelle": "Maja (Zorn). Wikipedia. https://de.wikipedia.org/wiki/Maja_%28Zorn%29 · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  }
+ ],
+ "fetchBelege [\"Kritik\",\"scharf\",{\"limit\":3,\"adjacent\":true}]": [
+  {
+   "satz": "Scharfe Kritik übte er an geplanten Einsparungen des Hamburger Senats im Bildungssektor.",
+   "quelle": "Dieter Lenzen. Wikipedia. https://de.wikipedia.org/wiki/Dieter_Lenzen · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  },
+  {
+   "satz": "Es folgte eine Kontrolle durch die Arbeiter-und-Bauern-Inspektion, die mit scharfer Kritik endete.",
+   "quelle": "Maschinenfabrik Buckau R. Wolf. Wikipedia. https://de.wikipedia.org/wiki/Maschinenfabrik_Buckau_R._Wolf · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  },
+  {
+   "satz": "Kritik, auch scharfe Kritik, ist und muss von der Meinungsfreiheit gedeckt sein.",
+   "quelle": "BT-PlPr. 21/56, 29.01.2026 · Deutscher Bundestag – Dokumentations- und Informationssystem (DIP), dip.bundestag.de · Datenlizenz Deutschland BY 2.0"
+  }
+ ],
+ "fetchBelege [\"Kritik\",\"üben\",{\"limit\":3,\"adjacent\":false}]": [
+  {
+   "satz": "Kritik zu üben, ist das gute Recht der Opposition, alles in Ordnung.",
+   "quelle": "BT-PlPr. 20/122, 21.09.2023 · Deutscher Bundestag – Dokumentations- und Informationssystem (DIP), dip.bundestag.de · Datenlizenz Deutschland BY 2.0"
+  },
+  {
+   "satz": "Aus theistischer Sicht übt die Natürliche Theologie grundsätzliche Kritik am Agnostizismus.",
+   "quelle": "Agnostizismus. Wikipedia. https://de.wikipedia.org/wiki/Agnostizismus · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  },
+  {
+   "satz": "Der demokratische Präsidentschaftsbewerber Bernie Sanders hat Kritik an seinem neuen innerparteilichen Konkurrenten geübt.",
+   "quelle": "Leipzig (deu_news) 2019 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY"
+  }
+ ],
+ "fetchBelege [\"Mannschaft\",\"loben\",{\"limit\":3,\"adjacent\":false}]": [
+  {
+   "satz": "Allgemein wurde die portugiesische Mannschaft für ihre Hingabe und Leidenschaft gelobt.",
+   "quelle": "Portugiesische Rugby-Union-Nationalmannschaft. Wikipedia. https://de.wikipedia.org/wiki/Portugiesische_Rugby-Union-Nationalmannschaft · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  },
+  {
+   "satz": "Edgar Müller lobte die junge Mannschaft, die das Handwerk von den alten übernommen habe.",
+   "quelle": "Leipzig (deu_news) 2014 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY"
+  },
+  {
+   "satz": "Ossi und seine Mannschaft sind wirklich hoch zu loben.",
+   "quelle": "BT-PlPr. 12/62, 29.11.1991 · Deutscher Bundestag – Dokumentations- und Informationssystem (DIP), dip.bundestag.de · Datenlizenz Deutschland BY 2.0"
+  }
+ ],
+ "fetchBelege [\"Mehrheit\",\"absolut\",{\"limit\":3,\"adjacent\":true}]": [
+  {
+   "satz": "Die Popularität Zinns führte 1962 und 1966 sogar zu absoluten Mehrheiten der SPD.",
+   "quelle": "CDU Hessen. Wikipedia. https://de.wikipedia.org/wiki/CDU_Hessen · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  },
+  {
+   "satz": "Ohne deren 16 Stimmen bekäme der PP-Chef im Parlament nie die absolute Mehrheit.",
+   "quelle": "Leipzig (deu_news) 1996 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY"
+  },
+  {
+   "satz": "Als ob wir das angesichts Ihrer absoluten Mehrheit in diesem Hause überhaupt könnten!",
+   "quelle": "BT-PlPr. 03/145, 23.02.1961 · Deutscher Bundestag – Dokumentations- und Informationssystem (DIP), dip.bundestag.de · Datenlizenz Deutschland BY 2.0"
+  }
+ ],
+ "fetchBelege [\"Parlament\",\"treffen\",{\"limit\":3,\"adjacent\":false}]": [
+  {
+   "satz": "Zweitens gehen Sie davon aus, dass wichtige Entscheidungen nur vom Parlament getroffen werden können.",
+   "quelle": "BT-PlPr. 16/217, 23.04.2009 · Deutscher Bundestag – Dokumentations- und Informationssystem (DIP), dip.bundestag.de · Datenlizenz Deutschland BY 2.0"
+  },
+  {
+   "satz": "Das Parlament traf sich zu einer Notsitzung und ernannte Caamaño zum Präsidenten der Dominikanischen Republik.",
+   "quelle": "Operation Power Pack. Wikipedia. https://de.wikipedia.org/wiki/Operation_Power_Pack · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  },
+  {
+   "satz": "Also noch mal: Das Parlament hat nichts zu sagen, denn Entscheidungen trifft die nicht vom Volk gewählte EU-Kommission.",
+   "quelle": "Leipzig (deu_news) 2018 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY"
+  }
+ ],
+ "fetchBelege [\"Regen\",\"stark\",{\"limit\":4,\"adjacent\":true}]": [
+  {
+   "satz": "In der 15. Runde wurde das Rennen, nach einsetzenden starken Regens unterbrochen.",
+   "quelle": "Motorrad-Weltmeisterschaft 2016. Wikipedia. https://de.wikipedia.org/wiki/Motorrad-Weltmeisterschaft_2016 · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0",
+   "jahr": null
+  },
+  {
+   "satz": "Durch starken Regen und mangelndem Bewuchs rutschen die Schlammlawinen nahezu ungehindert in die Täler.",
+   "quelle": "Leipzig (deu_news) 2021 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY",
+   "jahr": 2021
+  },
+  {
+   "satz": "Der Stauraumkanal verhindert bei starkem Regen ein Überlaufen der Kanalisation in die Berliner Gewässer.",
+   "quelle": "Schwedter Straße. Wikipedia. https://de.wikipedia.org/wiki/Schwedter_Stra%C3%9Fe · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0",
+   "jahr": null
+  },
+  {
+   "satz": "Ein Auto kam dort gegen 13.30 Uhr bei starkem Regen von der Fahrbahn an.",
+   "quelle": "Leipzig (deu_news) 2021 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY",
+   "jahr": 2021
+  }
+ ],
+ "fetchBelege [\"Regen\",\"strömend\",{\"limit\":3,\"adjacent\":true}]": [
+  {
+   "satz": "Verzweifelt läuft Isabelle davon und sucht im strömenden Regen nach dem Grab.",
+   "quelle": "Der Seerosenteich. Wikipedia. https://de.wikipedia.org/wiki/Der_Seerosenteich · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  },
+  {
+   "satz": "Doch der strömende Regen machte allen einen Strich durch die Rechnung.",
+   "quelle": "Leipzig (deu_news) 2010 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY"
+  },
+  {
+   "satz": "Die Abfahrt in Innsbruck erfolgte um 05.10 Uhr bei strömendem Regen.",
+   "quelle": "Josef Trixl-Hellensteiner. Wikipedia. https://de.wikipedia.org/wiki/Josef_Trixl-Hellensteiner · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  }
+ ],
+ "fetchBelege [\"Richter\",\"verkünden\",{\"limit\":3,\"adjacent\":false}]": [
+  {
+   "satz": "Daraufhin verkündete der Richter: Das Verfahren wird auf Kosten der Staatskasse eingestellt.",
+   "quelle": "Leipzig (deu_news) 2008 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY"
+  },
+  {
+   "satz": "Somit verkündete der Richter am 14. Juli 1927 den Freispruch der Angeklagten.",
+   "quelle": "Schattendorfer Urteil. Wikipedia. https://de.wikipedia.org/wiki/Schattendorfer_Urteil · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  },
+  {
+   "satz": "Die vorliegenden Haftbefehle wurden den Beschuldigten durch den zuständigen Richter am Amtsgericht verkündet.",
+   "quelle": "Leipzig (deu_newscrawl) 2018 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY"
+  }
+ ],
+ "fetchBelege [\"Senat\",\"treffen\",{\"limit\":3,\"adjacent\":false}]": [
+  {
+   "satz": "Kommende Woche trifft der Senat eine Vorentscheidung über die Zukunft des Kongresszentrums.",
+   "quelle": "Leipzig (deu_news) 2005 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY"
+  },
+  {
+   "satz": "Diese politisch brisante Entscheidung will der Senat vor der Abgeordnetenhauswahl 2006 nicht mehr treffen.",
+   "quelle": "Leipzig (deu_news) 2005 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY"
+  },
+  {
+   "satz": "Der Senat kÃ¶nnte am Dienstag eine entsprechende Entscheidung treffen.",
+   "quelle": "Leipzig (deu_news) 2009 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY"
+  }
+ ],
+ "fetchBelege [\"Sieg\",\"feiern\",{\"limit\":3,\"adjacent\":false}]": [
+  {
+   "satz": "Am 22. August 2006 konnte er hier auch seinen 16.000sten Sieg feiern.",
+   "quelle": "Heinz Wewering. Wikipedia. https://de.wikipedia.org/wiki/Heinz_Wewering · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  },
+  {
+   "satz": "Im siebten Saisonlauf des Porsche Carrera Cups feiert Nick Yelloly seinen ersten Sieg.",
+   "quelle": "Leipzig (deu_news) 2017 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY"
+  },
+  {
+   "satz": "Zurück im Scandinavian Cup feierte er Siege in Vuokatti und Piteå.",
+   "quelle": "Simen Østensen. Wikipedia. https://de.wikipedia.org/wiki/Simen_%C3%98stensen · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  }
+ ],
+ "fetchBelege [\"Tor\",\"erzielen\",{\"limit\":3,\"adjacent\":false}]": [
+  {
+   "satz": "In insgesamt 233 Ligaspielen für den FC Turin erzielte er 114 Tore.",
+   "quelle": "Marco Ferrante. Wikipedia. https://de.wikipedia.org/wiki/Marco_Ferrante · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  },
+  {
+   "satz": "Am 12. April 2015 erzielte er sein erstes Tor in der MLS.",
+   "quelle": "Cyle Larin. Wikipedia. https://de.wikipedia.org/wiki/Cyle_Larin · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  },
+  {
+   "satz": "In dieser erzielte er in 29 Spielen drei Tore und gab sechs Vorlagen.",
+   "quelle": "David Liffiton. Wikipedia. https://de.wikipedia.org/wiki/David_Liffiton · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  }
+ ],
+ "fetchBelege [\"Verantwortung\",\"tragen\",{\"limit\":3,\"adjacent\":false}]": [
+  {
+   "satz": "Als Kapitänin der \"Schwarzer Wind\" trägt sie Verantwortung für ihre eigene Mannschaft.",
+   "quelle": "Figuren im Lied von Eis und Feuer. Wikipedia. https://de.wikipedia.org/wiki/Figuren_im_Lied_von_Eis_und_Feuer · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  },
+  {
+   "satz": "Dass er als Fachmann nun politische Verantwortung trägt, sieht er als Vorteil.",
+   "quelle": "Leipzig (deu_news) 2013 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY"
+  },
+  {
+   "satz": "Damit trägt Frutiger unter anderem die Verantwortung für eine Vielzahl von Wasserprojekten.",
+   "quelle": "Schweizer Entwicklungszusammenarbeit. Wikipedia. https://de.wikipedia.org/wiki/Schweizer_Entwicklungszusammenarbeit · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  }
+ ],
+ "fetchBelege [\"Wetter\",\"schlecht\",{\"limit\":4,\"adjacent\":true}]": [
+  {
+   "satz": "Die Kirschernte wird in diesem Jahr wegen des schlechten Wetters gering ausfallen.",
+   "quelle": "Leipzig (deu_news) 2013 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY"
+  },
+  {
+   "satz": "Einer davon sei auf Grund des schlechten Wetters bei der Landung abgestürzt.",
+   "quelle": "Leipzig (deu_news) 2001 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY"
+  },
+  {
+   "satz": "Sie waren durch schlechtes Wetter und schlechte Leistungen der Ponys aufgehalten worden.",
+   "quelle": "Terra-Nova-Expedition. Wikipedia. https://de.wikipedia.org/wiki/Terra-Nova-Expedition · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  },
+  {
+   "satz": "Die Ausstellung wird um 15 Uhr bei schlechtem Wetter in der HKS eröffnet.",
+   "quelle": "Leipzig (deu_news) 2013 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY"
+  }
+ ],
+ "fetchBelege [\"Wind\",\"stark\",{\"limit\":4,\"adjacent\":true}]": [
+  {
+   "satz": "Die Suchaktion wird jedoch von starkem Wind und dem hohen Wellengang erschwert.",
+   "quelle": "Leipzig (deu_news) 2015 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY"
+  },
+  {
+   "satz": "Für den Kanal sagte er starke Winde sowie bedeckten Himmel mit Regen voraus.",
+   "quelle": "Wettervorhersage für den 5. und 6. Juni 1944 im Ärmelkanal. Wikipedia. https://de.wikipedia.org/wiki/Wettervorhersage_f%C3%BCr_den_5._und_6._Juni_1944_im_%C3%84rmelkanal · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  },
+  {
+   "satz": "Bei hoher Tide und starkem Wind sind sie von Meerwasser überspült.",
+   "quelle": "Capstan Rocks. Wikipedia. https://de.wikipedia.org/wiki/Capstan_Rocks · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  },
+  {
+   "satz": "Die Flammen griffen aufgrund des starken Windes auf das Gebäude über.",
+   "quelle": "Leipzig (deu_news) 2015 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY"
+  }
+ ],
+ "fetchBelege [\"Ziel\",\"erreichen\",{\"limit\":3,\"adjacent\":false}]": [
+  {
+   "satz": "Der \"Zielhorizont\" gibt an, in welchem Zeitraum ein Ziel erreicht werden soll.",
+   "quelle": "Ziel. Wikipedia. https://de.wikipedia.org/wiki/Ziel · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  },
+  {
+   "satz": "Zwei gemeldete Teilnehmer traten nicht an, alle anderen Athleten erreichten das Ziel.",
+   "quelle": "Nordische Junioren-Skiweltmeisterschaften 2010. Wikipedia. https://de.wikipedia.org/wiki/Nordische_Junioren-Skiweltmeisterschaften_2010 · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  },
+  {
+   "satz": "Um dieses Ziel zu erreichen, ist die engagierte Mitarbeit aller Akteure notwendig.",
+   "quelle": "Leipzig (deu_news) 2013 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY"
+  }
+ ],
+ "fetchBelege [\"Ziel\",\"erreichen\",{\"limit\":4,\"adjacent\":false}]": [
+  {
+   "satz": "Der \"Zielhorizont\" gibt an, in welchem Zeitraum ein Ziel erreicht werden soll.",
+   "quelle": "Ziel. Wikipedia. https://de.wikipedia.org/wiki/Ziel · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  },
+  {
+   "satz": "Zwei gemeldete Teilnehmer traten nicht an, alle anderen Athleten erreichten das Ziel.",
+   "quelle": "Nordische Junioren-Skiweltmeisterschaften 2010. Wikipedia. https://de.wikipedia.org/wiki/Nordische_Junioren-Skiweltmeisterschaften_2010 · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0"
+  },
+  {
+   "satz": "Um dieses Ziel zu erreichen, ist die engagierte Mitarbeit aller Akteure notwendig.",
+   "quelle": "Leipzig (deu_news) 2013 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY"
+  },
+  {
+   "satz": "Titelverteidiger SV Bärenthal erreichte sein Ziel und machte das Triple perfekt.",
+   "quelle": "Leipzig (deu_news) 2013 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY"
+  }
+ ],
+ "fetchBelege [\"Ziel\",\"verfolgen\",{\"limit\":3,\"adjacent\":false}]": [
+  {
+   "satz": "Dieser verfolgt das Ziel, ein internationales Netz von Beschwerdestellen im Internet aufzubauen.",
+   "quelle": "Leipzig (deu_news) 2007 · Wortschatz-Korpus, Universität Leipzig, wortschatz.uni-leipzig.de · CC BY",
+   "jahr": 2007
+  },
+  {
+   "satz": "Die Niedersächsische Landesregierung verfolgt seit 1996 das Ziel, die Mühlenstraße auf ganz Niedersachsen auszudehnen.",
+   "quelle": "Niedersächsische Mühlenstraße. Wikipedia. https://de.wikipedia.org/wiki/Nieders%C3%A4chsische_M%C3%BChlenstra%C3%9Fe · Wikimedia Foundation. Wikipedia – Die freie Enzyklopädie (de.wikipedia.org) · CC BY-SA 4.0",
+   "jahr": null
+  },
+  {
+   "satz": "Dieses Ziel wird auch mit dieser unserer Absicht verfolgt.",
+   "quelle": "BT-PlPr. 07/70, 12.12.1973 · Deutscher Bundestag – Dokumentations- und Informationssystem (DIP), dip.bundestag.de · Datenlizenz Deutschland BY 2.0",
+   "jahr": 1973
+  }
+ ],
+ "queryRelation [{\"lemma\":\"Applaus\",\"pos\":\"Substantiv\",\"relation\":\"ATTR\",\"minFrequency\":5,\"limit\":25,\"filter\":{\"singleWordOnly\":true}}]": [
+  {
+   "lemma": "tosend",
+   "frequency": 523,
+   "logDice": 10.75
+  },
+  {
+   "lemma": "anhaltend",
+   "frequency": 263,
+   "logDice": 7.24
+  },
+  {
+   "lemma": "begeistert",
+   "frequency": 204,
+   "logDice": 7.89
+  },
+  {
+   "lemma": "groß",
+   "frequency": 706,
+   "logDice": 2.26
+  },
+  {
+   "lemma": "donnernd",
+   "frequency": 150,
+   "logDice": 8.69
+  },
+  {
+   "lemma": "stürmisch",
+   "frequency": 142,
+   "logDice": 7.35
+  },
+  {
+   "lemma": "kräftig",
+   "frequency": 140,
+   "logDice": 5.41
+  },
+  {
+   "lemma": "laut",
+   "frequency": 123,
+   "logDice": 5.22
+  },
+  {
+   "lemma": "langanhaltend",
+   "frequency": 74,
+   "logDice": 7.96
+  },
+  {
+   "lemma": "stehend",
+   "frequency": 130,
+   "logDice": 4.11
+  },
+  {
+   "lemma": "lang",
+   "frequency": 199,
+   "logDice": 2.68
+  },
+  {
+   "lemma": "spontan",
+   "frequency": 59,
+   "logDice": 6.63
+  },
+  {
+   "lemma": "herzlich",
+   "frequency": 69,
+   "logDice": 5.32
+  },
+  {
+   "lemma": "verdient",
+   "frequency": 57,
+   "logDice": 6.01
+  },
+  {
+   "lemma": "warm",
+   "frequency": 72,
+   "logDice": 4.06
+  },
+  {
+   "lemma": "freundlich",
+   "frequency": 63,
+   "logDice": 4.47
+  },
+  {
+   "lemma": "verhalten",
+   "frequency": 39,
+   "logDice": 6.64
+  },
+  {
+   "lemma": "lautstark",
+   "frequency": 38,
+   "logDice": 6.81
+  },
+  {
+   "lemma": "heftig",
+   "frequency": 52,
+   "logDice": 3.83
+  },
+  {
+   "lemma": "höflich",
+   "frequency": 33,
+   "logDice": 5.96
+  },
+  {
+   "lemma": "wollend",
+   "frequency": 29,
+   "logDice": 6.68
+  },
+  {
+   "lemma": "stark",
+   "frequency": 88,
+   "logDice": 2.15
+  },
+  {
+   "lemma": "anerkennend",
+   "frequency": 25,
+   "logDice": 6.5
+  },
+  {
+   "lemma": "riesig",
+   "frequency": 37,
+   "logDice": 3.86
+  },
+  {
+   "lemma": "tobend",
+   "frequency": 23,
+   "logDice": 5.98
+  }
+ ],
+ "queryRelation [{\"lemma\":\"Beitrag\",\"pos\":\"Substantiv\",\"relation\":\"~OBJA\",\"minFrequency\":5,\"limit\":25,\"filter\":{\"singleWordOnly\":true}}]": [
+  {
+   "lemma": "leisten",
+   "frequency": 46247,
+   "logDice": 10.27
+  },
+  {
+   "lemma": "zahlen",
+   "frequency": 5081,
+   "logDice": 7.49
+  },
+  {
+   "lemma": "liefern",
+   "frequency": 4071,
+   "logDice": 7.05
+  },
+  {
+   "lemma": "veröffentlichen",
+   "frequency": 2718,
+   "logDice": 5.87
+  },
+  {
+   "lemma": "verfassen",
+   "frequency": 2079,
+   "logDice": 7
+  },
+  {
+   "lemma": "schreiben",
+   "frequency": 2175,
+   "logDice": 5.25
+  },
+  {
+   "lemma": "entrichten",
+   "frequency": 1349,
+   "logDice": 7.11
+  },
+  {
+   "lemma": "erhöhen",
+   "frequency": 1353,
+   "logDice": 5.57
+  },
+  {
+   "lemma": "bezahlen",
+   "frequency": 1058,
+   "logDice": 5.57
+  },
+  {
+   "lemma": "senken",
+   "frequency": 874,
+   "logDice": 5.84
+  },
+  {
+   "lemma": "erbringen",
+   "frequency": 737,
+   "logDice": 5.78
+  },
+  {
+   "lemma": "darstellen",
+   "frequency": 827,
+   "logDice": 4
+  },
+  {
+   "lemma": "erheben",
+   "frequency": 774,
+   "logDice": 3.94
+  },
+  {
+   "lemma": "publizieren",
+   "frequency": 525,
+   "logDice": 5.63
+  },
+  {
+   "lemma": "einzahlen",
+   "frequency": 491,
+   "logDice": 5.92
+  },
+  {
+   "lemma": "enthalten",
+   "frequency": 705,
+   "logDice": 3.71
+  },
+  {
+   "lemma": "beisteuern",
+   "frequency": 448,
+   "logDice": 5.62
+  },
+  {
+   "lemma": "abführen",
+   "frequency": 423,
+   "logDice": 5.54
+  },
+  {
+   "lemma": "lesen",
+   "frequency": 423,
+   "logDice": 3.8
+  },
+  {
+   "lemma": "würdigen",
+   "frequency": 331,
+   "logDice": 4.8
+  },
+  {
+   "lemma": "aufbringen",
+   "frequency": 319,
+   "logDice": 4.7
+  },
+  {
+   "lemma": "beruhen",
+   "frequency": 325,
+   "logDice": 3.81
+  },
+  {
+   "lemma": "einreichen",
+   "frequency": 273,
+   "logDice": 4.34
+  },
+  {
+   "lemma": "einziehen",
+   "frequency": 275,
+   "logDice": 3.9
+  },
+  {
+   "lemma": "löschen",
+   "frequency": 213,
+   "logDice": 4.31
+  }
+ ],
+ "queryRelation [{\"lemma\":\"Bestellung\",\"pos\":\"Substantiv\",\"relation\":\"~OBJA\",\"minFrequency\":5,\"limit\":25,\"exclude\":[\"bekennengeben\"],\"filter\":{\"singleWordOnly\":true}}]": [
+  {
+   "lemma": "aufgeben",
+   "frequency": 420,
+   "logDice": 4.73
+  },
+  {
+   "lemma": "entgegennehmen",
+   "frequency": 242,
+   "logDice": 6.18
+  },
+  {
+   "lemma": "beantragen",
+   "frequency": 336,
+   "logDice": 4.34
+  },
+  {
+   "lemma": "annehmen",
+   "frequency": 345,
+   "logDice": 2.71
+  },
+  {
+   "lemma": "stornieren",
+   "frequency": 135,
+   "logDice": 6.42
+  },
+  {
+   "lemma": "entgegenstehen",
+   "frequency": 109,
+   "logDice": 4.03
+  },
+  {
+   "lemma": "widerrufen",
+   "frequency": 85,
+   "logDice": 4.93
+  },
+  {
+   "lemma": "ausrichten",
+   "frequency": 102,
+   "logDice": 3.65
+  },
+  {
+   "lemma": "verlangen",
+   "frequency": 149,
+   "logDice": 2.36
+  },
+  {
+   "lemma": "ausführen",
+   "frequency": 143,
+   "logDice": 2.41
+  },
+  {
+   "lemma": "erhalten",
+   "frequency": 325,
+   "logDice": 1.06
+  },
+  {
+   "lemma": "aufsuchen",
+   "frequency": 80,
+   "logDice": 3.66
+  },
+  {
+   "lemma": "vornehmen",
+   "frequency": 116,
+   "logDice": 2.41
+  },
+  {
+   "lemma": "tätigen",
+   "frequency": 49,
+   "logDice": 4.38
+  },
+  {
+   "lemma": "ablehnen",
+   "frequency": 104,
+   "logDice": 1.9
+  },
+  {
+   "lemma": "suchen",
+   "frequency": 133,
+   "logDice": 1.47
+  },
+  {
+   "lemma": "bedürfen",
+   "frequency": 78,
+   "logDice": 1.96
+  },
+  {
+   "lemma": "aufheben",
+   "frequency": 83,
+   "logDice": 1.77
+  },
+  {
+   "lemma": "anzeigen",
+   "frequency": 56,
+   "logDice": 2.62
+  },
+  {
+   "lemma": "aufnehmen",
+   "frequency": 121,
+   "logDice": 1.21
+  },
+  {
+   "lemma": "besorgen",
+   "frequency": 48,
+   "logDice": 2.93
+  },
+  {
+   "lemma": "vorsehen",
+   "frequency": 79,
+   "logDice": 1.73
+  },
+  {
+   "lemma": "befugen",
+   "frequency": 36,
+   "logDice": 3.69
+  },
+  {
+   "lemma": "abwickeln",
+   "frequency": 36,
+   "logDice": 3.6
+  },
+  {
+   "lemma": "ausliefern",
+   "frequency": 40,
+   "logDice": 3.09
+  }
+ ],
+ "queryRelation [{\"lemma\":\"Diskussion\",\"pos\":\"Substantiv\",\"relation\":\"~OBJA\",\"minFrequency\":5,\"limit\":25,\"filter\":{\"singleWordOnly\":true}}]": [
+  {
+   "lemma": "eröffnen",
+   "frequency": 11878,
+   "logDice": 8.5
+  },
+  {
+   "lemma": "schließen",
+   "frequency": 5865,
+   "logDice": 6.97
+  },
+  {
+   "lemma": "führen",
+   "frequency": 6569,
+   "logDice": 5.38
+  },
+  {
+   "lemma": "auslösen",
+   "frequency": 1832,
+   "logDice": 7.01
+  },
+  {
+   "lemma": "sorgen",
+   "frequency": 1954,
+   "logDice": 5.83
+  },
+  {
+   "lemma": "anstoßen",
+   "frequency": 506,
+   "logDice": 6.11
+  },
+  {
+   "lemma": "verfolgen",
+   "frequency": 610,
+   "logDice": 4.63
+  },
+  {
+   "lemma": "entfachen",
+   "frequency": 408,
+   "logDice": 5.95
+  },
+  {
+   "lemma": "anregen",
+   "frequency": 419,
+   "logDice": 5.35
+  },
+  {
+   "lemma": "teilnehmen",
+   "frequency": 500,
+   "logDice": 3.68
+  },
+  {
+   "lemma": "beenden",
+   "frequency": 425,
+   "logDice": 3.93
+  },
+  {
+   "lemma": "erinnern",
+   "frequency": 437,
+   "logDice": 3.7
+  },
+  {
+   "lemma": "brauchen",
+   "frequency": 477,
+   "logDice": 3.06
+  },
+  {
+   "lemma": "beginnen",
+   "frequency": 504,
+   "logDice": 2.49
+  },
+  {
+   "lemma": "hervorrufen",
+   "frequency": 256,
+   "logDice": 4.44
+  },
+  {
+   "lemma": "fortsetzen",
+   "frequency": 295,
+   "logDice": 3.63
+  },
+  {
+   "lemma": "bedürfen",
+   "frequency": 250,
+   "logDice": 3.34
+  },
+  {
+   "lemma": "anheizen",
+   "frequency": 165,
+   "logDice": 4.67
+  },
+  {
+   "lemma": "kennen",
+   "frequency": 274,
+   "logDice": 2.68
+  },
+  {
+   "lemma": "wünschen",
+   "frequency": 223,
+   "logDice": 3.05
+  },
+  {
+   "lemma": "weiterführen",
+   "frequency": 163,
+   "logDice": 4.15
+  },
+  {
+   "lemma": "erleben",
+   "frequency": 213,
+   "logDice": 3.17
+  },
+  {
+   "lemma": "verbinden",
+   "frequency": 270,
+   "logDice": 2.5
+  },
+  {
+   "lemma": "versachlichen",
+   "frequency": 129,
+   "logDice": 4.42
+  },
+  {
+   "lemma": "bestimmen",
+   "frequency": 217,
+   "logDice": 2.59
+  }
+ ],
+ "queryRelation [{\"lemma\":\"Entscheidung\",\"pos\":\"Substantiv\",\"relation\":\"~OBJA\",\"minFrequency\":5,\"limit\":25,\"filter\":{\"singleWordOnly\":true},\"exclude\":[\"bedürfen\",\"erfordern\",\"stützen\"]}]": [
+  {
+   "lemma": "treffen",
+   "frequency": 37514,
+   "logDice": 8.85
+  },
+  {
+   "lemma": "begründen",
+   "frequency": 5601,
+   "logDice": 7.02
+  },
+  {
+   "lemma": "herbeiführen",
+   "frequency": 3664,
+   "logDice": 7
+  },
+  {
+   "lemma": "fällen",
+   "frequency": 3314,
+   "logDice": 7.07
+  },
+  {
+   "lemma": "überlassen",
+   "frequency": 2633,
+   "logDice": 6.35
+  },
+  {
+   "lemma": "aufheben",
+   "frequency": 2328,
+   "logDice": 5.71
+  },
+  {
+   "lemma": "beeinflussen",
+   "frequency": 1811,
+   "logDice": 5.92
+  },
+  {
+   "lemma": "beantragen",
+   "frequency": 1668,
+   "logDice": 5.51
+  },
+  {
+   "lemma": "begrüßen",
+   "frequency": 1541,
+   "logDice": 5.59
+  },
+  {
+   "lemma": "vorbehalten",
+   "frequency": 1200,
+   "logDice": 5.58
+  },
+  {
+   "lemma": "bestätigen",
+   "frequency": 1308,
+   "logDice": 4.93
+  },
+  {
+   "lemma": "kritisieren",
+   "frequency": 1162,
+   "logDice": 5.15
+  },
+  {
+   "lemma": "überprüfen",
+   "frequency": 940,
+   "logDice": 5.11
+  },
+  {
+   "lemma": "abwarten",
+   "frequency": 909,
+   "logDice": 5.2
+  },
+  {
+   "lemma": "sorgen",
+   "frequency": 1062,
+   "logDice": 4.42
+  },
+  {
+   "lemma": "akzeptieren",
+   "frequency": 894,
+   "logDice": 5.11
+  },
+  {
+   "lemma": "ermöglichen",
+   "frequency": 964,
+   "logDice": 4.58
+  },
+  {
+   "lemma": "verteidigen",
+   "frequency": 920,
+   "logDice": 4.8
+  },
+  {
+   "lemma": "beruhen",
+   "frequency": 944,
+   "logDice": 4.66
+  },
+  {
+   "lemma": "übertragen",
+   "frequency": 934,
+   "logDice": 4.59
+  },
+  {
+   "lemma": "rechnen",
+   "frequency": 929,
+   "logDice": 4.45
+  },
+  {
+   "lemma": "einholen",
+   "frequency": 807,
+   "logDice": 5.03
+  },
+  {
+   "lemma": "verweisen",
+   "frequency": 865,
+   "logDice": 4.58
+  },
+  {
+   "lemma": "respektieren",
+   "frequency": 746,
+   "logDice": 5.06
+  },
+  {
+   "lemma": "absehen",
+   "frequency": 737,
+   "logDice": 4.74
+  }
+ ],
+ "queryRelation [{\"lemma\":\"Entscheidung\",\"pos\":\"Substantiv\",\"relation\":\"~OBJA\",\"minFrequency\":5,\"limit\":25,\"filter\":{\"singleWordOnly\":true}}]": [
+  {
+   "lemma": "treffen",
+   "frequency": 37514,
+   "logDice": 8.85
+  },
+  {
+   "lemma": "bedürfen",
+   "frequency": 8340,
+   "logDice": 7.7
+  },
+  {
+   "lemma": "erfordern",
+   "frequency": 6038,
+   "logDice": 7.56
+  },
+  {
+   "lemma": "begründen",
+   "frequency": 5601,
+   "logDice": 7.02
+  },
+  {
+   "lemma": "herbeiführen",
+   "frequency": 3664,
+   "logDice": 7
+  },
+  {
+   "lemma": "fällen",
+   "frequency": 3314,
+   "logDice": 7.07
+  },
+  {
+   "lemma": "stützen",
+   "frequency": 2833,
+   "logDice": 6.46
+  },
+  {
+   "lemma": "überlassen",
+   "frequency": 2633,
+   "logDice": 6.35
+  },
+  {
+   "lemma": "aufheben",
+   "frequency": 2328,
+   "logDice": 5.71
+  },
+  {
+   "lemma": "beeinflussen",
+   "frequency": 1811,
+   "logDice": 5.92
+  },
+  {
+   "lemma": "beantragen",
+   "frequency": 1668,
+   "logDice": 5.51
+  },
+  {
+   "lemma": "begrüßen",
+   "frequency": 1541,
+   "logDice": 5.59
+  },
+  {
+   "lemma": "vorbehalten",
+   "frequency": 1200,
+   "logDice": 5.58
+  },
+  {
+   "lemma": "bestätigen",
+   "frequency": 1308,
+   "logDice": 4.93
+  },
+  {
+   "lemma": "kritisieren",
+   "frequency": 1162,
+   "logDice": 5.15
+  },
+  {
+   "lemma": "überprüfen",
+   "frequency": 940,
+   "logDice": 5.11
+  },
+  {
+   "lemma": "abwarten",
+   "frequency": 909,
+   "logDice": 5.2
+  },
+  {
+   "lemma": "sorgen",
+   "frequency": 1062,
+   "logDice": 4.42
+  },
+  {
+   "lemma": "akzeptieren",
+   "frequency": 894,
+   "logDice": 5.11
+  },
+  {
+   "lemma": "ermöglichen",
+   "frequency": 964,
+   "logDice": 4.58
+  },
+  {
+   "lemma": "verteidigen",
+   "frequency": 920,
+   "logDice": 4.8
+  },
+  {
+   "lemma": "beruhen",
+   "frequency": 944,
+   "logDice": 4.66
+  },
+  {
+   "lemma": "übertragen",
+   "frequency": 934,
+   "logDice": 4.59
+  },
+  {
+   "lemma": "rechnen",
+   "frequency": 929,
+   "logDice": 4.45
+  },
+  {
+   "lemma": "einholen",
+   "frequency": 807,
+   "logDice": 5.03
+  }
+ ],
+ "queryRelation [{\"lemma\":\"Erfolg\",\"pos\":\"Substantiv\",\"relation\":\"ATTR\",\"minFrequency\":5,\"limit\":25,\"filter\":{\"singleWordOnly\":true}}]": [
+  {
+   "lemma": "groß",
+   "frequency": 66705,
+   "logDice": 8.73
+  },
+  {
+   "lemma": "gut",
+   "frequency": 8366,
+   "logDice": 6.87
+  },
+  {
+   "lemma": "wirtschaftlich",
+   "frequency": 5265,
+   "logDice": 7.84
+  },
+  {
+   "lemma": "kommerziell",
+   "frequency": 4486,
+   "logDice": 8.6
+  },
+  {
+   "lemma": "sportlich",
+   "frequency": 4406,
+   "logDice": 8.46
+  },
+  {
+   "lemma": "international",
+   "frequency": 4715,
+   "logDice": 7.33
+  },
+  {
+   "lemma": "voll",
+   "frequency": 3709,
+   "logDice": 7.38
+  },
+  {
+   "lemma": "glücklich",
+   "frequency": 2488,
+   "logDice": 7.53
+  },
+  {
+   "lemma": "gewünscht",
+   "frequency": 2302,
+   "logDice": 7.59
+  },
+  {
+   "lemma": "gering",
+   "frequency": 2346,
+   "logDice": 6.55
+  },
+  {
+   "lemma": "militärisch",
+   "frequency": 1932,
+   "logDice": 6.84
+  },
+  {
+   "lemma": "mäßig",
+   "frequency": 1625,
+   "logDice": 7.17
+  },
+  {
+   "lemma": "nennenswert",
+   "frequency": 1518,
+   "logDice": 7.04
+  },
+  {
+   "lemma": "finanziell",
+   "frequency": 1516,
+   "logDice": 6.47
+  },
+  {
+   "lemma": "durchschlagend",
+   "frequency": 1378,
+   "logDice": 7.04
+  },
+  {
+   "lemma": "günstig",
+   "frequency": 1405,
+   "logDice": 6.65
+  },
+  {
+   "lemma": "glänzend",
+   "frequency": 1369,
+   "logDice": 6.73
+  },
+  {
+   "lemma": "ersichtlich",
+   "frequency": 1317,
+   "logDice": 6.9
+  },
+  {
+   "lemma": "beachtlich",
+   "frequency": 1232,
+   "logDice": 6.8
+  },
+  {
+   "lemma": "früh",
+   "frequency": 1423,
+   "logDice": 5.5
+  },
+  {
+   "lemma": "wichtig",
+   "frequency": 1384,
+   "logDice": 5.29
+  },
+  {
+   "lemma": "bedeutend",
+   "frequency": 1180,
+   "logDice": 6.05
+  },
+  {
+   "lemma": "anfänglich",
+   "frequency": 975,
+   "logDice": 6.46
+  },
+  {
+   "lemma": "besonder",
+   "frequency": 1181,
+   "logDice": 5.25
+  },
+  {
+   "lemma": "erhofft",
+   "frequency": 955,
+   "logDice": 6.47
+  }
+ ],
+ "queryRelation [{\"lemma\":\"Fehler\",\"pos\":\"Substantiv\",\"relation\":\"~OBJA\",\"minFrequency\":5,\"limit\":25,\"filter\":{\"singleWordOnly\":true}}]": [
+  {
+   "lemma": "machen",
+   "frequency": 16617,
+   "logDice": 5.66
+  },
+  {
+   "lemma": "begehen",
+   "frequency": 4938,
+   "logDice": 8.42
+  },
+  {
+   "lemma": "korrigieren",
+   "frequency": 1686,
+   "logDice": 7.8
+  },
+  {
+   "lemma": "vermeiden",
+   "frequency": 1539,
+   "logDice": 6.68
+  },
+  {
+   "lemma": "erkennen",
+   "frequency": 1818,
+   "logDice": 5.43
+  },
+  {
+   "lemma": "einräumen",
+   "frequency": 1213,
+   "logDice": 6.64
+  },
+  {
+   "lemma": "wiederholen",
+   "frequency": 1159,
+   "logDice": 6.13
+  },
+  {
+   "lemma": "beheben",
+   "frequency": 911,
+   "logDice": 7.18
+  },
+  {
+   "lemma": "einstehen",
+   "frequency": 820,
+   "logDice": 7.13
+  },
+  {
+   "lemma": "enthalten",
+   "frequency": 978,
+   "logDice": 4.25
+  },
+  {
+   "lemma": "aufweisen",
+   "frequency": 809,
+   "logDice": 4.86
+  },
+  {
+   "lemma": "unterlaufen",
+   "frequency": 550,
+   "logDice": 6.55
+  },
+  {
+   "lemma": "bemerken",
+   "frequency": 657,
+   "logDice": 4.95
+  },
+  {
+   "lemma": "beseitigen",
+   "frequency": 589,
+   "logDice": 5.47
+  },
+  {
+   "lemma": "leisten",
+   "frequency": 654,
+   "logDice": 4.23
+  },
+  {
+   "lemma": "verbessern",
+   "frequency": 526,
+   "logDice": 4.84
+  },
+  {
+   "lemma": "beruhen",
+   "frequency": 498,
+   "logDice": 4.58
+  },
+  {
+   "lemma": "zugeben",
+   "frequency": 434,
+   "logDice": 5.18
+  },
+  {
+   "lemma": "einsehen",
+   "frequency": 393,
+   "logDice": 5.5
+  },
+  {
+   "lemma": "entdecken",
+   "frequency": 487,
+   "logDice": 4.37
+  },
+  {
+   "lemma": "aufzeigen",
+   "frequency": 371,
+   "logDice": 5.41
+  },
+  {
+   "lemma": "vorwerfen",
+   "frequency": 398,
+   "logDice": 5.02
+  },
+  {
+   "lemma": "verzeihen",
+   "frequency": 322,
+   "logDice": 5.57
+  },
+  {
+   "lemma": "aufdecken",
+   "frequency": 299,
+   "logDice": 5.53
+  },
+  {
+   "lemma": "abstellen",
+   "frequency": 329,
+   "logDice": 4.99
+  }
+ ],
+ "queryRelation [{\"lemma\":\"Fehler\",\"pos\":\"Substantiv\",\"relation\":\"ATTR\",\"minFrequency\":5,\"limit\":25,\"exclude\":[\"begangen\",\"gemacht\",\"gleichen\",\"materiell-rechtlich\"],\"filter\":{\"singleWordOnly\":true}}]": [
+  {
+   "lemma": "groß",
+   "frequency": 5968,
+   "logDice": 5.32
+  },
+  {
+   "lemma": "schwer",
+   "frequency": 2989,
+   "logDice": 7.33
+  },
+  {
+   "lemma": "klein",
+   "frequency": 2143,
+   "logDice": 5.18
+  },
+  {
+   "lemma": "grob",
+   "frequency": 1150,
+   "logDice": 7.75
+  },
+  {
+   "lemma": "technisch",
+   "frequency": 1237,
+   "logDice": 6.51
+  },
+  {
+   "lemma": "schwerwiegend",
+   "frequency": 973,
+   "logDice": 8.01
+  },
+  {
+   "lemma": "gravierend",
+   "frequency": 769,
+   "logDice": 7.79
+  },
+  {
+   "lemma": "politisch",
+   "frequency": 973,
+   "logDice": 5.14
+  },
+  {
+   "lemma": "offensichtlich",
+   "frequency": 644,
+   "logDice": 7.58
+  },
+  {
+   "lemma": "individuell",
+   "frequency": 692,
+   "logDice": 6.93
+  },
+  {
+   "lemma": "handwerklich",
+   "frequency": 558,
+   "logDice": 7.4
+  },
+  {
+   "lemma": "entscheidend",
+   "frequency": 637,
+   "logDice": 6.45
+  },
+  {
+   "lemma": "etwaig",
+   "frequency": 528,
+   "logDice": 6.78
+  },
+  {
+   "lemma": "fatal",
+   "frequency": 482,
+   "logDice": 7.22
+  },
+  {
+   "lemma": "möglich",
+   "frequency": 613,
+   "logDice": 5.49
+  },
+  {
+   "lemma": "taktisch",
+   "frequency": 395,
+   "logDice": 6.81
+  },
+  {
+   "lemma": "strategisch",
+   "frequency": 401,
+   "logDice": 6.47
+  },
+  {
+   "lemma": "zahlreich",
+   "frequency": 518,
+   "logDice": 4.63
+  },
+  {
+   "lemma": "schlimm",
+   "frequency": 378,
+   "logDice": 6.27
+  },
+  {
+   "lemma": "gering",
+   "frequency": 463,
+   "logDice": 4.72
+  },
+  {
+   "lemma": "menschlich",
+   "frequency": 407,
+   "logDice": 5.36
+  },
+  {
+   "lemma": "derartig",
+   "frequency": 395,
+   "logDice": 5.49
+  },
+  {
+   "lemma": "systematisch",
+   "frequency": 323,
+   "logDice": 6.26
+  },
+  {
+   "lemma": "erheblich",
+   "frequency": 380,
+   "logDice": 5.26
+  },
+  {
+   "lemma": "verhängnisvoll",
+   "frequency": 301,
+   "logDice": 6.41
+  }
+ ],
+ "queryRelation [{\"lemma\":\"Frage\",\"pos\":\"Substantiv\",\"relation\":\"~OBJA\",\"minFrequency\":5,\"limit\":25,\"filter\":{\"singleWordOnly\":true}}]": [
+  {
+   "lemma": "stellen",
+   "frequency": 55838,
+   "logDice": 8.63
+  },
+  {
+   "lemma": "beantworten",
+   "frequency": 39075,
+   "logDice": 9.78
+  },
+  {
+   "lemma": "aufrufen",
+   "frequency": 22897,
+   "logDice": 8.94
+  },
+  {
+   "lemma": "aufwerfen",
+   "frequency": 16273,
+   "logDice": 8.72
+  },
+  {
+   "lemma": "richten",
+   "frequency": 7383,
+   "logDice": 6.71
+  },
+  {
+   "lemma": "vorlegen",
+   "frequency": 6419,
+   "logDice": 6.86
+  },
+  {
+   "lemma": "beschäftigen",
+   "frequency": 6331,
+   "logDice": 6.66
+  },
+  {
+   "lemma": "betreffen",
+   "frequency": 6321,
+   "logDice": 6.65
+  },
+  {
+   "lemma": "erörtern",
+   "frequency": 5054,
+   "logDice": 6.98
+  },
+  {
+   "lemma": "behandeln",
+   "frequency": 5310,
+   "logDice": 6.61
+  },
+  {
+   "lemma": "klären",
+   "frequency": 5045,
+   "logDice": 6.91
+  },
+  {
+   "lemma": "prüfen",
+   "frequency": 4998,
+   "logDice": 6.62
+  },
+  {
+   "lemma": "nachgehen",
+   "frequency": 4234,
+   "logDice": 6.74
+  },
+  {
+   "lemma": "beantworn",
+   "frequency": 4058,
+   "logDice": 6.49
+  },
+  {
+   "lemma": "lösen",
+   "frequency": 3964,
+   "logDice": 6.28
+  },
+  {
+   "lemma": "entscheiden",
+   "frequency": 4249,
+   "logDice": 5.79
+  },
+  {
+   "lemma": "regeln",
+   "frequency": 3198,
+   "logDice": 6.08
+  },
+  {
+   "lemma": "bejahen",
+   "frequency": 2593,
+   "logDice": 6.06
+  },
+  {
+   "lemma": "diskutieren",
+   "frequency": 2632,
+   "logDice": 5.77
+  },
+  {
+   "lemma": "gestatten",
+   "frequency": 2504,
+   "logDice": 5.71
+  },
+  {
+   "lemma": "verneinen",
+   "frequency": 2359,
+   "logDice": 5.84
+  },
+  {
+   "lemma": "zulassen",
+   "frequency": 2182,
+   "logDice": 5.36
+  },
+  {
+   "lemma": "erlauben",
+   "frequency": 1751,
+   "logDice": 5.1
+  },
+  {
+   "lemma": "auswerfen",
+   "frequency": 1623,
+   "logDice": 5.46
+  },
+  {
+   "lemma": "berühren",
+   "frequency": 1599,
+   "logDice": 5.14
+  }
+ ],
+ "queryRelation [{\"lemma\":\"Gespräch\",\"pos\":\"Substantiv\",\"relation\":\"~OBJA\",\"minFrequency\":5,\"limit\":25,\"filter\":{\"singleWordOnly\":true}}]": [
+  {
+   "lemma": "führen",
+   "frequency": 17066,
+   "logDice": 6.75
+  },
+  {
+   "lemma": "suchen",
+   "frequency": 3079,
+   "logDice": 5.85
+  },
+  {
+   "lemma": "aufnehmen",
+   "frequency": 1660,
+   "logDice": 4.84
+  },
+  {
+   "lemma": "fortsetzen",
+   "frequency": 1002,
+   "logDice": 5.34
+  },
+  {
+   "lemma": "abbrechen",
+   "frequency": 692,
+   "logDice": 5.67
+  },
+  {
+   "lemma": "beginnen",
+   "frequency": 1063,
+   "logDice": 3.55
+  },
+  {
+   "lemma": "belauschen",
+   "frequency": 505,
+   "logDice": 6.12
+  },
+  {
+   "lemma": "einladen",
+   "frequency": 526,
+   "logDice": 4.87
+  },
+  {
+   "lemma": "anbieten",
+   "frequency": 557,
+   "logDice": 3.93
+  },
+  {
+   "lemma": "lenken",
+   "frequency": 414,
+   "logDice": 5.19
+  },
+  {
+   "lemma": "beenden",
+   "frequency": 487,
+   "logDice": 4.08
+  },
+  {
+   "lemma": "ankündigen",
+   "frequency": 432,
+   "logDice": 4.37
+  },
+  {
+   "lemma": "anknüpfen",
+   "frequency": 372,
+   "logDice": 5.06
+  },
+  {
+   "lemma": "bestätigen",
+   "frequency": 449,
+   "logDice": 3.99
+  },
+  {
+   "lemma": "unterbrechen",
+   "frequency": 375,
+   "logDice": 4.71
+  },
+  {
+   "lemma": "berichten",
+   "frequency": 428,
+   "logDice": 3.88
+  },
+  {
+   "lemma": "anhören",
+   "frequency": 383,
+   "logDice": 4.01
+  },
+  {
+   "lemma": "hören",
+   "frequency": 481,
+   "logDice": 3.07
+  },
+  {
+   "lemma": "teilnehmen",
+   "frequency": 426,
+   "logDice": 3.42
+  },
+  {
+   "lemma": "aufzeichnen",
+   "frequency": 248,
+   "logDice": 4.86
+  },
+  {
+   "lemma": "zuhören",
+   "frequency": 261,
+   "logDice": 4.41
+  },
+  {
+   "lemma": "stattfinden",
+   "frequency": 298,
+   "logDice": 3.56
+  },
+  {
+   "lemma": "anfangen",
+   "frequency": 286,
+   "logDice": 3.71
+  },
+  {
+   "lemma": "mithören",
+   "frequency": 219,
+   "logDice": 4.59
+  },
+  {
+   "lemma": "verweigern",
+   "frequency": 228,
+   "logDice": 4.1
+  }
+ ],
+ "queryRelation [{\"lemma\":\"Haar\",\"pos\":\"Substantiv\",\"relation\":\"ATTR\",\"minFrequency\":5,\"limit\":25,\"filter\":{\"singleWordOnly\":true}}]": [
+  {
+   "lemma": "lang",
+   "frequency": 8056,
+   "logDice": 7.87
+  },
+  {
+   "lemma": "blond",
+   "frequency": 4363,
+   "logDice": 10.07
+  },
+  {
+   "lemma": "grau",
+   "frequency": 4595,
+   "logDice": 9.55
+  },
+  {
+   "lemma": "schwarz",
+   "frequency": 4576,
+   "logDice": 8.39
+  },
+  {
+   "lemma": "weiß",
+   "frequency": 3224,
+   "logDice": 7.79
+  },
+  {
+   "lemma": "kurz",
+   "frequency": 3315,
+   "logDice": 7.37
+  },
+  {
+   "lemma": "dunkel",
+   "frequency": 2079,
+   "logDice": 7.96
+  },
+  {
+   "lemma": "golden",
+   "frequency": 1720,
+   "logDice": 7.51
+  },
+  {
+   "lemma": "braun",
+   "frequency": 1485,
+   "logDice": 8.07
+  },
+  {
+   "lemma": "rot",
+   "frequency": 1250,
+   "logDice": 6.44
+  },
+  {
+   "lemma": "lockig",
+   "frequency": 932,
+   "logDice": 8.01
+  },
+  {
+   "lemma": "schön",
+   "frequency": 1191,
+   "logDice": 5.83
+  },
+  {
+   "lemma": "kraus",
+   "frequency": 752,
+   "logDice": 7.69
+  },
+  {
+   "lemma": "fliegend",
+   "frequency": 731,
+   "logDice": 7.4
+  },
+  {
+   "lemma": "fein",
+   "frequency": 791,
+   "logDice": 6.07
+  },
+  {
+   "lemma": "schneeweiß",
+   "frequency": 596,
+   "logDice": 7.32
+  },
+  {
+   "lemma": "gut",
+   "frequency": 1029,
+   "logDice": 3.99
+  },
+  {
+   "lemma": "gelb",
+   "frequency": 564,
+   "logDice": 6.36
+  },
+  {
+   "lemma": "dicht",
+   "frequency": 543,
+   "logDice": 6.43
+  },
+  {
+   "lemma": "wollig",
+   "frequency": 484,
+   "logDice": 7.06
+  },
+  {
+   "lemma": "weich",
+   "frequency": 515,
+   "logDice": 6.37
+  },
+  {
+   "lemma": "gefärbt",
+   "frequency": 455,
+   "logDice": 6.72
+  },
+  {
+   "lemma": "struppig",
+   "frequency": 436,
+   "logDice": 6.91
+  },
+  {
+   "lemma": "glatt",
+   "frequency": 429,
+   "logDice": 6.38
+  },
+  {
+   "lemma": "rötlich",
+   "frequency": 406,
+   "logDice": 6.19
+  }
+ ],
+ "queryRelation [{\"lemma\":\"Hilfe\",\"pos\":\"Substantiv\",\"relation\":\"~OBJA\",\"minFrequency\":5,\"limit\":25,\"exclude\":[\"währen\",\"bedienen\"],\"filter\":{\"singleWordOnly\":true}}]": [
+  {
+   "lemma": "leisten",
+   "frequency": 10051,
+   "logDice": 7.94
+  },
+  {
+   "lemma": "brauchen",
+   "frequency": 6280,
+   "logDice": 6.64
+  },
+  {
+   "lemma": "rufen",
+   "frequency": 5005,
+   "logDice": 7.05
+  },
+  {
+   "lemma": "anbieten",
+   "frequency": 4075,
+   "logDice": 6.95
+  },
+  {
+   "lemma": "bitten",
+   "frequency": 4063,
+   "logDice": 6.25
+  },
+  {
+   "lemma": "suchen",
+   "frequency": 3440,
+   "logDice": 5.91
+  },
+  {
+   "lemma": "erhalten",
+   "frequency": 3329,
+   "logDice": 4.33
+  },
+  {
+   "lemma": "benötigen",
+   "frequency": 2064,
+   "logDice": 6.67
+  },
+  {
+   "lemma": "bekommen",
+   "frequency": 2382,
+   "logDice": 5.14
+  },
+  {
+   "lemma": "holen",
+   "frequency": 1893,
+   "logDice": 5.99
+  },
+  {
+   "lemma": "bedürfen",
+   "frequency": 1632,
+   "logDice": 5.8
+  },
+  {
+   "lemma": "versprechen",
+   "frequency": 1179,
+   "logDice": 5.73
+  },
+  {
+   "lemma": "anrufen",
+   "frequency": 1052,
+   "logDice": 6.2
+  },
+  {
+   "lemma": "zusagen",
+   "frequency": 1000,
+   "logDice": 6.19
+  },
+  {
+   "lemma": "bieten",
+   "frequency": 1302,
+   "logDice": 4.75
+  },
+  {
+   "lemma": "erwarten",
+   "frequency": 942,
+   "logDice": 4.63
+  },
+  {
+   "lemma": "hoffen",
+   "frequency": 798,
+   "logDice": 4.95
+  },
+  {
+   "lemma": "erbitten",
+   "frequency": 620,
+   "logDice": 5.67
+  },
+  {
+   "lemma": "verweigern",
+   "frequency": 640,
+   "logDice": 5.23
+  },
+  {
+   "lemma": "senden",
+   "frequency": 636,
+   "logDice": 4.88
+  },
+  {
+   "lemma": "fordern",
+   "frequency": 648,
+   "logDice": 3.94
+  },
+  {
+   "lemma": "rechnen",
+   "frequency": 555,
+   "logDice": 4.12
+  },
+  {
+   "lemma": "eilen",
+   "frequency": 469,
+   "logDice": 4.77
+  },
+  {
+   "lemma": "annehmen",
+   "frequency": 655,
+   "logDice": 3.41
+  },
+  {
+   "lemma": "organisieren",
+   "frequency": 451,
+   "logDice": 4.47
+  }
+ ],
+ "queryRelation [{\"lemma\":\"Koffer\",\"pos\":\"Substantiv\",\"relation\":\"~OBJA\",\"minFrequency\":5,\"limit\":25,\"exclude\":[\"tragen\",\"öffnen\",\"mitnehmen\",\"übergeben\",\"holen\",\"abnehmen\"],\"filter\":{\"singleWordOnly\":true}}]": [
+  {
+   "lemma": "packen",
+   "frequency": 1506,
+   "logDice": 8.57
+  },
+  {
+   "lemma": "auspacken",
+   "frequency": 82,
+   "logDice": 6.61
+  },
+  {
+   "lemma": "schleppen",
+   "frequency": 48,
+   "logDice": 4.06
+  },
+  {
+   "lemma": "abholen",
+   "frequency": 46,
+   "logDice": 3.93
+  },
+  {
+   "lemma": "stehlen",
+   "frequency": 47,
+   "logDice": 3.34
+  },
+  {
+   "lemma": "abstellen",
+   "frequency": 47,
+   "logDice": 2.94
+  },
+  {
+   "lemma": "durchsuchen",
+   "frequency": 29,
+   "logDice": 3.69
+  },
+  {
+   "lemma": "mitbringen",
+   "frequency": 36,
+   "logDice": 2.74
+  },
+  {
+   "lemma": "zurücklassen",
+   "frequency": 27,
+   "logDice": 3.04
+  },
+  {
+   "lemma": "schmuggeln",
+   "frequency": 17,
+   "logDice": 4.15
+  },
+  {
+   "lemma": "transportieren",
+   "frequency": 27,
+   "logDice": 2.61
+  },
+  {
+   "lemma": "entwenden",
+   "frequency": 20,
+   "logDice": 3.49
+  },
+  {
+   "lemma": "verstauen",
+   "frequency": 15,
+   "logDice": 4.38
+  },
+  {
+   "lemma": "aufgeben",
+   "frequency": 42,
+   "logDice": 1.49
+  },
+  {
+   "lemma": "verschließen",
+   "frequency": 20,
+   "logDice": 2.64
+  },
+  {
+   "lemma": "deponieren",
+   "frequency": 13,
+   "logDice": 3.87
+  },
+  {
+   "lemma": "untersuchen",
+   "frequency": 30,
+   "logDice": 1.34
+  },
+  {
+   "lemma": "schnappen",
+   "frequency": 12,
+   "logDice": 3.25
+  },
+  {
+   "lemma": "erbrechen",
+   "frequency": 9,
+   "logDice": 3.63
+  },
+  {
+   "lemma": "wuchten",
+   "frequency": 8,
+   "logDice": 3.82
+  },
+  {
+   "lemma": "aufladen",
+   "frequency": 10,
+   "logDice": 3.02
+  },
+  {
+   "lemma": "gefallen",
+   "frequency": 16,
+   "logDice": 1.85
+  },
+  {
+   "lemma": "entgegennehmen",
+   "frequency": 12,
+   "logDice": 2.27
+  },
+  {
+   "lemma": "vertauschen",
+   "frequency": 10,
+   "logDice": 2.71
+  },
+  {
+   "lemma": "dabeihaben",
+   "frequency": 7,
+   "logDice": 3.61
+  }
+ ],
+ "queryRelation [{\"lemma\":\"Kritik\",\"pos\":\"Substantiv\",\"relation\":\"~OBJA\",\"minFrequency\":5,\"limit\":25,\"filter\":{\"singleWordOnly\":true}}]": [
+  {
+   "lemma": "üben",
+   "frequency": 12886,
+   "logDice": 9.77
+  },
+  {
+   "lemma": "stoßen",
+   "frequency": 5606,
+   "logDice": 8.04
+  },
+  {
+   "lemma": "geraten",
+   "frequency": 4654,
+   "logDice": 7.5
+  },
+  {
+   "lemma": "erhalten",
+   "frequency": 5203,
+   "logDice": 5.01
+  },
+  {
+   "lemma": "äußern",
+   "frequency": 3207,
+   "logDice": 6.96
+  },
+  {
+   "lemma": "zurückweisen",
+   "frequency": 3055,
+   "logDice": 7.21
+  },
+  {
+   "lemma": "ernten",
+   "frequency": 1497,
+   "logDice": 7.5
+  },
+  {
+   "lemma": "reagieren",
+   "frequency": 1633,
+   "logDice": 6.73
+  },
+  {
+   "lemma": "sorgen",
+   "frequency": 1630,
+   "logDice": 5.56
+  },
+  {
+   "lemma": "hageln",
+   "frequency": 920,
+   "logDice": 7.14
+  },
+  {
+   "lemma": "hervorrufen",
+   "frequency": 943,
+   "logDice": 6.34
+  },
+  {
+   "lemma": "auslösen",
+   "frequency": 982,
+   "logDice": 6.08
+  },
+  {
+   "lemma": "einbringen",
+   "frequency": 1004,
+   "logDice": 5.83
+  },
+  {
+   "lemma": "unterziehen",
+   "frequency": 888,
+   "logDice": 6.46
+  },
+  {
+   "lemma": "einstecken",
+   "frequency": 816,
+   "logDice": 6.8
+  },
+  {
+   "lemma": "bekommen",
+   "frequency": 1069,
+   "logDice": 4.08
+  },
+  {
+   "lemma": "aussetzen",
+   "frequency": 704,
+   "logDice": 5.38
+  },
+  {
+   "lemma": "teilen",
+   "frequency": 690,
+   "logDice": 5.02
+  },
+  {
+   "lemma": "erfahren",
+   "frequency": 723,
+   "logDice": 4.65
+  },
+  {
+   "lemma": "hören",
+   "frequency": 683,
+   "logDice": 3.16
+  },
+  {
+   "lemma": "erneuern",
+   "frequency": 385,
+   "logDice": 5.09
+  },
+  {
+   "lemma": "enthalten",
+   "frequency": 542,
+   "logDice": 3.36
+  },
+  {
+   "lemma": "unterwerfen",
+   "frequency": 377,
+   "logDice": 4.67
+  },
+  {
+   "lemma": "verstehen",
+   "frequency": 497,
+   "logDice": 3.5
+  },
+  {
+   "lemma": "bekräftigen",
+   "frequency": 328,
+   "logDice": 5.13
+  }
+ ],
+ "queryRelation [{\"lemma\":\"Kritik\",\"pos\":\"Substantiv\",\"relation\":\"ATTR\",\"minFrequency\":5,\"limit\":25,\"filter\":{\"singleWordOnly\":true}}]": [
+  {
+   "lemma": "scharf",
+   "frequency": 7421,
+   "logDice": 9.96
+  },
+  {
+   "lemma": "heftig",
+   "frequency": 5273,
+   "logDice": 9.56
+  },
+  {
+   "lemma": "positiv",
+   "frequency": 3046,
+   "logDice": 8.47
+  },
+  {
+   "lemma": "massiv",
+   "frequency": 2525,
+   "logDice": 8.71
+  },
+  {
+   "lemma": "öffentlich",
+   "frequency": 2682,
+   "logDice": 6.82
+  },
+  {
+   "lemma": "harsch",
+   "frequency": 1784,
+   "logDice": 8.92
+  },
+  {
+   "lemma": "gut",
+   "frequency": 2350,
+   "logDice": 5.18
+  },
+  {
+   "lemma": "deutlich",
+   "frequency": 1447,
+   "logDice": 7.36
+  },
+  {
+   "lemma": "geäußert",
+   "frequency": 1108,
+   "logDice": 8.12
+  },
+  {
+   "lemma": "berechtigt",
+   "frequency": 1129,
+   "logDice": 7.76
+  },
+  {
+   "lemma": "negativ",
+   "frequency": 1146,
+   "logDice": 7.5
+  },
+  {
+   "lemma": "gemischt",
+   "frequency": 876,
+   "logDice": 7.55
+  },
+  {
+   "lemma": "zeitgenössisch",
+   "frequency": 880,
+   "logDice": 7.42
+  },
+  {
+   "lemma": "hart",
+   "frequency": 942,
+   "logDice": 6.6
+  },
+  {
+   "lemma": "stark",
+   "frequency": 885,
+   "logDice": 5.26
+  },
+  {
+   "lemma": "vernichtend",
+   "frequency": 606,
+   "logDice": 7.32
+  },
+  {
+   "lemma": "international",
+   "frequency": 795,
+   "logDice": 5.14
+  },
+  {
+   "lemma": "sachlich",
+   "frequency": 580,
+   "logDice": 6.53
+  },
+  {
+   "lemma": "herb",
+   "frequency": 510,
+   "logDice": 7
+  },
+  {
+   "lemma": "grundsätzlich",
+   "frequency": 545,
+   "logDice": 6.43
+  },
+  {
+   "lemma": "aufgeführt",
+   "frequency": 506,
+   "logDice": 6.66
+  },
+  {
+   "lemma": "erheblich",
+   "frequency": 567,
+   "logDice": 5.74
+  },
+  {
+   "lemma": "schlecht",
+   "frequency": 566,
+   "logDice": 5.71
+  },
+  {
+   "lemma": "konstruktiv",
+   "frequency": 471,
+   "logDice": 6.76
+  },
+  {
+   "lemma": "anhaltend",
+   "frequency": 482,
+   "logDice": 6.57
+  }
+ ],
+ "queryRelation [{\"lemma\":\"Lied\",\"pos\":\"Substantiv\",\"relation\":\"~OBJA\",\"minFrequency\":5,\"limit\":25,\"exclude\":[\"schreiben\",\"aufnehmen\",\"enthalten\",\"veröffentlichen\",\"hören\",\"spielen\",\"vortragen\",\"erklingen\",\"präsentieren\",\"widmen\",\"interpretieren\"],\"filter\":{\"singleWordOnly\":true}}]": [
+  {
+   "lemma": "singen",
+   "frequency": 16619,
+   "logDice": 9.49
+  },
+  {
+   "lemma": "anstimmen",
+   "frequency": 1257,
+   "logDice": 7.25
+  },
+  {
+   "lemma": "komponieren",
+   "frequency": 1376,
+   "logDice": 6.54
+  },
+  {
+   "lemma": "dichten",
+   "frequency": 1011,
+   "logDice": 6.9
+  },
+  {
+   "lemma": "vorsingen",
+   "frequency": 479,
+   "logDice": 5.97
+  },
+  {
+   "lemma": "covern",
+   "frequency": 399,
+   "logDice": 5.56
+  },
+  {
+   "lemma": "produzieren",
+   "frequency": 478,
+   "logDice": 4.49
+  },
+  {
+   "lemma": "umfassen",
+   "frequency": 492,
+   "logDice": 3.91
+  },
+  {
+   "lemma": "beinhalten",
+   "frequency": 384,
+   "logDice": 4.95
+  },
+  {
+   "lemma": "pfeifen",
+   "frequency": 348,
+   "logDice": 5.31
+  },
+  {
+   "lemma": "gefallen",
+   "frequency": 361,
+   "logDice": 4.98
+  },
+  {
+   "lemma": "beisteuern",
+   "frequency": 324,
+   "logDice": 5.11
+  },
+  {
+   "lemma": "lernen",
+   "frequency": 414,
+   "logDice": 3.81
+  },
+  {
+   "lemma": "verfassen",
+   "frequency": 362,
+   "logDice": 4.21
+  },
+  {
+   "lemma": "kennen",
+   "frequency": 428,
+   "logDice": 3.27
+  },
+  {
+   "lemma": "mitsingen",
+   "frequency": 257,
+   "logDice": 5.06
+  },
+  {
+   "lemma": "verwenden",
+   "frequency": 415,
+   "logDice": 3.13
+  },
+  {
+   "lemma": "beginnen",
+   "frequency": 509,
+   "logDice": 2.48
+  },
+  {
+   "lemma": "einspielen",
+   "frequency": 249,
+   "logDice": 4.67
+  },
+  {
+   "lemma": "bewerben",
+   "frequency": 250,
+   "logDice": 4.47
+  },
+  {
+   "lemma": "bezeichnen",
+   "frequency": 358,
+   "logDice": 2.89
+  },
+  {
+   "lemma": "lehren",
+   "frequency": 258,
+   "logDice": 3.75
+  },
+  {
+   "lemma": "aufführen",
+   "frequency": 239,
+   "logDice": 3.87
+  },
+  {
+   "lemma": "begleiten",
+   "frequency": 263,
+   "logDice": 3.47
+  },
+  {
+   "lemma": "beschreiben",
+   "frequency": 272,
+   "logDice": 3.19
+  }
+ ],
+ "queryRelation [{\"lemma\":\"Maßnahme\",\"pos\":\"Substantiv\",\"relation\":\"~OBJA\",\"minFrequency\":5,\"limit\":25,\"filter\":{\"singleWordOnly\":true}}]": [
+  {
+   "lemma": "ergreifen",
+   "frequency": 14563,
+   "logDice": 9.33
+  },
+  {
+   "lemma": "treffen",
+   "frequency": 8056,
+   "logDice": 6.85
+  },
+  {
+   "lemma": "einleiten",
+   "frequency": 2284,
+   "logDice": 6.91
+  },
+  {
+   "lemma": "durchführen",
+   "frequency": 2352,
+   "logDice": 6.09
+  },
+  {
+   "lemma": "umsetzen",
+   "frequency": 1565,
+   "logDice": 6.22
+  },
+  {
+   "lemma": "darstellen",
+   "frequency": 1649,
+   "logDice": 4.92
+  },
+  {
+   "lemma": "fordern",
+   "frequency": 1524,
+   "logDice": 5.19
+  },
+  {
+   "lemma": "vorschlagen",
+   "frequency": 1286,
+   "logDice": 5.76
+  },
+  {
+   "lemma": "beschließen",
+   "frequency": 1317,
+   "logDice": 5.11
+  },
+  {
+   "lemma": "vorsehen",
+   "frequency": 1156,
+   "logDice": 5.16
+  },
+  {
+   "lemma": "unterstützen",
+   "frequency": 1045,
+   "logDice": 4.64
+  },
+  {
+   "lemma": "denken",
+   "frequency": 862,
+   "logDice": 5.61
+  },
+  {
+   "lemma": "brauchen",
+   "frequency": 1137,
+   "logDice": 4.21
+  },
+  {
+   "lemma": "anordnen",
+   "frequency": 824,
+   "logDice": 5.17
+  },
+  {
+   "lemma": "erfordern",
+   "frequency": 794,
+   "logDice": 5.26
+  },
+  {
+   "lemma": "planen",
+   "frequency": 784,
+   "logDice": 5.01
+  },
+  {
+   "lemma": "umfassen",
+   "frequency": 806,
+   "logDice": 4.52
+  },
+  {
+   "lemma": "hören",
+   "frequency": 1093,
+   "logDice": 3.2
+  },
+  {
+   "lemma": "ankündigen",
+   "frequency": 714,
+   "logDice": 4.89
+  },
+  {
+   "lemma": "enthalten",
+   "frequency": 686,
+   "logDice": 3.6
+  },
+  {
+   "lemma": "fördern",
+   "frequency": 556,
+   "logDice": 4.35
+  },
+  {
+   "lemma": "begründen",
+   "frequency": 546,
+   "logDice": 4.1
+  },
+  {
+   "lemma": "begrüßen",
+   "frequency": 471,
+   "logDice": 4.51
+  },
+  {
+   "lemma": "prüfen",
+   "frequency": 475,
+   "logDice": 4.26
+  },
+  {
+   "lemma": "betreffen",
+   "frequency": 520,
+   "logDice": 3.81
+  }
+ ],
+ "queryRelation [{\"lemma\":\"Mehrheit\",\"pos\":\"Substantiv\",\"relation\":\"ATTR\",\"minFrequency\":5,\"limit\":25,\"filter\":{\"singleWordOnly\":true}}]": [
+  {
+   "lemma": "groß",
+   "frequency": 22484,
+   "logDice": 7.21
+  },
+  {
+   "lemma": "absolut",
+   "frequency": 14002,
+   "logDice": 10.65
+  },
+  {
+   "lemma": "überwiegend",
+   "frequency": 5026,
+   "logDice": 9.58
+  },
+  {
+   "lemma": "knapp",
+   "frequency": 3608,
+   "logDice": 9.08
+  },
+  {
+   "lemma": "überwältigend",
+   "frequency": 3231,
+   "logDice": 9.17
+  },
+  {
+   "lemma": "breit",
+   "frequency": 3022,
+   "logDice": 7.7
+  },
+  {
+   "lemma": "einfach",
+   "frequency": 3048,
+   "logDice": 7.6
+  },
+  {
+   "lemma": "deutlich",
+   "frequency": 2558,
+   "logDice": 7.92
+  },
+  {
+   "lemma": "erforderlich",
+   "frequency": 2023,
+   "logDice": 7.36
+  },
+  {
+   "lemma": "qualifiziert",
+   "frequency": 1652,
+   "logDice": 8
+  },
+  {
+   "lemma": "klar",
+   "frequency": 1834,
+   "logDice": 7.15
+  },
+  {
+   "lemma": "parlamentarisch",
+   "frequency": 1617,
+   "logDice": 7.47
+  },
+  {
+   "lemma": "relativ",
+   "frequency": 1176,
+   "logDice": 7.55
+  },
+  {
+   "lemma": "übergroß",
+   "frequency": 981,
+   "logDice": 7.45
+  },
+  {
+   "lemma": "politisch",
+   "frequency": 920,
+   "logDice": 4.93
+  },
+  {
+   "lemma": "notwendig",
+   "frequency": 732,
+   "logDice": 5.89
+  },
+  {
+   "lemma": "rot-grün",
+   "frequency": 632,
+   "logDice": 6.73
+  },
+  {
+   "lemma": "wechselnd",
+   "frequency": 510,
+   "logDice": 6.26
+  },
+  {
+   "lemma": "nötig",
+   "frequency": 513,
+   "logDice": 6.02
+  },
+  {
+   "lemma": "stabil",
+   "frequency": 443,
+   "logDice": 6.01
+  },
+  {
+   "lemma": "bürgerlich",
+   "frequency": 475,
+   "logDice": 5.6
+  },
+  {
+   "lemma": "gleichen",
+   "frequency": 533,
+   "logDice": 4.71
+  },
+  {
+   "lemma": "ausreichend",
+   "frequency": 418,
+   "logDice": 5.72
+  },
+  {
+   "lemma": "hauchdünn",
+   "frequency": 365,
+   "logDice": 6.08
+  },
+  {
+   "lemma": "demokratisch",
+   "frequency": 412,
+   "logDice": 5.34
+  }
+ ],
+ "queryRelation [{\"lemma\":\"Problem\",\"pos\":\"Substantiv\",\"relation\":\"ATTR\",\"minFrequency\":5,\"limit\":25,\"filter\":{\"singleWordOnly\":true}}]": [
+  {
+   "lemma": "groß",
+   "frequency": 21703,
+   "logDice": 7.12
+  },
+  {
+   "lemma": "technisch",
+   "frequency": 11646,
+   "logDice": 9.18
+  },
+  {
+   "lemma": "finanziell",
+   "frequency": 6655,
+   "logDice": 8.7
+  },
+  {
+   "lemma": "gesundheitlich",
+   "frequency": 5577,
+   "logDice": 9.02
+  },
+  {
+   "lemma": "sozial",
+   "frequency": 3997,
+   "logDice": 7.53
+  },
+  {
+   "lemma": "wirtschaftlich",
+   "frequency": 3426,
+   "logDice": 7.3
+  },
+  {
+   "lemma": "eigentlich",
+   "frequency": 2957,
+   "logDice": 7.55
+  },
+  {
+   "lemma": "erheblich",
+   "frequency": 2780,
+   "logDice": 7.41
+  },
+  {
+   "lemma": "psychisch",
+   "frequency": 2387,
+   "logDice": 7.79
+  },
+  {
+   "lemma": "strukturell",
+   "frequency": 2369,
+   "logDice": 7.84
+  },
+  {
+   "lemma": "schwierig",
+   "frequency": 2277,
+   "logDice": 7.38
+  },
+  {
+   "lemma": "aktuell",
+   "frequency": 1901,
+   "logDice": 6.8
+  },
+  {
+   "lemma": "zentral",
+   "frequency": 1765,
+   "logDice": 6.8
+  },
+  {
+   "lemma": "wichtig",
+   "frequency": 2008,
+   "logDice": 5.87
+  },
+  {
+   "lemma": "neu",
+   "frequency": 2544,
+   "logDice": 4.54
+  },
+  {
+   "lemma": "massiv",
+   "frequency": 1612,
+   "logDice": 7.09
+  },
+  {
+   "lemma": "gesellschaftlich",
+   "frequency": 1593,
+   "logDice": 6.93
+  },
+  {
+   "lemma": "politisch",
+   "frequency": 1886,
+   "logDice": 5.79
+  },
+  {
+   "lemma": "besonder",
+   "frequency": 1773,
+   "logDice": 5.89
+  },
+  {
+   "lemma": "ungelöst",
+   "frequency": 1440,
+   "logDice": 7.24
+  },
+  {
+   "lemma": "ähnlich",
+   "frequency": 1561,
+   "logDice": 6.5
+  },
+  {
+   "lemma": "ernst",
+   "frequency": 1414,
+   "logDice": 6.87
+  },
+  {
+   "lemma": "konkret",
+   "frequency": 1426,
+   "logDice": 6.5
+  },
+  {
+   "lemma": "gleichen",
+   "frequency": 1452,
+   "logDice": 5.9
+  },
+  {
+   "lemma": "grundsätzlich",
+   "frequency": 1167,
+   "logDice": 6.59
+  }
+ ],
+ "queryRelation [{\"lemma\":\"Rede\",\"pos\":\"Substantiv\",\"relation\":\"~OBJA\",\"minFrequency\":5,\"limit\":25,\"filter\":{\"singleWordOnly\":true}}]": [
+  {
+   "lemma": "halten",
+   "frequency": 21149,
+   "logDice": 7.17
+  },
+  {
+   "lemma": "hören",
+   "frequency": 3182,
+   "logDice": 5.5
+  },
+  {
+   "lemma": "schließen",
+   "frequency": 1151,
+   "logDice": 4.55
+  },
+  {
+   "lemma": "anhören",
+   "frequency": 922,
+   "logDice": 5.64
+  },
+  {
+   "lemma": "lesen",
+   "frequency": 939,
+   "logDice": 4.86
+  },
+  {
+   "lemma": "beginnen",
+   "frequency": 1185,
+   "logDice": 3.68
+  },
+  {
+   "lemma": "nachlesen",
+   "frequency": 679,
+   "logDice": 5.99
+  },
+  {
+   "lemma": "beenden",
+   "frequency": 686,
+   "logDice": 4.47
+  },
+  {
+   "lemma": "unterbrechen",
+   "frequency": 461,
+   "logDice": 4.81
+  },
+  {
+   "lemma": "erinnern",
+   "frequency": 554,
+   "logDice": 3.92
+  },
+  {
+   "lemma": "zuhören",
+   "frequency": 467,
+   "logDice": 4.57
+  },
+  {
+   "lemma": "verstehen",
+   "frequency": 470,
+   "logDice": 3.34
+  },
+  {
+   "lemma": "vernehmen",
+   "frequency": 329,
+   "logDice": 4.38
+  },
+  {
+   "lemma": "schreiben",
+   "frequency": 453,
+   "logDice": 2.94
+  },
+  {
+   "lemma": "verfolgen",
+   "frequency": 331,
+   "logDice": 3.58
+  },
+  {
+   "lemma": "lauschen",
+   "frequency": 239,
+   "logDice": 4.52
+  },
+  {
+   "lemma": "fortsetzen",
+   "frequency": 271,
+   "logDice": 3.34
+  },
+  {
+   "lemma": "zitieren",
+   "frequency": 240,
+   "logDice": 3.71
+  },
+  {
+   "lemma": "vortragen",
+   "frequency": 242,
+   "logDice": 3.62
+  },
+  {
+   "lemma": "vorlesen",
+   "frequency": 207,
+   "logDice": 4.16
+  },
+  {
+   "lemma": "schwingen",
+   "frequency": 204,
+   "logDice": 3.98
+  },
+  {
+   "lemma": "vorbereiten",
+   "frequency": 208,
+   "logDice": 3.37
+  },
+  {
+   "lemma": "wiederholen",
+   "frequency": 208,
+   "logDice": 3.31
+  },
+  {
+   "lemma": "verlesen",
+   "frequency": 167,
+   "logDice": 3.9
+  },
+  {
+   "lemma": "durchlesen",
+   "frequency": 147,
+   "logDice": 3.93
+  }
+ ],
+ "queryRelation [{\"lemma\":\"Regen\",\"pos\":\"Substantiv\",\"relation\":\"ATTR\",\"minFrequency\":5,\"limit\":25,\"exclude\":[\"gefallen\",\"verbündet\"],\"filter\":{\"singleWordOnly\":true}}]": [
+  {
+   "lemma": "strömend",
+   "frequency": 198,
+   "logDice": 9.02
+  },
+  {
+   "lemma": "stark",
+   "frequency": 338,
+   "logDice": 4.1
+  },
+  {
+   "lemma": "heftig",
+   "frequency": 117,
+   "logDice": 5.04
+  },
+  {
+   "lemma": "anhaltend",
+   "frequency": 89,
+   "logDice": 5.74
+  },
+  {
+   "lemma": "sauer",
+   "frequency": 79,
+   "logDice": 6.31
+  },
+  {
+   "lemma": "einsetzend",
+   "frequency": 64,
+   "logDice": 7.25
+  },
+  {
+   "lemma": "fallend",
+   "frequency": 39,
+   "logDice": 5.32
+  },
+  {
+   "lemma": "tropisch",
+   "frequency": 27,
+   "logDice": 4.23
+  },
+  {
+   "lemma": "andauernd",
+   "frequency": 21,
+   "logDice": 4.44
+  },
+  {
+   "lemma": "befruchtend",
+   "frequency": 15,
+   "logDice": 6.2
+  },
+  {
+   "lemma": "reichlich",
+   "frequency": 19,
+   "logDice": 4.43
+  },
+  {
+   "lemma": "ausbleibend",
+   "frequency": 13,
+   "logDice": 5.63
+  },
+  {
+   "lemma": "herabfallend",
+   "frequency": 12,
+   "logDice": 5.75
+  },
+  {
+   "lemma": "häufig",
+   "frequency": 17,
+   "logDice": 3.23
+  },
+  {
+   "lemma": "bevorstehend",
+   "frequency": 14,
+   "logDice": 3.41
+  },
+  {
+   "lemma": "periodisch",
+   "frequency": 10,
+   "logDice": 4.4
+  },
+  {
+   "lemma": "fein",
+   "frequency": 25,
+   "logDice": 1.57
+  },
+  {
+   "lemma": "einfallend",
+   "frequency": 8,
+   "logDice": 4.82
+  },
+  {
+   "lemma": "mangelnd",
+   "frequency": 13,
+   "logDice": 2.76
+  },
+  {
+   "lemma": "tagelang",
+   "frequency": 7,
+   "logDice": 4.96
+  },
+  {
+   "lemma": "golden",
+   "frequency": 20,
+   "logDice": 1.73
+  },
+  {
+   "lemma": "leicht",
+   "frequency": 21,
+   "logDice": 1.57
+  },
+  {
+   "lemma": "erfrischend",
+   "frequency": 6,
+   "logDice": 4.45
+  },
+  {
+   "lemma": "werdend",
+   "frequency": 9,
+   "logDice": 2.67
+  },
+  {
+   "lemma": "eintretend",
+   "frequency": 7,
+   "logDice": 3.31
+  }
+ ],
+ "queryRelation [{\"lemma\":\"Verantwortung\",\"pos\":\"Substantiv\",\"relation\":\"~OBJA\",\"minFrequency\":5,\"limit\":25,\"filter\":{\"singleWordOnly\":true},\"exclude\":[\"nachkommen\"]}]": [
+  {
+   "lemma": "übernehmen",
+   "frequency": 24017,
+   "logDice": 8.55
+  },
+  {
+   "lemma": "tragen",
+   "frequency": 21933,
+   "logDice": 8.03
+  },
+  {
+   "lemma": "wahrnehmen",
+   "frequency": 2692,
+   "logDice": 7.42
+  },
+  {
+   "lemma": "übertragen",
+   "frequency": 1249,
+   "logDice": 5.78
+  },
+  {
+   "lemma": "entziehen",
+   "frequency": 1051,
+   "logDice": 6.14
+  },
+  {
+   "lemma": "zuschieben",
+   "frequency": 594,
+   "logDice": 6.73
+  },
+  {
+   "lemma": "ablehnen",
+   "frequency": 735,
+   "logDice": 4.53
+  },
+  {
+   "lemma": "abwälzen",
+   "frequency": 394,
+   "logDice": 6.09
+  },
+  {
+   "lemma": "überlassen",
+   "frequency": 478,
+   "logDice": 4.89
+  },
+  {
+   "lemma": "abschieben",
+   "frequency": 379,
+   "logDice": 5.93
+  },
+  {
+   "lemma": "schieben",
+   "frequency": 354,
+   "logDice": 5.05
+  },
+  {
+   "lemma": "abgeben",
+   "frequency": 413,
+   "logDice": 4.09
+  },
+  {
+   "lemma": "abnehmen",
+   "frequency": 341,
+   "logDice": 4.53
+  },
+  {
+   "lemma": "zuweisen",
+   "frequency": 299,
+   "logDice": 5.06
+  },
+  {
+   "lemma": "übergeben",
+   "frequency": 328,
+   "logDice": 4.3
+  },
+  {
+   "lemma": "weisen",
+   "frequency": 306,
+   "logDice": 4.56
+  },
+  {
+   "lemma": "laden",
+   "frequency": 293,
+   "logDice": 4.72
+  },
+  {
+   "lemma": "bedeuten",
+   "frequency": 354,
+   "logDice": 3.63
+  },
+  {
+   "lemma": "erinnern",
+   "frequency": 342,
+   "logDice": 3.39
+  },
+  {
+   "lemma": "zurückweisen",
+   "frequency": 283,
+   "logDice": 3.86
+  },
+  {
+   "lemma": "betonen",
+   "frequency": 242,
+   "logDice": 3.72
+  },
+  {
+   "lemma": "mittragen",
+   "frequency": 179,
+   "logDice": 4.84
+  },
+  {
+   "lemma": "auferlegen",
+   "frequency": 190,
+   "logDice": 4.46
+  },
+  {
+   "lemma": "treffen",
+   "frequency": 319,
+   "logDice": 2.29
+  },
+  {
+   "lemma": "teilen",
+   "frequency": 212,
+   "logDice": 3.4
+  }
+ ],
+ "queryRelation [{\"lemma\":\"Wetter\",\"pos\":\"Substantiv\",\"relation\":\"ATTR\",\"minFrequency\":5,\"limit\":25,\"filter\":{\"singleWordOnly\":true}}]": [
+  {
+   "lemma": "schlecht",
+   "frequency": 8286,
+   "logDice": 9.79
+  },
+  {
+   "lemma": "schön",
+   "frequency": 5226,
+   "logDice": 8.06
+  },
+  {
+   "lemma": "gut",
+   "frequency": 5072,
+   "logDice": 6.32
+  },
+  {
+   "lemma": "trocken",
+   "frequency": 1941,
+   "logDice": 8.61
+  },
+  {
+   "lemma": "warm",
+   "frequency": 1357,
+   "logDice": 7.78
+  },
+  {
+   "lemma": "kalt",
+   "frequency": 1331,
+   "logDice": 7.54
+  },
+  {
+   "lemma": "stürmisch",
+   "frequency": 1068,
+   "logDice": 8.61
+  },
+  {
+   "lemma": "klar",
+   "frequency": 1081,
+   "logDice": 6.81
+  },
+  {
+   "lemma": "schlagend",
+   "frequency": 849,
+   "logDice": 8.53
+  },
+  {
+   "lemma": "trüb",
+   "frequency": 834,
+   "logDice": 8.18
+  },
+  {
+   "lemma": "heiter",
+   "frequency": 814,
+   "logDice": 7.82
+  },
+  {
+   "lemma": "böse",
+   "frequency": 871,
+   "logDice": 7.24
+  },
+  {
+   "lemma": "feucht",
+   "frequency": 786,
+   "logDice": 7.65
+  },
+  {
+   "lemma": "sonnig",
+   "frequency": 719,
+   "logDice": 8.05
+  },
+  {
+   "lemma": "regnerisch",
+   "frequency": 613,
+   "logDice": 8.12
+  },
+  {
+   "lemma": "nass",
+   "frequency": 569,
+   "logDice": 7.52
+  },
+  {
+   "lemma": "hell",
+   "frequency": 579,
+   "logDice": 6.56
+  },
+  {
+   "lemma": "ruhig",
+   "frequency": 532,
+   "logDice": 6.81
+  },
+  {
+   "lemma": "heiß",
+   "frequency": 551,
+   "logDice": 6.5
+  },
+  {
+   "lemma": "mild",
+   "frequency": 486,
+   "logDice": 6.78
+  },
+  {
+   "lemma": "still",
+   "frequency": 495,
+   "logDice": 6.39
+  },
+  {
+   "lemma": "wechselhaft",
+   "frequency": 389,
+   "logDice": 7.48
+  },
+  {
+   "lemma": "kühl",
+   "frequency": 399,
+   "logDice": 6.85
+  },
+  {
+   "lemma": "günstig",
+   "frequency": 398,
+   "logDice": 6.13
+  },
+  {
+   "lemma": "ungünstig",
+   "frequency": 308,
+   "logDice": 6.69
+  }
+ ],
+ "queryRelation [{\"lemma\":\"Wind\",\"pos\":\"Substantiv\",\"relation\":\"ATTR\",\"minFrequency\":5,\"limit\":25,\"exclude\":[\"gut\"],\"filter\":{\"singleWordOnly\":true}}]": [
+  {
+   "lemma": "stark",
+   "frequency": 5478,
+   "logDice": 7.91
+  },
+  {
+   "lemma": "frisch",
+   "frequency": 2975,
+   "logDice": 8.72
+  },
+  {
+   "lemma": "kalt",
+   "frequency": 2472,
+   "logDice": 8.35
+  },
+  {
+   "lemma": "günstig",
+   "frequency": 1776,
+   "logDice": 8.18
+  },
+  {
+   "lemma": "heftig",
+   "frequency": 1537,
+   "logDice": 8.01
+  },
+  {
+   "lemma": "widrig",
+   "frequency": 902,
+   "logDice": 8.32
+  },
+  {
+   "lemma": "wehend",
+   "frequency": 860,
+   "logDice": 8.33
+  },
+  {
+   "lemma": "heiß",
+   "frequency": 925,
+   "logDice": 7.15
+  },
+  {
+   "lemma": "eisig",
+   "frequency": 735,
+   "logDice": 8.03
+  },
+  {
+   "lemma": "scharf",
+   "frequency": 723,
+   "logDice": 6.82
+  },
+  {
+   "lemma": "schwach",
+   "frequency": 681,
+   "logDice": 6.57
+  },
+  {
+   "lemma": "sanft",
+   "frequency": 597,
+   "logDice": 7.1
+  },
+  {
+   "lemma": "mäßig",
+   "frequency": 519,
+   "logDice": 7.24
+  },
+  {
+   "lemma": "leicht",
+   "frequency": 585,
+   "logDice": 5.95
+  },
+  {
+   "lemma": "herrschend",
+   "frequency": 484,
+   "logDice": 6.9
+  },
+  {
+   "lemma": "warm",
+   "frequency": 481,
+   "logDice": 6.18
+  },
+  {
+   "lemma": "kühl",
+   "frequency": 429,
+   "logDice": 6.79
+  },
+  {
+   "lemma": "stürmisch",
+   "frequency": 412,
+   "logDice": 7.02
+  },
+  {
+   "lemma": "vorherrschend",
+   "frequency": 340,
+   "logDice": 6.79
+  },
+  {
+   "lemma": "westlich",
+   "frequency": 418,
+   "logDice": 5.49
+  },
+  {
+   "lemma": "trocken",
+   "frequency": 367,
+   "logDice": 6.09
+  },
+  {
+   "lemma": "ungünstig",
+   "frequency": 334,
+   "logDice": 6.61
+  },
+  {
+   "lemma": "leise",
+   "frequency": 314,
+   "logDice": 6.34
+  },
+  {
+   "lemma": "kräftig",
+   "frequency": 324,
+   "logDice": 5.86
+  },
+  {
+   "lemma": "veränderlich",
+   "frequency": 279,
+   "logDice": 6.63
+  }
+ ],
+ "queryRelation [{\"lemma\":\"Wind\",\"pos\":\"Substantiv\",\"relation\":\"ATTR\",\"minFrequency\":5,\"limit\":25,\"filter\":{\"singleWordOnly\":true}}]": [
+  {
+   "lemma": "stark",
+   "frequency": 5478,
+   "logDice": 7.91
+  },
+  {
+   "lemma": "frisch",
+   "frequency": 2975,
+   "logDice": 8.72
+  },
+  {
+   "lemma": "kalt",
+   "frequency": 2472,
+   "logDice": 8.35
+  },
+  {
+   "lemma": "günstig",
+   "frequency": 1776,
+   "logDice": 8.18
+  },
+  {
+   "lemma": "heftig",
+   "frequency": 1537,
+   "logDice": 8.01
+  },
+  {
+   "lemma": "widrig",
+   "frequency": 902,
+   "logDice": 8.32
+  },
+  {
+   "lemma": "wehend",
+   "frequency": 860,
+   "logDice": 8.33
+  },
+  {
+   "lemma": "heiß",
+   "frequency": 925,
+   "logDice": 7.15
+  },
+  {
+   "lemma": "gut",
+   "frequency": 1462,
+   "logDice": 4.5
+  },
+  {
+   "lemma": "eisig",
+   "frequency": 735,
+   "logDice": 8.03
+  },
+  {
+   "lemma": "scharf",
+   "frequency": 723,
+   "logDice": 6.82
+  },
+  {
+   "lemma": "schwach",
+   "frequency": 681,
+   "logDice": 6.57
+  },
+  {
+   "lemma": "sanft",
+   "frequency": 597,
+   "logDice": 7.1
+  },
+  {
+   "lemma": "mäßig",
+   "frequency": 519,
+   "logDice": 7.24
+  },
+  {
+   "lemma": "leicht",
+   "frequency": 585,
+   "logDice": 5.95
+  },
+  {
+   "lemma": "herrschend",
+   "frequency": 484,
+   "logDice": 6.9
+  },
+  {
+   "lemma": "warm",
+   "frequency": 481,
+   "logDice": 6.18
+  },
+  {
+   "lemma": "kühl",
+   "frequency": 429,
+   "logDice": 6.79
+  },
+  {
+   "lemma": "stürmisch",
+   "frequency": 412,
+   "logDice": 7.02
+  },
+  {
+   "lemma": "vorherrschend",
+   "frequency": 340,
+   "logDice": 6.79
+  },
+  {
+   "lemma": "westlich",
+   "frequency": 418,
+   "logDice": 5.49
+  },
+  {
+   "lemma": "trocken",
+   "frequency": 367,
+   "logDice": 6.09
+  },
+  {
+   "lemma": "ungünstig",
+   "frequency": 334,
+   "logDice": 6.61
+  },
+  {
+   "lemma": "leise",
+   "frequency": 314,
+   "logDice": 6.34
+  },
+  {
+   "lemma": "kräftig",
+   "frequency": 324,
+   "logDice": 5.86
+  }
+ ],
+ "queryRelation [{\"lemma\":\"Ziel\",\"pos\":\"Substantiv\",\"relation\":\"~OBJA\",\"minFrequency\":5,\"limit\":25,\"filter\":{\"singleWordOnly\":true}}]": [
+  {
+   "lemma": "erreichen",
+   "frequency": 39139,
+   "logDice": 8.53
+  },
+  {
+   "lemma": "verfolgen",
+   "frequency": 18356,
+   "logDice": 9.2
+  },
+  {
+   "lemma": "setzen",
+   "frequency": 7507,
+   "logDice": 6.43
+  },
+  {
+   "lemma": "verfehlen",
+   "frequency": 3464,
+   "logDice": 7.79
+  },
+  {
+   "lemma": "dienen",
+   "frequency": 3685,
+   "logDice": 6
+  },
+  {
+   "lemma": "formulieren",
+   "frequency": 1147,
+   "logDice": 6.04
+  },
+  {
+   "lemma": "stecken",
+   "frequency": 1086,
+   "logDice": 5.36
+  },
+  {
+   "lemma": "verwirklichen",
+   "frequency": 981,
+   "logDice": 5.91
+  },
+  {
+   "lemma": "angreifen",
+   "frequency": 1030,
+   "logDice": 5.28
+  },
+  {
+   "lemma": "unterstützen",
+   "frequency": 1028,
+   "logDice": 4.53
+  },
+  {
+   "lemma": "treffen",
+   "frequency": 1092,
+   "logDice": 3.91
+  },
+  {
+   "lemma": "durchsetzen",
+   "frequency": 825,
+   "logDice": 4.83
+  },
+  {
+   "lemma": "hören",
+   "frequency": 1182,
+   "logDice": 3.31
+  },
+  {
+   "lemma": "umsetzen",
+   "frequency": 728,
+   "logDice": 4.95
+  },
+  {
+   "lemma": "definieren",
+   "frequency": 669,
+   "logDice": 5.26
+  },
+  {
+   "lemma": "kennen",
+   "frequency": 786,
+   "logDice": 4
+  },
+  {
+   "lemma": "verlieren",
+   "frequency": 816,
+   "logDice": 3.63
+  },
+  {
+   "lemma": "anstreben",
+   "frequency": 581,
+   "logDice": 5.09
+  },
+  {
+   "lemma": "weiterverfolgen",
+   "frequency": 542,
+   "logDice": 5.24
+  },
+  {
+   "lemma": "erfüllen",
+   "frequency": 675,
+   "logDice": 4.17
+  },
+  {
+   "lemma": "festlegen",
+   "frequency": 578,
+   "logDice": 4.69
+  },
+  {
+   "lemma": "vorgeben",
+   "frequency": 517,
+   "logDice": 5.08
+  },
+  {
+   "lemma": "bekräftigen",
+   "frequency": 521,
+   "logDice": 5.03
+  },
+  {
+   "lemma": "nähern",
+   "frequency": 511,
+   "logDice": 4.88
+  },
+  {
+   "lemma": "aufgeben",
+   "frequency": 552,
+   "logDice": 4.36
+  }
+ ]
+}

@@ -9,7 +9,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { resolveItemInteractive, fillStringInteractive } from '../course/resolve.js'
+import { baueSichten, resolveItemInteractive, fillStringInteractive } from '../course/resolve.js'
 import station1 from '../course/content/station-1.js'
 
 const FEHLER_POOL = [
@@ -119,14 +119,10 @@ describe('resolveItemInteractive – F5 (Datenblick)', () => {
 })
 
 describe('fillStringInteractive', () => {
-  const ctx = {
-    byLogDice: FEHLER_POOL.map(r => ({ ...r, logDice: Number(r.logDice) })),
-    byFreq: [...FEHLER_POOL].map(r => ({ ...r, logDice: Number(r.logDice) })).sort((a, b) => b.frequency - a.frequency),
-    lemma: 'Fehler',
-  }
+  const ctx = { sichten: baueSichten(FEHLER_POOL), lemma: 'Fehler' }
   it('füllt top, behält selected', () => {
     const out = fillStringInteractive('{{top.lemma}} vs {{selected.lemma}}', ctx)
-    expect(out).toBe('schwer vs {{selected.lemma}}')
+    expect(out).toBe('groß vs {{selected.lemma}}') // top = typisch: häufig × fest
   })
 })
 

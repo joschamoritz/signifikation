@@ -21,9 +21,7 @@
  * (Grundform, Etikett, Konkordanz). logDice-FORMEL ab Sek II (Bestandteile +
  * Verhältnis), LK volle Logik (log₂/Deckel 14) + Methodenkritik + Parser-Grenzen.
  *
- * Korpusdaten verifiziert 2026-06-28 gegen wortprofil/05_db + 06_belege:
- *   Haar/ATTR: kurz (f 736), blond (logDice 10,6) · Regen/ATTR: stark (f 403),
- *   strömend (logDice 11,6) · Diskussion/~OBJA: eröffnen (logDice 13,1).
+ * Sprachregelung: häufig = Belege · fest = logDice · typisch = häufig und fest (wie Station ①).
  * Static-Items (Pipeline-Schritte, Formel, Parser, Bias) sind kuratiert –
  * Belege/Beispiele literaturgestützt (Lüdeling/Walter 2009, Bubenhofer 2015).
  */
@@ -38,16 +36,17 @@ const STATION = {
 }
 
 const Q_HAAR_ADJ  = { lemma: 'Haar',  pos: 'Substantiv', relation: 'ATTR',  minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
-const Q_REGEN_ADJ = { lemma: 'Regen', pos: 'Substantiv', relation: 'ATTR',  minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
+// „gefallener Regen“ ist ein Partizip, „verbündet“ ein Parserfehler
+const Q_REGEN_ADJ = { lemma: 'Regen', pos: 'Substantiv', relation: 'ATTR',  minFrequency: 5, limit: 25, exclude: ['gefallen', 'verbündet'], filter: { singleWordOnly: true } }
 const Q_DISK_VERB = { lemma: 'Diskussion', pos: 'Substantiv', relation: '~OBJA', minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
-// AP21-QA Aufgaben-Ausbau: frische Anker, gegen wortprofil.db + belege.db verifiziert
-// (2026-07-01). Wetter/ATTR → schlecht(f1630, adjazent belegt); Wind/ATTR → frisch
-// (f888, adjazent belegt); Problem/ATTR → groß(f6520) häufig vs. gesundheitlich(10,0)
-// typisch; Applaus/ATTR → tosend(11,4, adjazent belegt).
 const Q_WETTER_ADJ  = { lemma: 'Wetter',  pos: 'Substantiv', relation: 'ATTR', minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
-const Q_WIND_ADJ    = { lemma: 'Wind',    pos: 'Substantiv', relation: 'ATTR', minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
+const Q_WIND_ADJ    = { lemma: 'Wind',    pos: 'Substantiv', relation: 'ATTR', minFrequency: 5, limit: 25, exclude: ['gut'], filter: { singleWordOnly: true } }
 const Q_PROBLEM_ADJ = { lemma: 'Problem', pos: 'Substantiv', relation: 'ATTR', minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
 const Q_APPLAUS_ADJ = { lemma: 'Applaus', pos: 'Substantiv', relation: 'ATTR', minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
+
+// Zeilen zum Antippen: Die Lösung vergleicht den ganzen Zeilentext, darum stehen beide an einer Stelle
+const ZEILE_FEST = 'A und B kommen selten vor, aber fast immer zusammen'
+const ZEILE_UD = 'A · „Tisch“ hängt direkt am Verb „legen“ (Inhaltswort als Kopf; „auf“ ist nur Markierung)'
 
 const TASKS = [
   // ════════════════ DaZ · Pipeline qualitativ (keine Zahlen) ════════════════
@@ -257,7 +256,7 @@ const TASKS = [
   {
     id: 's4-f2-annotation-seki', station: 4, format: 'F2', level: 'SekI', source: 'static',
     kern: 'annotation-fehler',
-    prompt: 'Die Maschine muss bei jedem Wort raten, was es bedeutet. Bei einem Wort hat sie sich vertan. Tippe es an.',
+    prompt: 'Ein Programm hat zu jedem Wort etwas dazugeschrieben: die Wortart oder die Bedeutung. Einmal hat es sich vertan. Tippe das Wort an.',
     metasprache: ['Annotation', 'Maschine'],
     payload: {
       annotateTask: 'bedeutung',
@@ -274,7 +273,7 @@ const TASKS = [
     feedback: {
       byLevel: {
         SekI: {
-          onCorrect: 'Richtig – „der Kiefer“ ist hier der Knochen, nicht der Baum (die Kiefer). Die Maschine hat das „der“ übersehen. Jede Auszeichnung ist eine Deutung – und kann falsch sein.',
+          onCorrect: 'Richtig – „der Kiefer“ ist hier der Knochen, nicht der Baum (die Kiefer). Das Programm hat das „der“ nicht beachtet. Jede Auszeichnung ist eine Deutung – und kann falsch sein.',
           onWrong: 'Ein Wort hat zwei Bedeutungen. „Der Kiefer“ (Knochen) oder „die Kiefer“ (Baum)? Das „Der“ verrät es.',
         },
       },
@@ -354,7 +353,7 @@ const TASKS = [
   {
     id: 's4-f2-annotation2-seki', station: 4, format: 'F2', level: 'SekI', source: 'static',
     kern: 'annotation-fehler',
-    prompt: 'Die Maschine muss bei jedem Wort raten, was es bedeutet. Bei einem Wort hat sie sich vertan. Tippe es an.',
+    prompt: 'Ein Programm hat zu jedem Wort etwas dazugeschrieben: die Wortart oder die Bedeutung. Einmal hat es sich vertan. Tippe das Wort an.',
     metasprache: ['Annotation', 'Maschine'],
     payload: {
       annotateTask: 'bedeutung',
@@ -371,7 +370,7 @@ const TASKS = [
     feedback: {
       byLevel: {
         SekI: {
-          onCorrect: 'Richtig – ein „Ball“, der „ins Tor rollt“, ist der Spielball, nicht das Tanzfest. Die Maschine hat den Kontext übersehen. Jede Auszeichnung ist eine Deutung – und kann falsch sein.',
+          onCorrect: 'Richtig – ein „Ball“, der „ins Tor rollt“, ist der Spielball, nicht das Tanzfest. Das Programm hat den Satz nicht beachtet. Jede Auszeichnung ist eine Deutung – und kann falsch sein.',
           onWrong: 'Ein Wort hat zwei Bedeutungen: „der Ball“ als Tanzfest oder als Spielgerät. Was „ins Tor rollt“, verrät es.',
         },
       },
@@ -420,7 +419,7 @@ const TASKS = [
   {
     id: 's4-f4-dependenz-sek2', station: 4, format: 'F4', level: 'SekII', source: 'static',
     kern: 'dependenz-kante',
-    prompt: 'Die App zählt keine Nachbarn, sondern grammatische Paare (wie in ③). Darum findet sie „Entscheidung treffen“ auch über Distanz. Markiere das Verb und sein Objekt.',
+    prompt: 'Die App zählt keine Nachbarn, sondern grammatische Paare (wie in ③). Darum findet sie „Entscheidung treffen“ auch über Distanz. Tippe genau zwei Wörter an: das Verb und das Nomen, das der Kern seines Objekts ist.',
     metasprache: ['Dependenz', 'Kopf', 'Objekt'],
     payload: {
       sentence: 'Das Gericht traf nach langer, öffentlicher Beratung eine schwierige Entscheidung.',
@@ -449,17 +448,17 @@ const TASKS = [
   {
     id: 's4-f2-tabelle-lesen-sek2', station: 4, format: 'F2', level: 'SekII', source: 'corpus-template',
     kern: 'tabelle-lesen',
-    prompt: 'Jetzt das Maß: Lies die Tabelle zu „Haar“. Welche Adjektiv-Verbindung ist am häufigsten, welche am typischsten (höchster logDice)?',
-    metasprache: ['Kookkurrenz', 'Typikalität', 'Frequenz', 'logDice'],
+    prompt: 'Jetzt das Maß: Lies die Tabelle zu „Haar“. Welche Adjektiv-Verbindung ist am häufigsten, welche am festesten (höchster logDice)?',
+    metasprache: ['Kookkurrenz', 'Frequenz', 'logDice'],
     corpusQuery: Q_HAAR_ADJ,
-    bindings: { tableRows: ['logDice:1', 'logDice:2', 'freq:1', 'logDice:3'], contrastPair: ['freq:1', 'logDice:1'] },
+    bindings: { tableRows: ['freq:1', 'freq:2', 'logDice:1', 'logDice:2'], contrastPair: ['freq:1', 'logDice:1'] },
     payload: {
       table: '@from:bindings.tableRows',
       columns: ['verbindung', 'frequency', 'logDice'],
       reveal: ['frequency', 'logDice'],
       questions: [
         { id: 'q1', text: 'Welche Verbindung ist am häufigsten?', kind: 'pick-row' },
-        { id: 'q2', text: 'Welche ist am typischsten (höchster logDice)?', kind: 'pick-row' },
+        { id: 'q2', text: 'Welche ist am festesten gebunden (höchster logDice)?', kind: 'pick-row' },
       ],
     },
     display: { showMetrics: true, metric: 'both' },
@@ -472,11 +471,11 @@ const TASKS = [
     feedback: {
       byLevel: {
         SekII: {
-          onCorrect: 'Genau – die häufigste Verbindung ist nicht die typischste. Frequenz und logDice sagen Verschiedenes.',
-          onWrong: 'Frequenz = „wie oft“, logDice = „wie spezifisch gebunden“. Vergleiche die beiden Spalten.',
+          onCorrect: 'Genau – die häufigste Verbindung ist hier nicht die festeste. Frequenz und logDice sagen Verschiedenes, und beides gehört zum Bild.',
+          onWrong: 'Frequenz = „wie oft“, logDice = „wie fest“. Vergleiche die beiden Spalten.',
         },
       },
-      merksatz: 'Häufigkeit zählt – logDice misst Typizität.',
+      merksatz: 'Zwei Zahlen, zwei Auskünfte: wie oft und wie fest.',
       tonalitaet: 'woerterbuch-nuechtern',
     },
     beleg: [{ key: 'bubenhofer-2015', kontext: 'fachlich' }, { key: 'korpus-pipeline', kontext: 'korpus' }],
@@ -486,26 +485,26 @@ const TASKS = [
   {
     id: 's4-f3-haeufig-vs-typisch-sek2', station: 4, format: 'F3', level: 'SekII', source: 'corpus-template',
     kern: 'haeufig-vs-typisch',
-    prompt: 'Häufigste vs. typischste Verbindung zu „Haar“: Welche ist typischer? Begründe den Unterschied.',
-    metasprache: ['Typikalität', 'Frequenz', 'logDice'],
+    prompt: 'Die häufigste und die festeste Verbindung zu „Haar“ im Vergleich: Welches Adjektiv ist fester gebunden? Begründe mit beiden Werten.',
+    metasprache: ['Frequenz', 'logDice'],
     corpusQuery: Q_HAAR_ADJ,
     bindings: { answer: ['logDice:1'], contrastPair: ['freq:1', 'logDice:1'] },
     payload: {
       frame: '___ Haar',
-      compareDimension: 'typikalitaet',
+      compareDimension: 'bindung',
       variants: '@from:bindings.contrastPair',
       requireJustification: true,
       // Attributive Adjazenz-Belege „blondes Haar“ (die typische Verbindung).
-      belegContext: { lemma: 'Haar', partner: 'blond', adjacent: true, limit: 3 },
+      belegContext: { lemma: 'Haar', partner: '{{logDice:1.lemma}}', adjacent: true, limit: 3 },
     },
     display: { showMetrics: true, metric: 'both' },
     solution: {
       preferred: '@from:bindings.answer',
       rubric: {
         criteria: [
-          'wählt „{{logDice:1.lemma}}“ als typischer (höherer logDice)',
-          'erkennt: „{{freq:1.lemma}}“ ist häufiger, aber unspezifischer',
-          'logDice misst Bindungsstärke, nicht Rohhäufigkeit',
+          'wählt „{{logDice:1.lemma}}“ (höherer logDice)',
+          'erkennt: „{{freq:1.lemma}}“ ist häufiger, aber lockerer gebunden',
+          'erklärt: Der logDice setzt das gemeinsame Vorkommen ins Verhältnis zum Vorkommen jedes Worts für sich',
         ],
         minHits: 2,
       },
@@ -513,9 +512,9 @@ const TASKS = [
     feedback: {
       byLevel: {
         SekII: {
-          onCorrect: '„{{logDice:1.lemma}} Haar“ bindet spezifisch (logDice {{logDice:1.logDice}}). „{{freq:1.lemma}} Haar“ ist häufiger (f {{freq:1.frequency}}), aber „{{freq:1.lemma}}“ passt zu vielem.',
+          onCorrect: '„{{logDice:1.lemma}}“ ist am festesten an „Haar“ gebunden (logDice {{logDice:1.logDice}}). „{{freq:1.lemma}}“ ist häufiger (f {{freq:1.frequency}}), steht aber auch bei sehr vielen anderen Nomen.',
           onChoice: {
-            '@selected': '„{{selected.lemma}}“ hat logDice {{selected.logDice}}. „{{logDice:1.lemma}}“ ist mit {{logDice:1.logDice}} stärker an „Haar“ gebunden.',
+            '@selected': '„{{selected.lemma}}“ hat logDice {{selected.logDice}}. „{{logDice:1.lemma}}“ ist mit {{logDice:1.logDice}} fester an „Haar“ gebunden. Beide Verbindungen sind gutes Deutsch.',
           },
         },
       },
@@ -528,29 +527,29 @@ const TASKS = [
   {
     id: 's4-f5-formel-bestandteile-sek2', station: 4, format: 'F5', level: 'SekII', source: 'static',
     kern: 'formel-bestandteile',
-    prompt: 'Woher kommt der logDice-Wert? Formel: logDice = 14 + log₂(2·f(A,B) / (f(A)+f(B))). Dabei ist f(A,B) = wie oft A und B zusammen, f(A) und f(B) = wie oft jedes für sich. Welcher Fall bekommt den höheren logDice?',
+    prompt: 'Woher kommt der logDice-Wert? Formel: logDice = 14 + log₂(2·f(A,B) / (f(A)+f(B))). Dabei ist f(A,B) = wie oft A und B zusammen, f(A) und f(B) = wie oft jedes für sich. Vergleiche zwei Fälle mit gleich vielen gemeinsamen Belegen: Welcher bekommt den höheren logDice?',
     metasprache: ['logDice', 'Frequenz', 'Verhältnis'],
     payload: {
       table: [
-        { verbindung: 'A und B sind beide selten – kommen aber fast nur miteinander vor' },
-        { verbindung: 'A ist sehr häufig – aber mit vielen verschiedenen Partnern' },
+        { verbindung: ZEILE_FEST },
+        { verbindung: 'A und B kommen oft vor, meist aber mit anderen Wörtern' },
       ],
       columns: ['verbindung'],
       questions: [
         { id: 'q1', text: 'Welcher Fall bekommt den höheren logDice-Wert?', kind: 'pick-row' },
-        { id: 'q2', text: 'Begründe mit f(A,B), f(A), f(B): Warum macht das Verhältnis (nicht die Rohzahl) den Wert hoch?', kind: 'explain' },
+        { id: 'q2', text: 'Begründe mit f(A,B), f(A), f(B): Warum fällt der Wert bei gleichem f(A,B) verschieden aus?', kind: 'explain' },
       ],
     },
     display: { showMetrics: false, metric: 'none' },
     solution: {
       answers: {
-        q1: 'fast nur miteinander',
+        q1: ZEILE_FEST,
         q2: {
           rubric: {
             criteria: [
-              'Fall 1 (selten, aber exklusiv) bekommt den höheren logDice',
+              'der erste Fall bekommt den höheren logDice',
               'das Verhältnis 2·f(A,B) / (f(A)+f(B)) wird groß, wenn f(A,B) nahe an f(A) und f(B) liegt',
-              'die Rohhäufigkeit allein zählt nicht – die Exklusivität der Bindung schon',
+              'bei gleichem f(A,B) senken viele andere Vorkommen von A und B den Wert',
             ],
             minHits: 2,
           },
@@ -561,10 +560,10 @@ const TASKS = [
       byLevel: {
         SekII: {
           onCorrect: 'Richtig – entscheidend ist das Verhältnis von gemeinsamem zu einzelnem Vorkommen: Treten A und B fast nur miteinander auf, wird der Bruch groß und logDice hoch. (log₂ macht daraus eine Skala, +14 ist die Obergrenze – dazu mehr im LK.)',
-          onWrong: 'Schau auf den Bruch 2·f(A,B) / (f(A)+f(B)): Nicht „wie oft“, sondern „wie exklusiv“ treten A und B zusammen auf.',
+          onWrong: 'Schau auf den Bruch 2·f(A,B) / (f(A)+f(B)): Oben steht in beiden Fällen dasselbe. Unten steht eine kleine Zahl, wenn A und B sonst kaum vorkommen. Dann ist der Bruch groß.',
         },
       },
-      merksatz: 'Nicht wie oft – sondern wie exklusiv.',
+      merksatz: 'Fest ist, was gemessen an allen Vorkommen oft zusammensteht.',
       tonalitaet: 'woerterbuch-nuechtern',
     },
     beleg: [{ key: 'bubenhofer-2015', kontext: 'fachlich' }],
@@ -574,7 +573,7 @@ const TASKS = [
   {
     id: 's4-f4-dependenz2-sek2', station: 4, format: 'F4', level: 'SekII', source: 'static',
     kern: 'dependenz-kante',
-    prompt: 'Die App zählt keine Nachbarn, sondern grammatische Paare (wie in ③). Darum findet sie „Beitrag leisten“ auch über Distanz. Markiere das Verb und sein Objekt.',
+    prompt: 'Die App zählt keine Nachbarn, sondern grammatische Paare (wie in ③). Darum findet sie „Beitrag leisten“ auch über Distanz. Tippe genau zwei Wörter an: das Verb und das Nomen, das der Kern seines Objekts ist.',
     metasprache: ['Dependenz', 'Kopf', 'Objekt'],
     payload: {
       sentence: 'Der Verein leistete über viele Jahre einen wichtigen Beitrag.',
@@ -603,13 +602,13 @@ const TASKS = [
   {
     id: 's4-f3-problem-typisch-sek2', station: 4, format: 'F3', level: 'SekII', source: 'corpus-template',
     kern: 'haeufig-vs-typisch',
-    prompt: 'Häufigste vs. typischste Adjektiv-Verbindung zu „Problem“: Welche ist typischer? Begründe den Unterschied zwischen „großes Problem“ und der spezifischer gebundenen Verbindung.',
-    metasprache: ['Typikalität', 'Frequenz', 'logDice'],
+    prompt: 'Die häufigste und die festeste Verbindung zu „Problem“ im Vergleich: Welches Adjektiv ist fester gebunden? Begründe mit beiden Werten.',
+    metasprache: ['Frequenz', 'logDice'],
     corpusQuery: Q_PROBLEM_ADJ,
     bindings: { answer: ['logDice:1'], contrastPair: ['freq:1', 'logDice:1'] },
     payload: {
       frame: '___ Problem',
-      compareDimension: 'typikalitaet',
+      compareDimension: 'bindung',
       variants: '@from:bindings.contrastPair',
       requireJustification: true,
     },
@@ -618,9 +617,9 @@ const TASKS = [
       preferred: '@from:bindings.answer',
       rubric: {
         criteria: [
-          'wählt „{{logDice:1.lemma}}“ als typischer (höherer logDice)',
-          'erkennt: „{{freq:1.lemma}}“ ist häufiger, aber unspezifischer',
-          'logDice misst Bindungsstärke, nicht Rohhäufigkeit',
+          'wählt „{{logDice:1.lemma}}“ (höherer logDice)',
+          'erkennt: „{{freq:1.lemma}}“ ist häufiger, aber lockerer gebunden',
+          'erklärt: Der logDice setzt das gemeinsame Vorkommen ins Verhältnis zum Vorkommen jedes Worts für sich',
         ],
         minHits: 2,
       },
@@ -628,9 +627,9 @@ const TASKS = [
     feedback: {
       byLevel: {
         SekII: {
-          onCorrect: '„{{logDice:1.lemma}} Problem“ bindet spezifisch (logDice {{logDice:1.logDice}}). „{{freq:1.lemma}} Problem“ ist häufiger (f {{freq:1.frequency}}), aber „{{freq:1.lemma}}“ passt zu vielem.',
+          onCorrect: '„{{logDice:1.lemma}}“ ist am festesten an „Problem“ gebunden (logDice {{logDice:1.logDice}}). „{{freq:1.lemma}}“ ist häufiger (f {{freq:1.frequency}}), steht aber auch bei sehr vielen anderen Nomen.',
           onChoice: {
-            '@selected': '„{{selected.lemma}}“ hat logDice {{selected.logDice}}. „{{logDice:1.lemma}}“ ist mit {{logDice:1.logDice}} stärker an „Problem“ gebunden.',
+            '@selected': '„{{selected.lemma}}“ hat logDice {{selected.logDice}}. „{{logDice:1.lemma}}“ ist mit {{logDice:1.logDice}} fester an „Problem“ gebunden. Beide Verbindungen sind gutes Deutsch.',
           },
         },
       },
@@ -645,14 +644,14 @@ const TASKS = [
   {
     id: 's4-f4-methodenkritik-lk', station: 4, format: 'F4', level: 'LK', source: 'corpus-template',
     kern: 'logdice-deuten',
-    prompt: 'Deute logDice {{logDice:1.logDice}} für „{{logDice:1.lemma}} Haar“: Wähle die korrekte Aussage und begründe – inklusive einer Grenze des Maßes.',
+    prompt: 'Deute logDice {{logDice:1.logDice}} für „{{logDice:1.lemma}}“ + „Haar“: Wähle die korrekte Aussage und begründe – inklusive einer Grenze des Maßes.',
     metasprache: ['Assoziationsmaß', 'Skala bis 14', 'Korpus-Bias'],
     corpusQuery: Q_HAAR_ADJ,
     bindings: { answer: ['logDice:1'] },
     payload: {
-      sentence: 'Aussage über „{{logDice:1.lemma}} Haar“ (logDice {{logDice:1.logDice}}): ___',
+      sentence: 'Aussage über „{{logDice:1.lemma}}“ + „Haar“ (logDice {{logDice:1.logDice}}): ___',
       options: [
-        { id: 'o1', label: 'stark an „Haar“ gebunden – sagt aber nichts über Bedeutung/Kontext' },
+        { id: 'o1', label: 'fest an „Haar“ gebunden – über Bedeutung und Stil sagt die Zahl nichts' },
         { id: 'o2', label: 'die schönste Verbindung' },
         { id: 'o3', label: 'die einzig korrekte Verbindung' },
       ],
@@ -663,8 +662,8 @@ const TASKS = [
       correctOptionId: 'o1',
       rubric: {
         criteria: [
-          'logDice misst statistische Bindung (Exklusivität)',
-          'nennt eine Grenze: keine Aussage über Bedeutung/Stilwert/Kontext oder Korpus-Bias',
+          'der logDice misst, wie oft zwei Wörter gemessen an allen ihren Vorkommen zusammenstehen',
+          'nennt eine Grenze: keine Aussage über Bedeutung, Stilwert oder Kontext; ein anderes Korpus kann andere Werte ergeben',
         ],
         minHits: 2,
       },
@@ -672,9 +671,9 @@ const TASKS = [
     feedback: {
       byLevel: {
         LK: {
-          onCorrect: 'Korrekt – logDice {{logDice:1.logDice}} zeigt: „{{logDice:1.lemma}}“ ist exklusiv an „Haar“ gebunden. Die Zahl sagt nichts über Bedeutung, Stilwert, Kontext oder Korpus-Zusammensetzung.',
+          onCorrect: 'Korrekt – logDice {{logDice:1.logDice}} zeigt: „{{logDice:1.lemma}}“ ist fest an „Haar“ gebunden. Die Zahl sagt nichts über Bedeutung, Stilwert, Kontext oder Korpus-Zusammensetzung.',
           onChoice: {
-            '@selected': 'logDice ist ein statistisches Bindungsmaß – kein Werturteil. Trenne „stark gebunden“ von „schön/korrekt“.',
+            '@selected': 'logDice ist ein statistisches Bindungsmaß – kein Werturteil. Trenne „fest gebunden“ von „schön“ oder „korrekt“.',
           },
         },
       },
@@ -691,8 +690,8 @@ const TASKS = [
     metasprache: ['logDice', 'Logarithmus', 'Skala bis 14'],
     payload: {
       table: [
-        { verbindung: 'A tritt fast nur mit B auf: der Bruch geht gegen 1, log₂(1) = 0' },
-        { verbindung: 'A tritt mit vielen Partnern auf: der Bruch ist klein, log₂ wird negativ' },
+        { verbindung: 'A und B treten fast nur miteinander auf: der Bruch geht gegen 1, log₂(1) = 0' },
+        { verbindung: 'A und B treten meist mit anderen Wörtern auf: der Bruch ist klein, log₂ wird stark negativ' },
       ],
       columns: ['verbindung'],
       questions: [
@@ -706,7 +705,7 @@ const TASKS = [
           rubric: {
             criteria: [
               'maximale Bindung (Bruch = 1) ergibt log₂(1) = 0 → logDice = 14: die 14 ist die Obergrenze',
-              'der Logarithmus staucht die multiplikativen Verhältnisse zu einer lesbaren, additiven Skala',
+              'der Logarithmus macht aus Verhältnissen eine lesbare Skala: Ein Punkt mehr heißt doppelter Bruch',
               'nach oben durch 14 begrenzt, nach unten offen (negative log₂-Werte)',
             ],
             minHits: 2,
@@ -735,7 +734,7 @@ const TASKS = [
     metasprache: ['Dependenz', 'Kopf', 'Annotation'],
     payload: {
       table: [
-        { verbindung: 'A · „Tisch“ hängt direkt am Verb „legen“ (Inhaltswort als Kopf; „auf“ ist nur Markierung)' },
+        { verbindung: ZEILE_UD },
         { verbindung: 'B · „auf“ hängt am Verb, „Tisch“ hängt an „auf“ (Präposition als Kopf)' },
       ],
       columns: ['verbindung'],
@@ -747,7 +746,7 @@ const TASKS = [
     display: { showMetrics: false, metric: 'none' },
     solution: {
       answers: {
-        q1: 'Tisch',
+        q1: ZEILE_UD,
         q2: {
           rubric: {
             criteria: [
@@ -776,18 +775,18 @@ const TASKS = [
   {
     id: 's4-f5-korpusbias-lk', station: 4, format: 'F5', level: 'LK', source: 'corpus-template',
     kern: 'korpusbias',
-    prompt: 'Datenblick „Diskussion“: Welches Verb bindet am stärksten – und was verrät das über das Korpus?',
+    prompt: 'Datenblick „Diskussion“: Welches Verb ist am festesten gebunden – und was könnte das über das Korpus verraten?',
     metasprache: ['Korpusabhängigkeit', 'Korpus-Bias', 'Validität', 'logDice'],
     corpusQuery: Q_DISK_VERB,
     // logDice:1 ist hier zugleich freq:1 (eröffnen) → 4. Zeile = logDice:4 statt
     // freq:1, sonst Dubletten-Zeile. q1-Antwort kommt aus contrastPair[logDice].
-    bindings: { tableRows: ['logDice:1', 'logDice:2', 'logDice:3', 'logDice:4'], contrastPair: ['freq:1', 'logDice:1'] },
+    bindings: { tableRows: ['typ:1', 'typ:2', 'typ:3', 'logDice:1', 'logDice:2'], contrastPair: ['freq:1', 'logDice:1'] },
     payload: {
       table: '@from:bindings.tableRows',
       columns: ['verbindung', 'frequency', 'logDice'],
       questions: [
-        { id: 'q1', text: 'Welches Verb bindet am stärksten an „Diskussion“?', kind: 'pick-row' },
-        { id: 'q2', text: 'Begründe, wie die Zusammensetzung des Korpus (z. B. viele parlamentarische Texte) diesen Befund beeinflussen kann.', kind: 'explain' },
+        { id: 'q1', text: 'Welches Verb ist am festesten an „Diskussion“ gebunden?', kind: 'pick-row' },
+        { id: 'q2', text: 'Zum Korpus gehören neben Wikipedia und Zeitungen auch viele Parlamentsprotokolle. Begründe, wie das diesen Befund beeinflussen könnte und wie man es prüft.', kind: 'explain' },
         { id: 'q3', text: 'Nenne zwei Faktoren, die die Verlässlichkeit eines Korpus-Befunds einschränken.', kind: 'explain' },
       ],
     },
@@ -798,9 +797,9 @@ const TASKS = [
         q2: {
           rubric: {
             criteria: [
-              '„{{logDice:1.lemma}}“ ist sehr stark gebunden (logDice {{logDice:1.logDice}})',
-              'ein parlamentarisch/amtlich geprägtes Korpus hebt „Diskussion {{logDice:1.lemma}}/schließen“ an',
-              'Befunde sind korpusabhängig',
+              'in Parlamentssitzungen werden Diskussionen förmlich eröffnet und geschlossen, das kann den Wert von „{{logDice:1.lemma}}“ anheben',
+              'prüfen lässt es sich an den Quellen der Belege oder mit einem Korpus ohne Protokolle',
+              'Befunde gelten zunächst für das untersuchte Korpus',
             ],
             minHits: 2,
           },
@@ -816,8 +815,8 @@ const TASKS = [
     feedback: {
       byLevel: {
         LK: {
-          onCorrect: 'Korrekt – „{{logDice:1.lemma}}“ bindet extrem stark (logDice {{logDice:1.logDice}}). Das dürfte u. a. am hohen Anteil parlamentarischer/amtlicher Texte liegen: Befunde sind korpusabhängig.',
-          onWrong: 'Hoher logDice heißt „stark gebunden“ – aber frage immer, woher die Daten stammen. Das Korpus prägt den Befund.',
+          onCorrect: 'Korrekt – „{{logDice:1.lemma}}“ ist am festesten an „Diskussion“ gebunden (logDice {{logDice:1.logDice}}). Parlamentsprotokolle könnten dazu beitragen. Ob das stimmt, zeigt erst ein Blick auf die Quellen der Belege.',
+          onWrong: 'Am festesten ist das Verb mit dem höchsten logDice: „{{logDice:1.lemma}}“. Frage bei jedem Befund, aus welchen Texten er stammt.',
         },
       },
       merksatz: 'Ein Beleg stützt ein Urteil – er ersetzt nicht den Blick auf seine Quelle.',
@@ -829,27 +828,27 @@ const TASKS = [
   {
     id: 's4-f4-methodenkritik2-lk', station: 4, format: 'F4', level: 'LK', source: 'corpus-template',
     kern: 'logdice-deuten',
-    prompt: 'Deute logDice {{logDice:1.logDice}} für „{{logDice:1.lemma}} Applaus“: Wähle die korrekte Aussage und begründe – inklusive einer Grenze des Maßes.',
+    prompt: 'Deute logDice {{logDice:1.logDice}} für „{{logDice:1.lemma}}“ + „Applaus“: Wähle die korrekte Aussage und begründe – inklusive einer Grenze des Maßes.',
     metasprache: ['Assoziationsmaß', 'Skala bis 14', 'Korpus-Bias'],
     corpusQuery: Q_APPLAUS_ADJ,
     bindings: { answer: ['logDice:1'] },
     payload: {
-      sentence: 'Aussage über „{{logDice:1.lemma}} Applaus“ (logDice {{logDice:1.logDice}}): ___',
+      sentence: 'Aussage über „{{logDice:1.lemma}}“ + „Applaus“ (logDice {{logDice:1.logDice}}): ___',
       options: [
-        { id: 'o1', label: 'stark an „Applaus“ gebunden – sagt aber nichts über Bedeutung/Kontext' },
+        { id: 'o1', label: 'fest an „Applaus“ gebunden – über Bedeutung und Stil sagt die Zahl nichts' },
         { id: 'o2', label: 'die schönste Verbindung' },
         { id: 'o3', label: 'die einzig korrekte Verbindung' },
       ],
       requireJustification: true,
-      belegContext: { lemma: 'Applaus', partner: 'tosend', adjacent: true, limit: 3 },
+      belegContext: { lemma: 'Applaus', partner: '{{logDice:1.lemma}}', adjacent: true, limit: 3 },
     },
     display: { showMetrics: true, metric: 'both' },
     solution: {
       correctOptionId: 'o1',
       rubric: {
         criteria: [
-          'logDice misst statistische Bindung (Exklusivität)',
-          'nennt eine Grenze: keine Aussage über Bedeutung/Stilwert/Kontext oder Korpus-Bias',
+          'der logDice misst, wie oft zwei Wörter gemessen an allen ihren Vorkommen zusammenstehen',
+          'nennt eine Grenze: keine Aussage über Bedeutung, Stilwert oder Kontext; ein anderes Korpus kann andere Werte ergeben',
         ],
         minHits: 2,
       },
@@ -857,9 +856,9 @@ const TASKS = [
     feedback: {
       byLevel: {
         LK: {
-          onCorrect: 'Korrekt – logDice {{logDice:1.logDice}} zeigt: „{{logDice:1.lemma}}“ ist exklusiv an „Applaus“ gebunden. Die Zahl sagt nichts über Bedeutung, Stilwert, Kontext oder Korpus-Zusammensetzung.',
+          onCorrect: 'Korrekt – logDice {{logDice:1.logDice}} zeigt: „{{logDice:1.lemma}}“ ist fest an „Applaus“ gebunden. Die Zahl sagt nichts über Bedeutung, Stilwert, Kontext oder Korpus-Zusammensetzung.',
           onChoice: {
-            '@selected': 'logDice ist ein statistisches Bindungsmaß – kein Werturteil. Trenne „stark gebunden“ von „schön/korrekt“.',
+            '@selected': 'logDice ist ein statistisches Bindungsmaß – kein Werturteil. Trenne „fest gebunden“ von „schön“ oder „korrekt“.',
           },
         },
       },
@@ -871,8 +870,8 @@ const TASKS = [
   {
     id: 's4-f5-annotationsgrenze-lk', station: 4, format: 'F5', level: 'LK', source: 'static',
     kern: 'annotation-grenze',
-    prompt: 'Beim POS-Tagging muss die Maschine jedem Wort eine Wortart zuweisen. „Die Läufer wurden ausgetauscht.“ – „Läufer“ ist mehrdeutig (Sportler / Teppich / Schachfigur). Zwei mögliche Annotationen:',
-    metasprache: ['Annotation', 'POS-Tagging', 'Homonym'],
+    prompt: 'Die Maschine bestimmt zu jedem Wort Wortart und Grundform, nicht die Bedeutung. „Die Läufer wurden ausgetauscht.“ – „Läufer“ ist als Nomen eindeutig, aber mehrdeutig in der Bedeutung. Zwei mögliche Lesarten:',
+    metasprache: ['Annotation', 'Grundform (Lemma)', 'Mehrdeutigkeit'],
     payload: {
       table: [
         { verbindung: 'A · „Läufer“ = Person (Sportler), Verb „austauschen“ = auswechseln' },
@@ -880,8 +879,8 @@ const TASKS = [
       ],
       columns: ['verbindung'],
       questions: [
-        { id: 'q1', text: 'Warum kann die Maschine „Läufer“ hier nicht sicher zuordnen, und wovon hängt die richtige Deutung ab?', kind: 'explain' },
-        { id: 'q2', text: 'Wenn der Tagger „Läufer“ systematisch falsch deutet: Welche Folge hat das für die Kollokationsstatistik? Begründe.', kind: 'explain' },
+        { id: 'q1', text: 'Wovon hängt ab, welche Lesart gemeint ist, und warum hilft die Wortart dabei nicht?', kind: 'explain' },
+        { id: 'q2', text: 'Die App zählt alle Belege unter der Grundform „Läufer“. Welche Folge hat das für die Liste der Kollokatoren? Begründe.', kind: 'explain' },
       ],
     },
     display: { showMetrics: false, metric: 'none' },
@@ -890,9 +889,9 @@ const TASKS = [
         q1: {
           rubric: {
             criteria: [
-              '„Läufer“ ist ein Homonym – dieselbe Form, verschiedene Bedeutungen',
-              'nur der weitere Kontext (hier unentschieden) entscheidet die Lesart',
-              'die Maschine tagt nach Wahrscheinlichkeit, nicht nach Verstehen',
+              'dieselbe Form hat mehrere Bedeutungen, in allen ist „Läufer“ ein Nomen',
+              'nur der weitere Kontext entscheidet, dieser Satz allein lässt es offen',
+              'Wortart und Grundform sind in beiden Lesarten gleich, sie trennen die Bedeutungen nicht',
             ],
             minHits: 2,
           },
@@ -900,9 +899,9 @@ const TASKS = [
         q2: {
           rubric: {
             criteria: [
-              'falsch zugeordnete Belege landen in der falschen Bedeutungs-/Wortart-Klasse',
-              'die Kollokationszahlen für beide Lesarten werden verzerrt (vermischt oder zu niedrig)',
-              'Annotationsfehler pflanzen sich in die Statistik fort',
+              'Partner aller Bedeutungen stehen in einer gemeinsamen Liste',
+              'die Werte gelten für das Wort insgesamt, nicht für eine einzelne Bedeutung',
+              'erst die Belegsätze zeigen, welche Bedeutung zu welchem Partner gehört',
             ],
             minHits: 2,
           },
@@ -912,11 +911,11 @@ const TASKS = [
     feedback: {
       byLevel: {
         LK: {
-          onCorrect: 'Korrekt – „Läufer“ ist ein Homonym; ohne eindeutigen Kontext rät der Tagger. Ordnet er systematisch falsch zu, vermischen sich die Kollokationszahlen der Lesarten – der Annotationsfehler verzerrt die Statistik.',
-          onWrong: 'Ein Homonym hat mehrere Bedeutungen bei gleicher Form. Tagt die Maschine falsch, zählt sie Belege in der falschen Klasse – die Statistik kippt.',
+          onCorrect: 'Korrekt – „Läufer“ hat mehrere Bedeutungen, aber nur eine Wortart und eine Grundform. Die App zählt sie zusammen: Sportler, Teppich und Schachfigur teilen sich eine Liste. Welche Bedeutung gemeint ist, zeigen erst die Belege.',
+          onWrong: 'Unterscheide Wortart und Bedeutung: „Läufer“ ist immer ein Nomen, kann aber Sportler, Teppich oder Schachfigur heißen. Gezählt wird die Grundform, also alles zusammen.',
         },
       },
-      merksatz: 'Jede automatische Auszeichnung ist eine Deutung – und kann irren.',
+      merksatz: 'Gezählt wird die Form, nicht die Bedeutung.',
       tonalitaet: 'woerterbuch-nuechtern',
     },
     beleg: [{ key: 'luedeling-walter-2009', kontext: 'fachlich' }, { key: 'schuetze-2018', kontext: 'fachlich' }],

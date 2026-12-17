@@ -43,10 +43,10 @@ const DaZ = {
       items: [
         { op: 'Vermute:', prompt: ' Sagt man „eine Frage stellen“ oder „eine Frage machen“? Kreuze deine Vermutung an.', chips: ['eine Frage stellen', 'eine Frage machen'], answerLines: 0, erwartung: '„eine Frage *stellen*“ ist üblich; „eine Frage machen“ sagt man nicht.' },
         {
-          op: 'Prüfe:', prompt: ' Schau die zwei Belege an. Welches Verb steht bei „Frage“?',
-          extraHtml: '<div style="margin-top:5pt;font-size:12.5pt;line-height:1.9;font-family:\'Gentium Plus\',serif">1.&nbsp; Der Reporter durfte eine Frage <b>stellen</b>.<br>2.&nbsp; Sie hat eine wichtige Frage <b>gestellt</b>.</div>',
+          op: 'Prüfe:', prompt: ' Schau die zwei Belege an. Welches Verb gehört zu „Frage“? Schreibe die Grundform.',
+          extraHtml: '<div style="margin-top:5pt;font-size:12.5pt;line-height:1.9;font-family:\'Gentium Plus\',serif">1.&nbsp; Ich stelle gern <b>Fragen</b> und höre zu.<br>2.&nbsp; Wenn die <b>Frage</b> hier gestellt wird, muss sie hier beantwortet werden.</div><div style="font-size:8pt;color:#666">Quellen: Wortschatz-Korpus Universität Leipzig 2009 (CC BY, gekürzt); Deutscher Bundestag, Plenarprotokoll 19/151 (DL-DE BY 2.0).</div>',
           fields: [{ label: 'Verb:', width: 120 }],
-          erwartung: '„stellen“ – die Belege bestätigen die Vermutung.',
+          erwartung: '*stelle*, *gestellt* → Grundform „stellen“. (Im zweiten Satz steht auch „beantwortet“: Auch „eine Frage beantworten“ ist üblich.)',
         },
         { op: 'Sag:', prompt: ' War deine Vermutung richtig? Schreibe einen Satz.', answerLines: 1, erwartung: 'individuell; z. B. „Ja, die Belege zeigen ‚Frage stellen\'.“' },
       ],
@@ -81,10 +81,10 @@ const SekI = {
       items: [
         { op: 'Vermute:', prompt: ' Welches Verb passt typisch zu „Verantwortung“? Notiere deine Vermutung, bevor du prüfst.', fields: [{ label: 'Meine Vermutung:', width: 180 }], erwartung: 'z. B. „Verantwortung *übernehmen* / *tragen*“.' },
         {
-          op: 'Prüfe:', prompt: ' Welches Verb steht am häufigsten bei „Verantwortung“?',
-          extraHtml: '<div style="margin-top:5pt;font-size:11.5pt;line-height:1.9;font-family:\'Gentium Plus\',serif">… die Firma muss die <b>Verantwortung übernehmen</b>.<br>… er will die <b>Verantwortung</b> nicht <b>tragen</b>.<br>… sie hat die volle <b>Verantwortung übernommen</b>.</div>',
-          fields: [{ label: 'Häufigstes Verb:', width: 160 }],
-          erwartung: '„übernehmen“ (auch „tragen“) – die typischen Partner von „Verantwortung“.',
+          op: 'Prüfe:', prompt: ' Welche Verben gehören in den Belegen zu „Verantwortung“? Welches kommt zweimal vor?',
+          extraHtml: '<div style="margin-top:5pt;font-size:11.5pt;line-height:1.9;font-family:\'Gentium Plus\',serif">„Die beiden Kameraden übernehmen eine große <b>Verantwortung</b>“, lobte er sichtlich stolz.<br>Die Fahrerin mit der roten Mütze hat die Kontrolle und trägt die <b>Verantwortung</b>.<br>Die Bundestagsfraktionen müssten jetzt „<b>Verantwortung</b> übernehmen“.</div><div style="font-size:8pt;color:#666">Quellen: Wortschatz-Korpus Universität Leipzig 2017 (CC BY); Wikipedia, „Ironic“ (CC BY-SA 4.0).</div>',
+          fields: [{ label: 'Verben:', width: 160 }],
+          erwartung: '„übernehmen“ (zweimal) und „tragen“ – beide sind typische Partner. Drei Sätze reichen nicht, um zu sagen, welches Verb allgemein häufiger ist.',
         },
         { op: 'Halte fest:', prompt: ' Schreibe deinen Befund in einem Satz: Was zeigen die Belege – und stimmt deine Vermutung?', answerLines: 2, erwartung: 'z. B. „Die Belege zeigen ‚Verantwortung übernehmen/tragen\'; meine Vermutung stimmt (teilweise).“' },
       ],
@@ -124,12 +124,12 @@ const SekII = {
     {
       type: 'aufgaben',
       items: [
-        { op: 'Formuliere', prompt: ' eine **prüfbare** Hypothese zu einem Nomen deiner Wahl (Muster: „Der typischste Partner von X ist Y“).', fields: [{ label: 'Hypothese:', width: 230 }], erwartung: 'z. B. „Der typischste Partner von ‚Maßnahme\' ist ‚ergreifen\'.“ – prüfbar (am Korpus überprüfbar), nicht „X klingt schön“.' },
+        { op: 'Formuliere', prompt: ' eine **prüfbare** Hypothese zu einem Nomen deiner Wahl (Muster: „Am festesten ist an X das Verb Y gebunden“).', fields: [{ label: 'Hypothese:', width: 230 }], erwartung: 'z. B. „Am festesten ist an ‚Maßnahme\' das Verb ‚ergreifen\' gebunden.“ – prüfbar, weil der logDice es bestätigen oder widerlegen kann. Nicht prüfbar: „X klingt schön“.' },
         { op: 'Deute:', prompt: ' Angenommen, das Korpus zeigt einen *anderen* Partner als vermutet. Nenne zwei mögliche Erklärungen.', answerLines: 2, erwartung: '(1) Die Vermutung war falsch – die Sprache ist tatsächlich anders. (2) Der Befund ist korpus-abhängig (Bias – eine Textsorte prägt ihn). Beide Deutungen sind zu unterscheiden.' },
         { op: 'Nimm Stellung:', prompt: ' Schreibe eine kurze begründete Stellungnahme (3–4 Sätze): Hypothese – Befund – Deutung.', answerLines: 3, erwartung: 'enthält Hypothese, Befund (mit Zahl/Beleg), Abgleich (bestätigt/widerlegt) und Begründung. Bewertet wird die Struktur des Arguments, nicht ein „richtiges“ Ergebnis.' },
       ],
     },
-    { type: 'transfer', text: 'Führe in der **Kurs-Station ⑤** einen eigenen Mini-Recherche-Zyklus durch.' },
+    { type: 'transfer', text: 'Übe den Weg in der **Kurs-Station ⑤**. Prüfe danach deine eigene Hypothese mit **Eigenes Lemma** im Spiel „Kollokationen“: Nach der Runde stehen dort Belege und logDice.' },
   ],
 }
 
@@ -147,15 +147,15 @@ const LK = {
     {
       type: 'wissen', label: 'Wissen · Vom Befund zur Verallgemeinerung',
       paras: [
-        'Ob man von „im Korpus“ auf „im Deutschen allgemein“ schließen darf, ist eine **Generalisierung** – und sie ist nur so gut wie das Korpus. Beispiel: „Diskussion eröffnen“ ist in einem parlamentarisch geprägten Korpus sehr stark, in der Alltagssprache aber selten. Der Befund gilt – aber nicht überall gleich.[^2]',
+        'Ob man von „im Korpus“ auf „im Deutschen allgemein“ schließen darf, ist eine **Generalisierung** – und sie ist nur so gut wie das Korpus. Beispiel: „Diskussion eröffnen“ ist in unserem Korpus sehr fest. Das könnte auch an den vielen Parlamentsprotokollen liegen, denn dort werden Aussprachen förmlich eröffnet. Ob es so ist, zeigen erst die Quellen der Belege.[^2]',
       ],
     },
     { type: 'merke', text: 'Ein Befund gilt in seinem **Geltungsbereich** – Verallgemeinerung ist eine eigene, begründungspflichtige Behauptung.' },
     {
       type: 'aufgaben',
       items: [
-        { op: 'Beurteile:', prompt: ' Eine Verbindung kommt im Korpus nur 8-mal vor, hat aber einen hohen logDice. Wie belastbar ist der Befund? Begründe.', answerLines: 2, erwartung: 'Eingeschränkt: Der hohe logDice zeigt Exklusivität, aber bei nur 8 Vorkommen ist die statistische Belastbarkeit gering (Zufall möglich). Für ein tragfähiges Urteil braucht es ein größeres/breiteres Korpus.' },
-        { op: 'Geltungsbereich:', prompt: ' „Diskussion eröffnen“ ist im Korpus sehr stark. Warum darf man daraus nicht ohne Weiteres „typisch im Deutschen“ folgern?', answerLines: 2, erwartung: 'Das Korpus ist parlamentarisch/publizistisch geprägt (Bias); „Diskussion eröffnen“ ist dort überrepräsentiert und in Alltagssprache/anderer Textsorte seltener. Eine Generalisierung bräuchte ein ausgewogeneres Korpus.' },
+        { op: 'Beurteile:', prompt: ' Eine Verbindung kommt im Korpus nur 8-mal vor, hat aber einen hohen logDice. Wie belastbar ist der Befund? Begründe.', answerLines: 2, erwartung: 'Eingeschränkt: Der hohe logDice zeigt eine feste Verbindung, aber bei nur 8 Vorkommen ist die statistische Belastbarkeit gering (Zufall möglich). Für ein tragfähiges Urteil braucht es ein größeres/breiteres Korpus.' },
+        { op: 'Geltungsbereich:', prompt: ' „Diskussion eröffnen“ ist im Korpus sehr fest. Warum darf man daraus nicht ohne Weiteres „typisch im Deutschen“ folgern?', answerLines: 2, erwartung: 'Das Korpus enthält viele Parlamentsprotokolle und kaum Gespräche. Die Verbindung könnte dort überrepräsentiert sein; belegt ist das erst, wenn man die Quellen der Belege prüft oder mit einem anderen Korpus vergleicht.' },
         { op: 'Stellungnahme:', prompt: ' Verfasse eine wissenschaftlich vorsichtige, materialgestützte Stellungnahme: Befund + Geltungsbereich + Grenze.', answerLines: 3, erwartung: 'nennt den Befund mit Zahl/Beleg, schränkt den Geltungsbereich ein (Korpus/Textsorte), benennt die Grenze (Frequenz/Bias) und vermeidet unzulässige Verallgemeinerung.' },
       ],
     },

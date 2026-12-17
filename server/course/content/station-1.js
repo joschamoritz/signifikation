@@ -20,13 +20,15 @@
  * Engine-Direktiven (Spec §4; aufgelöst von der Render-/Fill-Engine in AP8/AP9):
  *   "@from:bindings"            – Kandidaten/Optionen aus answer+near+mid-Rängen
  *   "@from:bindings.answer"     – Lösungs-ID(s) aus den answer-Rängen
- *   "@from:bindings.contrastPair" – die zwei Kontrast-Einträge (häufigste ↔ typischste)
+ *   "@from:bindings.contrastPair" – die zwei Kontrast-Einträge (häufigste ↔ festeste)
  *   "@from:bindings.tableRows"  – Datenzeilen (F5)
  *   { belegQuery: … }           – authentischer Satz aus belege.db (lemma+partner)
  *
- * Verifiziert gegen die echten DBs (2026-06-21): die Anker-Lemmata + Relationen
- * liefern reale Daten (Entscheidung/~OBJA: treffen 11,5; Fehler/ATTR: schwer 8,5
- * vs. groß 6,5 bei f 2047; etc.) — siehe course.content.station1.test.js.
+ * Sprachregelung (seit 2026-12-15, wie Station „Häufig und fest“ und das Spiel):
+ *   häufig = viele Belege · fest = hoher logDice · typisch = häufig UND fest
+ * Wo beide Wörter gut sind („großer Fehler“, „schwerwiegender Fehler“), fragt die
+ * Aufgabe nach einem der Werte – nie wird das eine als „falsch“ gewertet.
+ * Dass jede Aufgabe mit den echten Daten lösbar ist, prüft course.loesbarkeit.test.js.
  */
 
 const STATION = {
@@ -41,38 +43,28 @@ const STATION = {
   },
 }
 
-// Wiederkehrende Korpus-Abfragen (Engine-Spec §2). Anker gegen die echten DBs
-// verifiziert (2026-06-22): Hilfe/~OBJA leisten(ld10,4); Ziel/~OBJA
-// erreichen(11,7)/verfolgen(10,5); Maßnahme/~OBJA ergreifen(10,7)/treffen(10,1);
-// Mehrheit/ATTR absolut(ld10,4) typisch vs. groß(f9524) nur häufig.
+// Wiederkehrende Korpus-Abfragen (Engine-Spec §2). `exclude` nimmt Parser- und Lemmafehler
+// heraus („währen“ = „gewähren“) sowie Partizipien des Verbs („begangener Fehler“).
 const Q_ENTSCHEIDUNG_VERB = { lemma: 'Entscheidung', pos: 'Substantiv', relation: '~OBJA', minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
-const Q_FEHLER_ADJ        = { lemma: 'Fehler',       pos: 'Substantiv', relation: 'ATTR',   minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
-const Q_HILFE_VERB        = { lemma: 'Hilfe',         pos: 'Substantiv', relation: '~OBJA', minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
+const Q_FEHLER_ADJ        = { lemma: 'Fehler',       pos: 'Substantiv', relation: 'ATTR',   minFrequency: 5, limit: 25, exclude: ['begangen', 'gemacht', 'gleichen', 'materiell-rechtlich'], filter: { singleWordOnly: true } }
+const Q_HILFE_VERB        = { lemma: 'Hilfe',         pos: 'Substantiv', relation: '~OBJA', minFrequency: 5, limit: 25, exclude: ['währen', 'bedienen'], filter: { singleWordOnly: true } }
 const Q_VERANTWORTUNG_VERB = { lemma: 'Verantwortung', pos: 'Substantiv', relation: '~OBJA', minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
 const Q_MASSNAHME_VERB    = { lemma: 'Maßnahme',      pos: 'Substantiv', relation: '~OBJA', minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
 const Q_MEHRHEIT_ADJ      = { lemma: 'Mehrheit',      pos: 'Substantiv', relation: 'ATTR',   minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
-// AP21-QA Aufgaben-Ausbau: frische Anker, gegen wortprofil.db verifiziert (2026-07-01).
-//   Ziel/~OBJA → erreichen(11,7) verfolgen(10,5) · Beitrag/~OBJA → leisten(12,7, dominant)
-//   Problem/ATTR → groß(f6520) häufig vs. gesundheitlich(10,0)/technisch typisch
-//   Erfolg/ATTR → groß(f6566) häufig vs. sportlich/durchschlagend typisch
-//   Preis/ATTR  → hoch(f8411) häufig vs. niedrig(9,7) typisch gebunden
 const Q_ZIEL_VERB    = { lemma: 'Ziel',    pos: 'Substantiv', relation: '~OBJA', minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
 const Q_BEITRAG_VERB = { lemma: 'Beitrag', pos: 'Substantiv', relation: '~OBJA', minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
 const Q_PROBLEM_ADJ  = { lemma: 'Problem', pos: 'Substantiv', relation: 'ATTR',   minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
 const Q_ERFOLG_ADJ   = { lemma: 'Erfolg',  pos: 'Substantiv', relation: 'ATTR',   minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
-const Q_PREIS_ADJ    = { lemma: 'Preis',   pos: 'Substantiv', relation: 'ATTR',   minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
+// „Preis“ fiel heraus: Die Korpus-DB zählt die meisten Belege unter dem falschen Lemma „Preisen“.
+const Q_WIND_ADJ     = { lemma: 'Wind',    pos: 'Substantiv', relation: 'ATTR',   minFrequency: 5, limit: 25, filter: { singleWordOnly: true } }
 
-// SekI „echte Entscheidung“ (AP21-QA): Antwort-Pools ohne das generische „haben“
-// (schwacher, unspezifischer Partner) + ABWEGIGE Distraktor-Lemmas eines anderen
-// Nomens. Verifiziert gegen wortprofil.db (2026-06-27):
-//   Entscheidung/~OBJA → treffen, fällen, begründen, herbeiführen, überlassen
-//   Verantwortung/~OBJA → übernehmen, tragen, wahrnehmen, nachkommen, entziehen
-//   Lied/~OBJA  → singen, anstimmen, komponieren, mitsingen, intonieren (Distraktoren)
-//   Koffer/~OBJA → packen, auspacken, schleppen, schmuggeln, transportieren (Distraktoren)
-const Q_ENTSCHEIDUNG_VERB_CLEAN  = { ...Q_ENTSCHEIDUNG_VERB,  exclude: ['haben'] }
-const Q_VERANTWORTUNG_VERB_CLEAN = { ...Q_VERANTWORTUNG_VERB, exclude: ['haben', 'werden'] }
-const Q_LIED_DISTRACTOR   = { lemma: 'Lied',   pos: 'Substantiv', relation: '~OBJA', minFrequency: 5, limit: 25, exclude: ['haben', 'schreiben', 'spielen', 'hören', 'widmen', 'präsentieren', 'interpretieren', 'vortragen'], filter: { singleWordOnly: true } }
-const Q_KOFFER_DISTRACTOR = { lemma: 'Koffer', pos: 'Substantiv', relation: '~OBJA', minFrequency: 5, limit: 25, exclude: ['haben', 'packt', 'abgestellt', 'öffnen', 'schnappen', 'mitnehmen'], filter: { singleWordOnly: true } }
+// SekI „echte Entscheidung“ (AP21-QA): Antworten ohne Verben, die nur über den Genitiv oder als
+// Subjekt anschließen, dazu ABWEGIGE Verben eines anderen Nomens. Aus der Ablenkerliste ist
+// alles heraus, was auch zum Anker passt („Entscheidung veröffentlichen“, „Verantwortung übergeben“).
+const Q_ENTSCHEIDUNG_VERB_CLEAN  = { ...Q_ENTSCHEIDUNG_VERB,  exclude: ['bedürfen', 'erfordern', 'stützen'] }
+const Q_VERANTWORTUNG_VERB_CLEAN = { ...Q_VERANTWORTUNG_VERB, exclude: ['nachkommen'] }
+const Q_LIED_DISTRACTOR   = { lemma: 'Lied',   pos: 'Substantiv', relation: '~OBJA', minFrequency: 5, limit: 25, exclude: ['schreiben', 'aufnehmen', 'enthalten', 'veröffentlichen', 'hören', 'spielen', 'vortragen', 'erklingen', 'präsentieren', 'widmen', 'interpretieren'], filter: { singleWordOnly: true } }
+const Q_KOFFER_DISTRACTOR = { lemma: 'Koffer', pos: 'Substantiv', relation: '~OBJA', minFrequency: 5, limit: 25, exclude: ['tragen', 'öffnen', 'mitnehmen', 'übergeben', 'holen', 'abnehmen'], filter: { singleWordOnly: true } }
 
 const TASKS = [
   // ════════════════════════════ DaZ ════════════════════════════
@@ -103,9 +95,8 @@ const TASKS = [
       byLevel: {
         DaZ: {
           onCorrect: 'Genau – diese Wörter passen zusammen: „Zähne putzen“, „den Tisch decken“, „eine Entscheidung treffen“.',
-          // „Sprich sie laut – was klingt richtig?“ setzt muttersprachliche
-          // Intuition voraus — genau das, was DaZ-Lernende erst aufbauen.
-          onWrong: 'Fast! Diese Wörter gehören fest zusammen. Sieh dir die Nomen an: Welches Verb passt zu „Zähne“, welches zu „Tisch“?',
+          // Nach der Abgabe ist die Aufgabe gesperrt: Die Rückmeldung zeigt die Lösung.
+          onWrong: 'Es heißt: „Zähne putzen“, „den Tisch decken“ und „eine Entscheidung treffen“. Lerne Nomen und Verb immer zusammen.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -134,9 +125,7 @@ const TASKS = [
       byLevel: {
         DaZ: {
           onCorrect: 'Richtig – „Fehler machen“ gehört als festes Wortpaar zusammen.',
-          // Der alte Hinweis nannte die vollstaendige Loesung („Fehler … machen“)
-          // und war damit kein Scaffold, sondern die Antwort.
-          onWrong: 'Suche das Nomen und das Verb, das dazugehört. Welche zwei Wörter bilden das Paar?',
+          onWrong: 'Das Wortpaar ist „Fehler machen“: das Nomen „Fehler“ und sein Verb „machen“.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -213,7 +202,7 @@ const TASKS = [
       byLevel: {
         DaZ: {
           onCorrect: 'Genau – „Musik hören“, „ein Foto machen“, „Sport treiben“. Diese Wörter sind feste Partner.',
-          onWrong: 'Fast! Sprich die Paare laut – was klingt richtig? „Musik … hören“.',
+          onWrong: 'Es heißt: „Musik hören“, „ein Foto machen“ und „Sport treiben“. Lerne Nomen und Verb immer zusammen.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -236,7 +225,7 @@ const TASKS = [
       byLevel: {
         DaZ: {
           onCorrect: 'Richtig – „Hausaufgaben machen“ gehört als festes Wortpaar zusammen.',
-          onWrong: 'Suche das Nomen und sein Verb: „Hausaufgaben … machen“.',
+          onWrong: 'Das Wortpaar ist „Hausaufgaben machen“: das Nomen „Hausaufgaben“ und sein Verb „machen“.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -314,11 +303,6 @@ const TASKS = [
     feedback: {
       byLevel: {
         SekI: {
-          // Die Kandidaten kommen aus einem nach logDice sortierten Ranking
-          // (wortprofil.js: ORDER BY logDice DESC). Eine Aussage ueber
-          // Korpus-HAEUFIGKEIT waere davon nicht gedeckt und widerspraeche dem
-          // SekII-Feedback derselben Station („ist zwar haeufiger, aber passt
-          // zu fast allem"). Deshalb Usualitaet statt Frequenz.
           onCorrect: '„Entscheidung {{top.lemma}}“ ist eine typische Verbindung – diese Verben verbindet man im Deutschen üblicherweise mit „Entscheidung“.',
           onWrong: '„{{selected.lemma}}“ ist kein typischer Partner von „Entscheidung“. Typisch ist z. B. „{{top.lemma}}“.',
         },
@@ -362,7 +346,7 @@ const TASKS = [
   {
     id: 's1-f2-entscheidung-markieren-seki', station: 1, format: 'F2', level: 'SekI', source: 'corpus-template',
     kern: 'kollokation-markieren',
-    prompt: 'Markiere im echten Beispielsatz die typische Wortverbindung.',
+    prompt: 'Markiere im echten Beispielsatz genau zwei Wörter: das Nomen „Entscheidung“ und das Verb, das dazugehört.',
     metasprache: ['Kollokation', 'typische Wortverbindung'],
     corpusQuery: Q_ENTSCHEIDUNG_VERB,
     bindings: { answer: [1] },
@@ -372,12 +356,12 @@ const TASKS = [
       markTask: 'kollokation',
     },
     display: { showMetrics: false, metric: 'none' },
-    solution: { spans: [{ label: 'Kollokation' }], note: 'Spans aus geparstem Belegsatz; Engine liefert Token-Indizes für Lemma + {{top.lemma}}.' },
+    solution: { spans: [{ label: 'Nomen', rolle: 'basis' }, { label: 'Verb', rolle: 'kollokator' }] },
     feedback: {
       byLevel: {
         SekI: {
           onCorrect: 'Genau – „Entscheidung {{top.lemma}}“ ist die feste Verbindung in diesem Satz.',
-          onWrong: 'Suche das Nomen „Entscheidung“ und sein typisches Verb im Satz.',
+          onWrong: 'Zusammen gehören „Entscheidung“ und eine Form von „{{top.lemma}}“. Im Satz kann das Verb anders aussehen: „traf“ und „getroffen“ kommen von „treffen“.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -392,7 +376,7 @@ const TASKS = [
     prompt: '„Hilfe ___“ – welches Verb ist der typische Partner? Wähle das Verb und kreuze die passende Begründung an.',
     metasprache: ['Kollokation', 'typische Wortverbindung'],
     corpusQuery: Q_HILFE_VERB,
-    bindings: { answer: [1], contrastPair: ['logDice:1', 'logDice:last'] },
+    bindings: { answer: [1], contrastPair: ['typ:1', 'neben:machen'] },
     payload: {
       frame: 'Hilfe ___',
       compareDimension: 'typikalitaet',
@@ -403,7 +387,7 @@ const TASKS = [
         options: [
           { id: 'r1', label: 'Weil sich diese Verbindung vertraut anhört – man hört und liest sie oft so.', correct: true, feedback: 'Genau – die typische Verbindung klingt vertraut, weil man sie im Deutschen oft verwendet. (Genau das zeigt später auch das Korpus.)' },
           { id: 'r2', label: 'Weil das Verb kürzer und einfacher ist.', correct: false, feedback: 'Die Länge des Verbs entscheidet nicht – es geht darum, welche Wörter man üblicherweise zusammen verwendet.' },
-          { id: 'r3', label: 'Beide Verben sind ohnehin gleich üblich.', correct: false, feedback: 'Nicht ganz – einer der beiden verbindet sich mit „Hilfe“ deutlich enger als der andere.' },
+          { id: 'r3', label: 'Beide Verben sind ohnehin gleich üblich.', correct: false, feedback: 'Nicht ganz – eines der beiden Verben steht viel öfter bei „Hilfe“ als das andere.' },
         ],
       },
     },
@@ -412,7 +396,7 @@ const TASKS = [
     feedback: {
       byLevel: {
         SekI: {
-          onCorrect: '„Hilfe {{top.lemma}}“ klingt natürlich – das ist die typische Verbindung.',
+          onCorrect: '„Hilfe {{top.lemma}}“ ist die typische Verbindung.',
           onWrong: '„{{selected.lemma}}“ ist hier kein üblicher Partner. Typisch ist „{{top.lemma}}“.',
         },
       },
@@ -427,7 +411,7 @@ const TASKS = [
     prompt: '„Maßnahme ___“ – welches Verb ist der typische Partner? Wähle das Verb und kreuze die passende Begründung an.',
     metasprache: ['Kollokation', 'typische Wortverbindung'],
     corpusQuery: Q_MASSNAHME_VERB,
-    bindings: { answer: [1], contrastPair: ['logDice:1', 'logDice:last'] },
+    bindings: { answer: [1], contrastPair: ['typ:1', 'neben:machen'] },
     payload: {
       frame: 'Maßnahme ___',
       compareDimension: 'typikalitaet',
@@ -436,7 +420,7 @@ const TASKS = [
       justificationChoice: {
         prompt: 'Warum ist diese Verbindung typischer?',
         options: [
-          { id: 'r1', label: 'Weil man diese Verbindung im Deutschen oft so verwendet – sie klingt typisch.', correct: true, feedback: 'Richtig – typische Partner verwendet man im Deutschen regelmäßig zusammen. (Im Korpus zeigt sich das später als besonders enge Bindung.)' },
+          { id: 'r1', label: 'Weil man diese Verbindung im Deutschen oft so verwendet – sie klingt typisch.', correct: true, feedback: 'Richtig – typische Partner verwendet man im Deutschen regelmäßig zusammen. (Im Korpus lässt sich das nachzählen.)' },
           { id: 'r2', label: 'Weil das Wort vornehmer klingt.', correct: false, feedback: 'Der Klang allein entscheidet nicht; entscheidend ist, welche Wörter man üblicherweise zusammen verwendet.' },
           { id: 'r3', label: 'Weil man das Verb auch mit jedem anderen Nomen nutzen kann.', correct: false, feedback: 'Im Gegenteil – ein typischer Partner bindet sich gerade an dieses Nomen, nicht an beliebige.' },
         ],
@@ -462,7 +446,7 @@ const TASKS = [
     prompt: '„Ein Ziel ___“ – welches Verb ist der typische Partner? Wähle das Verb und kreuze die passende Begründung an.',
     metasprache: ['Kollokation', 'typische Wortverbindung'],
     corpusQuery: Q_ZIEL_VERB,
-    bindings: { answer: [1], contrastPair: ['logDice:1', 'logDice:last'] },
+    bindings: { answer: [1], contrastPair: ['typ:1', 'neben:machen'] },
     payload: {
       frame: 'ein Ziel ___',
       compareDimension: 'typikalitaet',
@@ -471,9 +455,9 @@ const TASKS = [
       justificationChoice: {
         prompt: 'Woran erkennst du den typischen Partner?',
         options: [
-          { id: 'r1', label: 'Weil man diese Verbindung im Deutschen oft so verwendet – sie klingt typisch.', correct: true, feedback: 'Richtig – „ein Ziel erreichen/verfolgen“ verwendet man regelmäßig zusammen. (Im Korpus zeigt sich das später als besonders enge Bindung.)' },
+          { id: 'r1', label: 'Weil man diese Verbindung im Deutschen oft so verwendet – sie klingt typisch.', correct: true, feedback: 'Richtig – „ein Ziel erreichen/verfolgen“ verwendet man regelmäßig zusammen. (Im Korpus lässt sich das nachzählen.)' },
           { id: 'r2', label: 'Weil das Verb allgemeiner und für alles brauchbar ist.', correct: false, feedback: 'Im Gegenteil – ein typischer Partner bindet sich gerade an dieses Nomen, nicht an beliebige.' },
-          { id: 'r3', label: 'Weil beide Verben ohnehin gleich üblich sind.', correct: false, feedback: 'Nicht ganz – einer der beiden verbindet sich mit „Ziel“ deutlich enger als der andere.' },
+          { id: 'r3', label: 'Weil beide Verben ohnehin gleich üblich sind.', correct: false, feedback: 'Nicht ganz – eines der beiden Verben steht viel öfter bei „Ziel“ als das andere.' },
         ],
       },
       // Kollokations-Aufgabe → Beleg zeigt die Objekt-Kollokation „Ziel erreichen“.
@@ -500,39 +484,38 @@ const TASKS = [
   {
     id: 's1-f3-fehler-vergleich-sek2', station: 1, format: 'F3', level: 'SekII', source: 'corpus-template',
     kern: 'variantenvergleich-adjektiv',
-    prompt: 'Welches Adjektiv ist für „Fehler“ typischer? Vergleiche und begründe – achte auf Häufigkeit UND Bindungsstärke.',
+    prompt: 'Welches Adjektiv ist fester an „Fehler“ gebunden? Vergleiche beide Werte und begründe.',
     metasprache: ['frei', 'Kollokation', 'Idiom', 'Frequenz', 'logDice', 'Assoziationsstärke'],
     corpusQuery: Q_FEHLER_ADJ,
-    // Kontrast „häufigste vs. typischste“: groß ist häufiger (f hoch, logDice
-    // niedrig), schwer ist typischer (logDice hoch). Derselbe Pool, zwei Sortierungen.
+    // Kontrast „häufigste vs. festeste“: derselbe Pool, zwei Sortierungen.
     bindings: { answer: ['logDice:1'], contrastPair: ['freq:1', 'logDice:1'] },
     payload: {
       frame: '___ Fehler',
-      compareDimension: 'typikalitaet',
+      compareDimension: 'bindung',
       variants: '@from:bindings.contrastPair',
       requireJustification: true,
-      // Attributive Adjazenz-Belege „schwerer Fehler“ (die typische Verbindung).
-      belegContext: { lemma: 'Fehler', partner: 'schwer', adjacent: true, limit: 3 },
+      // Belege zur festesten Verbindung, Adjektiv direkt vor dem Nomen
+      belegContext: { lemma: 'Fehler', partner: '{{logDice:1.lemma}}', adjacent: true, limit: 3 },
     },
     display: { showMetrics: true, metric: 'both' },
     solution: {
       preferred: '@from:bindings.answer',
       rubric: {
         criteria: [
-          'wählt das logDice-stärkere Adjektiv („{{logDice:1.lemma}}“) als typischer',
-          'unterscheidet Rohhäufigkeit von Bindungsstärke (logDice)',
-          'erkennt: die häufigere Verbindung („{{freq:1.lemma}}“) ist nicht automatisch die typischere',
+          'wählt „{{logDice:1.lemma}}“ (höherer logDice)',
+          'trennt die beiden Werte: Belege = wie oft, logDice = wie fest',
+          'erkennt: die häufigste Verbindung („{{freq:1.lemma}}“) ist nicht automatisch die festeste',
         ],
         minHits: 2,
-        accepts: ['„{{freq:1.lemma}} Fehler“ als nicht-falsch, aber weniger spezifisch anerkennen'],
+        accepts: ['„{{freq:1.lemma}}“ + „Fehler“ als richtig und häufiger, aber lockerer gebunden einordnen'],
       },
     },
     feedback: {
       byLevel: {
         SekII: {
-          onCorrect: '„{{logDice:1.lemma}} Fehler“ bindet spezifisch (logDice {{logDice:1.logDice}}). „{{freq:1.lemma}} Fehler“ ist zwar häufiger (f {{freq:1.frequency}}), aber „{{freq:1.lemma}}“ passt zu fast allem.',
+          onCorrect: '„{{logDice:1.lemma}}“ + „Fehler“ ist fester gebunden (logDice {{logDice:1.logDice}}). „{{freq:1.lemma}}“ + „Fehler“ ist häufiger (f {{freq:1.frequency}}), hängt aber loser daran: „{{freq:1.lemma}}“ steht auch bei sehr vielen anderen Nomen.',
           onChoice: {
-            '@selected': '„{{selected.lemma}}“ hat logDice {{selected.logDice}}. Vergleiche: „{{logDice:1.lemma}}“ ist mit logDice {{logDice:1.logDice}} stärker an „Fehler“ gebunden – Häufigkeit allein entscheidet nicht.',
+            '@selected': '„{{selected.lemma}}“ hat logDice {{selected.logDice}}. Vergleiche: „{{logDice:1.lemma}}“ ist mit logDice {{logDice:1.logDice}} fester an „Fehler“ gebunden. Häufiger ist „{{freq:1.lemma}}“ – beide Verbindungen sind gutes Deutsch.',
           },
         },
       },
@@ -544,9 +527,7 @@ const TASKS = [
   {
     id: 's1-f4-mehrheit-luecke-sek2', station: 1, format: 'F4', level: 'SekII', source: 'corpus-template',
     kern: 'luecke-adjektiv',
-    // Frischer Anker mit demselben häufig-≠-typisch-Kontrast wie „Fehler“:
-    // „groß“ ist häufiger (f hoch), „absolut“ spezifischer gebunden (logDice hoch).
-    prompt: '„Bei der Abstimmung erreichte der Antrag eine ___ Mehrheit.“ Wähle die am spezifischsten gebundene Option und begründe deine Wahl.',
+    prompt: '„Bei der Abstimmung erreichte der Antrag eine ___ Mehrheit.“ Mehrere Adjektive passen. Wähle das am festesten gebundene und begründe mit den Zahlen.',
     metasprache: ['Kollokation', 'Frequenz', 'logDice', 'Assoziationsstärke'],
     corpusQuery: Q_MEHRHEIT_ADJ,
     bindings: { answer: ['logDice:1'], contrastPair: ['logDice:1', 'freq:1'], near: { rankRange: [3, 8] } },
@@ -555,23 +536,23 @@ const TASKS = [
       options: '@from:bindings',
       requireJustification: true,
       // Attributive Adjazenz-Belege „absolute Mehrheit“.
-      belegContext: { lemma: 'Mehrheit', partner: 'absolut', adjacent: true, limit: 3 },
+      belegContext: { lemma: 'Mehrheit', partner: '{{logDice:1.lemma}}', adjacent: true, limit: 3 },
     },
     display: { showMetrics: true, metric: 'both' },
     solution: {
       correctOptionId: '@from:bindings.answer',
       rubric: {
-        criteria: ['wählt „{{logDice:1.lemma}}“', 'begründet mit Bindungsstärke (logDice), nicht nur mit Häufigkeit'],
+        criteria: ['wählt „{{logDice:1.lemma}}“', 'begründet mit dem logDice (wie fest), nicht mit den Belegen (wie oft)'],
         minHits: 1,
-        accepts: ['„{{freq:1.lemma}} Mehrheit“ als korrekt, aber unspezifischer einordnen'],
+        accepts: ['„{{freq:1.lemma}}“ + „Mehrheit“ als richtig und häufiger, aber lockerer gebunden einordnen'],
       },
     },
     feedback: {
       byLevel: {
         SekII: {
-          onCorrect: 'Richtig – „{{logDice:1.lemma}} Mehrheit“ ist am stärksten gebunden (logDice {{logDice:1.logDice}}).',
+          onCorrect: 'Richtig – „{{logDice:1.lemma}}“ + „Mehrheit“ ist am festesten gebunden (logDice {{logDice:1.logDice}}). Am häufigsten ist „{{freq:1.lemma}}“ (f {{freq:1.frequency}}).',
           onChoice: {
-            '@selected': '„{{selected.lemma}} Mehrheit“: logDice {{selected.logDice}}. „{{logDice:1.lemma}}“ bindet mit {{logDice:1.logDice}} spezifischer; „{{freq:1.lemma}}“ ist zwar häufiger (f {{freq:1.frequency}}), aber unspezifischer.',
+            '@selected': '„{{selected.lemma}}“ + „Mehrheit“: logDice {{selected.logDice}}. Das passt auch, aber „{{logDice:1.lemma}}“ ist mit {{logDice:1.logDice}} fester gebunden.',
           },
         },
       },
@@ -582,19 +563,19 @@ const TASKS = [
 
   {
     id: 's1-f5-fehler-datenblick-sek2', station: 1, format: 'F5', level: 'SekII', source: 'corpus-template',
-    kern: 'haeufig-vs-typisch',
+    kern: 'haeufig-und-fest',
     prompt: 'Lies die Tabelle der Adjektiv-Verbindungen zu „Fehler“ und beantworte die Fragen.',
-    metasprache: ['Frequenz', 'logDice', 'Typikalität', 'Kookkurrenz'],
+    metasprache: ['Frequenz', 'logDice', 'Kookkurrenz'],
     corpusQuery: Q_FEHLER_ADJ,
-    bindings: { tableRows: ['logDice:1', 'logDice:2', 'freq:1', 'logDice:3'], contrastPair: ['freq:1', 'logDice:1'] },
+    bindings: { tableRows: ['freq:1', 'freq:2', 'logDice:1', 'logDice:2'], contrastPair: ['freq:1', 'logDice:1'] },
     payload: {
       table: '@from:bindings.tableRows',
       columns: ['verbindung', 'frequency', 'logDice'],
       reveal: ['frequency', 'logDice'],
       questions: [
         { id: 'q1', text: 'Welche Verbindung ist am häufigsten?', kind: 'pick-row' },
-        { id: 'q2', text: 'Welche ist am typischsten (höchster logDice)?', kind: 'pick-row' },
-        { id: 'q3', text: 'Erkläre in 2–3 Sätzen, warum die häufigere nicht automatisch die typischere ist.', kind: 'explain' },
+        { id: 'q2', text: 'Welche ist am festesten gebunden (höchster logDice)?', kind: 'pick-row' },
+        { id: 'q3', text: 'Erkläre in 2–3 Sätzen, warum die häufigste Verbindung nicht zugleich die festeste ist.', kind: 'explain' },
       ],
     },
     display: { showMetrics: true, metric: 'both' },
@@ -605,9 +586,9 @@ const TASKS = [
         q3: {
           rubric: {
             criteria: [
-              'logDice misst Bindungsstärke, nicht Rohhäufigkeit',
-              'das häufigere Adjektiv passt zu vielen Nomen (unspezifisch)',
-              'das typischere Adjektiv ist für „Fehler“ charakteristisch',
+              'Belege zeigen, wie oft zwei Wörter zusammenstehen; der logDice setzt das ins Verhältnis dazu, wie oft jedes für sich vorkommt',
+              '„{{freq:1.lemma}}“ steht bei sehr vielen Nomen, also auch oft bei „Fehler“',
+              '„{{logDice:1.lemma}}“ kommt insgesamt seltener vor und steht dann auffallend oft bei „Fehler“',
             ],
             minHits: 2,
           },
@@ -617,11 +598,11 @@ const TASKS = [
     feedback: {
       byLevel: {
         SekII: {
-          onCorrect: 'Genau – die häufigste Verbindung ist nicht die typischste. logDice höher = stärker gebunden.',
-          onWrong: 'Vergleiche die Spalten: hohe Frequenz heißt „kommt oft vor“, hoher logDice heißt „spezifisch gebunden“.',
+          onCorrect: 'Genau – die häufigste Verbindung ist hier nicht die festeste. Beide Werte gehören zum Bild: Typisch ist, was häufig und fest zugleich ist.',
+          onWrong: 'Vergleiche die Spalten: hohe Frequenz heißt „kommt oft zusammen vor“, hoher logDice heißt „hängt fest zusammen“.',
         },
       },
-      merksatz: 'Häufigkeit lügt – logDice misst Typizität.',
+      merksatz: 'Zwei Zahlen, zwei Auskünfte: wie oft und wie fest.',
       tonalitaet: 'woerterbuch-nuechtern',
     },
     beleg: [{ key: 'bubenhofer-2015', kontext: 'fachlich' }, { key: 'steyer-2000', kontext: 'korpus' }],
@@ -630,15 +611,13 @@ const TASKS = [
   {
     id: 's1-f3-problem-vergleich-sek2', station: 1, format: 'F3', level: 'SekII', source: 'corpus-template',
     kern: 'variantenvergleich-adjektiv',
-    prompt: 'Welches Adjektiv ist für „Problem“ typischer? Vergleiche „großes Problem“ mit der spezifischer gebundenen Verbindung und begründe – achte auf Häufigkeit UND Bindungsstärke.',
+    prompt: 'Welches Adjektiv ist fester an „Problem“ gebunden? Vergleiche beide Werte und begründe.',
     metasprache: ['frei', 'Kollokation', 'Frequenz', 'logDice', 'Assoziationsstärke'],
     corpusQuery: Q_PROBLEM_ADJ,
-    // „groß“ ist häufiger (f hoch, logDice niedrig), das spezifische Adjektiv ist
-    // typischer (logDice hoch). Derselbe Pool, zwei Sortierungen.
     bindings: { answer: ['logDice:1'], contrastPair: ['freq:1', 'logDice:1'] },
     payload: {
       frame: '___ Problem',
-      compareDimension: 'typikalitaet',
+      compareDimension: 'bindung',
       variants: '@from:bindings.contrastPair',
       requireJustification: true,
     },
@@ -647,20 +626,20 @@ const TASKS = [
       preferred: '@from:bindings.answer',
       rubric: {
         criteria: [
-          'wählt das logDice-stärkere Adjektiv („{{logDice:1.lemma}}“) als typischer',
-          'unterscheidet Rohhäufigkeit von Bindungsstärke (logDice)',
-          'erkennt: „{{freq:1.lemma}}“ ist häufiger, passt aber zu fast jedem Nomen',
+          'wählt „{{logDice:1.lemma}}“ (höherer logDice)',
+          'trennt die beiden Werte: Belege = wie oft, logDice = wie fest',
+          'erkennt: „{{freq:1.lemma}}“ ist häufiger, steht aber auch bei sehr vielen anderen Nomen',
         ],
         minHits: 2,
-        accepts: ['„{{freq:1.lemma}} Problem“ als nicht-falsch, aber unspezifisch anerkennen'],
+        accepts: ['„{{freq:1.lemma}}“ + „Problem“ als richtig und häufiger, aber lockerer gebunden einordnen'],
       },
     },
     feedback: {
       byLevel: {
         SekII: {
-          onCorrect: '„{{logDice:1.lemma}} Problem“ bindet spezifisch (logDice {{logDice:1.logDice}}). „{{freq:1.lemma}} Problem“ ist zwar häufiger (f {{freq:1.frequency}}), aber „{{freq:1.lemma}}“ passt zu fast allem.',
+          onCorrect: '„{{logDice:1.lemma}}“ + „Problem“ ist fester gebunden (logDice {{logDice:1.logDice}}). „{{freq:1.lemma}}“ + „Problem“ ist häufiger (f {{freq:1.frequency}}), hängt aber loser daran: „{{freq:1.lemma}}“ steht auch bei sehr vielen anderen Nomen.',
           onChoice: {
-            '@selected': '„{{selected.lemma}}“ hat logDice {{selected.logDice}}. Vergleiche: „{{logDice:1.lemma}}“ ist mit logDice {{logDice:1.logDice}} stärker an „Problem“ gebunden – Häufigkeit allein entscheidet nicht.',
+            '@selected': '„{{selected.lemma}}“ hat logDice {{selected.logDice}}. Vergleiche: „{{logDice:1.lemma}}“ ist mit logDice {{logDice:1.logDice}} fester an „Problem“ gebunden. Häufiger ist „{{freq:1.lemma}}“ – beide Verbindungen sind gutes Deutsch.',
           },
         },
       },
@@ -672,31 +651,30 @@ const TASKS = [
   {
     id: 's1-f4-ziel-luecke-sek2', station: 1, format: 'F4', level: 'SekII', source: 'corpus-template',
     kern: 'luecke-verb',
-    prompt: '„Um konkurrenzfähig zu bleiben, will das Unternehmen dieses ehrgeizige Ziel unbedingt ___.“ Wähle den am stärksten gebundenen Verbpartner und begründe deine Wahl.',
+    prompt: '„Um konkurrenzfähig zu bleiben, will das Unternehmen dieses ehrgeizige Ziel unbedingt ___.“ Mehrere Verben passen. Wähle das am festesten gebundene und begründe mit den Zahlen.',
     metasprache: ['Kollokation', 'Frequenz', 'logDice', 'Assoziationsstärke'],
     corpusQuery: Q_ZIEL_VERB,
-    bindings: { answer: ['logDice:1'], contrastPair: ['logDice:1', 'logDice:last'], near: { rankRange: [3, 8] } },
+    bindings: { answer: ['logDice:1'], contrastPair: ['logDice:1', 'freq:1'], near: { rankRange: [3, 8] } },
     payload: {
       sentence: 'Um konkurrenzfähig zu bleiben, will das Unternehmen dieses ehrgeizige Ziel unbedingt ___.',
       options: '@from:bindings',
       requireJustification: true,
-      // Objekt-Kollokation → Belege zeigen „Ziel erreichen“ im echten Satz.
-      belegContext: { lemma: 'Ziel', partner: 'erreichen', limit: 3 },
+      belegContext: { lemma: 'Ziel', partner: '{{logDice:1.lemma}}', limit: 3 },
     },
     display: { showMetrics: true, metric: 'both' },
     solution: {
       correctOptionId: '@from:bindings.answer',
       rubric: {
-        criteria: ['wählt „{{logDice:1.lemma}}“', 'begründet mit Bindungsstärke (logDice), nicht nur mit Häufigkeit'],
+        criteria: ['wählt „{{logDice:1.lemma}}“', 'begründet mit dem logDice (wie fest), nicht mit den Belegen (wie oft)'],
         minHits: 1,
       },
     },
     feedback: {
       byLevel: {
         SekII: {
-          onCorrect: 'Richtig – „ein Ziel {{logDice:1.lemma}}“ ist am stärksten gebunden (logDice {{logDice:1.logDice}}).',
+          onCorrect: 'Richtig – „ein Ziel {{logDice:1.lemma}}“ ist am festesten gebunden (logDice {{logDice:1.logDice}}). Am häufigsten ist „{{freq:1.lemma}}“ (f {{freq:1.frequency}}).',
           onChoice: {
-            '@selected': '„Ziel {{selected.lemma}}“: logDice {{selected.logDice}}. „{{logDice:1.lemma}}“ bindet mit {{logDice:1.logDice}} spezifischer an „Ziel“.',
+            '@selected': '„Ziel {{selected.lemma}}“: logDice {{selected.logDice}}. „{{logDice:1.lemma}}“ ist mit {{logDice:1.logDice}} fester an „Ziel“ gebunden.',
           },
         },
       },
@@ -707,19 +685,20 @@ const TASKS = [
 
   {
     id: 's1-f5-preis-datenblick-sek2', station: 1, format: 'F5', level: 'SekII', source: 'corpus-template',
-    kern: 'haeufig-vs-typisch',
-    prompt: 'Lies die Tabelle der Adjektiv-Verbindungen zu „Preis“ und beantworte die Fragen.',
-    metasprache: ['Frequenz', 'logDice', 'Typikalität', 'Kookkurrenz'],
-    corpusQuery: Q_PREIS_ADJ,
-    bindings: { tableRows: ['logDice:1', 'logDice:2', 'freq:1', 'logDice:3'], contrastPair: ['freq:1', 'logDice:1'] },
+    // ID unverändert (der Lernstand hängt daran), Anker seit 2026-12-15 „Wind“ statt „Preis“
+    kern: 'haeufig-und-fest',
+    prompt: 'Lies die Tabelle der Adjektiv-Verbindungen zu „Wind“ und beantworte die Fragen.',
+    metasprache: ['Frequenz', 'logDice', 'Kookkurrenz'],
+    corpusQuery: Q_WIND_ADJ,
+    bindings: { tableRows: ['freq:1', 'freq:2', 'logDice:1', 'logDice:2'], contrastPair: ['freq:1', 'logDice:1'] },
     payload: {
       table: '@from:bindings.tableRows',
       columns: ['verbindung', 'frequency', 'logDice'],
       reveal: ['frequency', 'logDice'],
       questions: [
         { id: 'q1', text: 'Welche Verbindung ist am häufigsten?', kind: 'pick-row' },
-        { id: 'q2', text: 'Welche ist am typischsten (höchster logDice)?', kind: 'pick-row' },
-        { id: 'q3', text: 'Erkläre in 2–3 Sätzen, warum die häufigere nicht automatisch die typischere ist.', kind: 'explain' },
+        { id: 'q2', text: 'Welche ist am festesten gebunden (höchster logDice)?', kind: 'pick-row' },
+        { id: 'q3', text: 'Erkläre in 2–3 Sätzen, warum die häufigste Verbindung nicht zugleich die festeste ist.', kind: 'explain' },
       ],
     },
     display: { showMetrics: true, metric: 'both' },
@@ -730,9 +709,9 @@ const TASKS = [
         q3: {
           rubric: {
             criteria: [
-              'logDice misst Bindungsstärke, nicht Rohhäufigkeit',
-              'das häufigere Adjektiv passt zu vielen Nomen (unspezifisch)',
-              'das typischere Adjektiv ist für „Preis“ charakteristisch',
+              'Belege zeigen, wie oft zwei Wörter zusammenstehen; der logDice setzt das ins Verhältnis dazu, wie oft jedes für sich vorkommt',
+              '„{{freq:1.lemma}}“ steht bei sehr vielen Nomen, also auch oft bei „Wind“',
+              '„{{logDice:1.lemma}}“ kommt insgesamt seltener vor und steht dann auffallend oft bei „Wind“',
             ],
             minHits: 2,
           },
@@ -742,11 +721,11 @@ const TASKS = [
     feedback: {
       byLevel: {
         SekII: {
-          onCorrect: 'Genau – die häufigste Verbindung ist nicht die typischste. logDice höher = stärker gebunden.',
-          onWrong: 'Vergleiche die Spalten: hohe Frequenz heißt „kommt oft vor“, hoher logDice heißt „spezifisch gebunden“.',
+          onCorrect: 'Genau – die häufigste Verbindung ist hier nicht die festeste. Beide Werte gehören zum Bild: Typisch ist, was häufig und fest zugleich ist.',
+          onWrong: 'Vergleiche die Spalten: hohe Frequenz heißt „kommt oft zusammen vor“, hoher logDice heißt „hängt fest zusammen“.',
         },
       },
-      merksatz: 'Häufigkeit lügt – logDice misst Typizität.',
+      merksatz: 'Zwei Zahlen, zwei Auskünfte: wie oft und wie fest.',
       tonalitaet: 'woerterbuch-nuechtern',
     },
     beleg: [{ key: 'bubenhofer-2015', kontext: 'fachlich' }, { key: 'steyer-2000', kontext: 'korpus' }],
@@ -758,32 +737,42 @@ const TASKS = [
 
   {
     id: 's1-f5-fehler-datenblick-lk', station: 1, format: 'F5', level: 'LK', source: 'corpus-template',
-    kern: 'haeufig-vs-typisch',
-    prompt: 'Deute die Datenlage zu „Fehler“: Welche Verbindung ist typisch, welche nur häufig – und was sagt der logDice NICHT aus?',
+    kern: 'haeufig-und-fest',
+    prompt: 'Deute die Datenlage zu „Fehler“: Welche Verbindung ist häufig, welche fest – und was sagt der logDice NICHT aus?',
     metasprache: ['logDice', 'Assoziationsstärke', 'Korpusvergleich', 'Kookkurrenz'],
     corpusQuery: Q_FEHLER_ADJ,
-    bindings: { tableRows: ['logDice:1', 'logDice:2', 'freq:1', 'logDice:3', 'logDice:last'], contrastPair: ['freq:1', 'logDice:1'] },
+    bindings: { tableRows: ['logDice:1', 'logDice:2', 'freq:1', 'logDice:3', 'typ:last'], contrastPair: ['freq:1', 'logDice:1'] },
     payload: {
       table: '@from:bindings.tableRows',
       columns: ['verbindung', 'frequency', 'logDice'],
       questions: [
-        { id: 'q1', text: 'Ordne die Verbindungen grob auf der Skala (zufällig / erkennbar / typisch) ein.', kind: 'compare' },
-        { id: 'q2', text: 'Begründe, warum eine seltene Verbindung trotzdem hohen logDice haben kann.', kind: 'explain' },
+        { id: 'q1', text: 'Ordne die Verbindungen ein: häufig, fest oder beides?', kind: 'compare' },
+        { id: 'q2', text: 'Begründe, warum eine seltenere Verbindung trotzdem einen hohen logDice haben kann.', kind: 'explain' },
         { id: 'q3', text: 'Nenne zwei Dinge, die ein hoher logDice NICHT garantiert.', kind: 'explain' },
       ],
     },
     display: { showMetrics: true, metric: 'both' },
     solution: {
       answers: {
+        q1: {
+          rubric: {
+            criteria: [
+              '„{{freq:1.lemma}}“ ist am häufigsten (f {{freq:1.frequency}})',
+              '„{{logDice:1.lemma}}“ ist am festesten gebunden (logDice {{logDice:1.logDice}})',
+              'typisch ist eine Verbindung, wenn sie bei beiden Werten weit oben steht',
+            ],
+            minHits: 2,
+          },
+        },
         q2: {
           rubric: {
-            criteria: ['logDice gewichtet das Verhältnis gemeinsames/einzelnes Vorkommen', 'wenn A fast nur mit B auftritt, steigt logDice trotz geringer Rohfrequenz'],
+            criteria: ['logDice setzt das gemeinsame Vorkommen ins Verhältnis zum Vorkommen jedes Worts für sich', 'kommen die Wörter insgesamt seltener vor, reichen wenige gemeinsame Belege für einen hohen Anteil'],
             minHits: 1,
           },
         },
         q3: {
           rubric: {
-            criteria: ['logDice sagt nichts über Bedeutung/Stilwert', 'nichts über Kontext/Angemessenheit', 'nichts über Korpus-Bias'],
+            criteria: ['nichts über Bedeutung und Stilwert', 'nichts darüber, ob der Ausdruck im Kontext passt', 'nichts darüber, ob andere Texte dasselbe ergäben (Zusammensetzung des Korpus)'],
             minHits: 2,
           },
         },
@@ -792,8 +781,8 @@ const TASKS = [
     feedback: {
       byLevel: {
         LK: {
-          onCorrect: 'Korrekt. logDice gewichtet Exklusivität: „{{logDice:1.lemma}}“ (logDice {{logDice:1.logDice}}) ist für „Fehler“ charakteristisch, „{{freq:1.lemma}}“ (f {{freq:1.frequency}}) nur häufig. Die Zahl sagt aber nichts über Bedeutung, Kontext oder Korpus-Bias.',
-          onWrong: 'Trenne zwei Fragen: „Wie oft?“ (Frequenz) und „Wie exklusiv gebunden?“ (logDice). Eine hohe Zahl ist kein Urteil über Bedeutung oder Angemessenheit.',
+          onCorrect: 'Korrekt. „{{logDice:1.lemma}}“ (logDice {{logDice:1.logDice}}) ist am festesten an „Fehler“ gebunden, „{{freq:1.lemma}}“ (f {{freq:1.frequency}}) am häufigsten. Beide Zahlen sagen nichts über Bedeutung, Kontext oder die Zusammensetzung des Korpus.',
+          onWrong: 'Trenne „Wie oft?“ (Frequenz) von „Wie fest?“ (logDice). Eine hohe Zahl ist kein Urteil über Bedeutung oder Angemessenheit.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -803,36 +792,46 @@ const TASKS = [
 
   {
     id: 's1-f5-mehrheit-datenblick-lk', station: 1, format: 'F5', level: 'LK', source: 'corpus-template',
-    kern: 'haeufig-vs-typisch',
-    prompt: 'Deute die Datenlage zu „Mehrheit“: Welche Verbindung ist typisch gebunden, welche nur häufig – und was folgt daraus methodisch?',
+    kern: 'haeufig-und-fest',
+    prompt: 'Deute die Datenlage zu „Mehrheit“: Welche Verbindung ist häufig, welche fest – und was folgt daraus methodisch?',
     metasprache: ['logDice', 'Assoziationsstärke', 'Korpusvergleich', 'Kookkurrenz'],
     corpusQuery: Q_MEHRHEIT_ADJ,
-    bindings: { tableRows: ['logDice:1', 'logDice:2', 'freq:1', 'logDice:3', 'logDice:last'], contrastPair: ['freq:1', 'logDice:1'] },
+    bindings: { tableRows: ['logDice:1', 'logDice:2', 'freq:1', 'logDice:3', 'typ:last'], contrastPair: ['freq:1', 'logDice:1'] },
     payload: {
       table: '@from:bindings.tableRows',
       columns: ['verbindung', 'frequency', 'logDice'],
       questions: [
-        { id: 'q1', text: 'Ordne die Verbindungen grob auf der Skala (zufällig / erkennbar / typisch) ein.', kind: 'compare' },
-        { id: 'q2', text: 'Begründe, warum die häufigste Verbindung nicht automatisch die typischer gebundene ist.', kind: 'explain' },
+        { id: 'q1', text: 'Ordne die Verbindungen ein: häufig, fest oder beides?', kind: 'compare' },
+        { id: 'q2', text: 'Begründe, warum die häufigste Verbindung nicht automatisch die festeste ist.', kind: 'explain' },
         { id: 'q3', text: 'Nenne zwei Dinge, die ein hoher logDice NICHT garantiert.', kind: 'explain' },
       ],
     },
     display: { showMetrics: true, metric: 'both' },
     solution: {
       answers: {
+        q1: {
+          rubric: {
+            criteria: [
+              '„{{freq:1.lemma}}“ ist am häufigsten (f {{freq:1.frequency}})',
+              '„{{logDice:1.lemma}}“ ist am festesten gebunden (logDice {{logDice:1.logDice}})',
+              'typisch ist eine Verbindung, wenn sie bei beiden Werten weit oben steht',
+            ],
+            minHits: 2,
+          },
+        },
         q2: {
           rubric: {
             criteria: [
-              'Frequenz misst nur Rohhäufigkeit',
-              'logDice gewichtet die Exklusivität der Bindung',
-              'die häufigere Verbindung verteilt sich auf viele Nomen (unspezifisch)',
+              'die Frequenz zählt nur, wie oft beide Wörter zusammenstehen',
+              'der logDice setzt diese Zahl ins Verhältnis zum Vorkommen jedes Worts für sich',
+              '„{{freq:1.lemma}}“ steht bei sehr vielen Nomen, darum sinkt der Anteil für „Mehrheit“',
             ],
             minHits: 2,
           },
         },
         q3: {
           rubric: {
-            criteria: ['nichts über Bedeutung/Stilwert', 'nichts über Kontext/Angemessenheit', 'nichts über Korpus-Bias'],
+            criteria: ['nichts über Bedeutung und Stilwert', 'nichts darüber, ob der Ausdruck im Kontext passt', 'nichts darüber, ob andere Texte dasselbe ergäben (Zusammensetzung des Korpus)'],
             minHits: 2,
           },
         },
@@ -841,8 +840,8 @@ const TASKS = [
     feedback: {
       byLevel: {
         LK: {
-          onCorrect: 'Korrekt. „{{logDice:1.lemma}}“ (logDice {{logDice:1.logDice}}) ist für „Mehrheit“ charakteristisch gebunden, „{{freq:1.lemma}}“ (f {{freq:1.frequency}}) nur häufig. Die Zahl sagt nichts über Bedeutung, Kontext oder Korpus-Bias.',
-          onWrong: 'Trenne „Wie oft?“ (Frequenz) von „Wie exklusiv gebunden?“ (logDice). Eine hohe Zahl ist kein Urteil über Bedeutung oder Angemessenheit.',
+          onCorrect: 'Korrekt. „{{logDice:1.lemma}}“ (logDice {{logDice:1.logDice}}) ist am festesten an „Mehrheit“ gebunden, „{{freq:1.lemma}}“ (f {{freq:1.frequency}}) am häufigsten. Beide Zahlen sagen nichts über Bedeutung, Kontext oder die Zusammensetzung des Korpus.',
+          onWrong: 'Trenne „Wie oft?“ (Frequenz) von „Wie fest?“ (logDice). Eine hohe Zahl ist kein Urteil über Bedeutung oder Angemessenheit.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -854,12 +853,12 @@ const TASKS = [
     id: 's1-f5-formel-lk', station: 1, format: 'F5', level: 'LK', source: 'static',
     kern: 'logdice-formel',
     // Erklär-/Formel-Item: qualitativ, nicht volatil → bewusst static (Blaupause §8).
-    prompt: 'Die logDice-Idee: Welche Größe macht eine seltene Verbindung trotzdem „stark“? Entscheide qualitativ.',
+    prompt: 'Die Idee hinter dem logDice: Wann gilt eine Verbindung als fest? Vergleiche zwei Fälle mit gleich vielen gemeinsamen Belegen.',
     metasprache: ['logDice', 'Assoziationsstärke'],
     payload: {
       table: [
-        { verbindung: 'A kommt fast nur zusammen mit B vor', frequency: null, logDice: null },
-        { verbindung: 'A kommt sehr oft vor, aber mit vielen Partnern', frequency: null, logDice: null },
+        { verbindung: 'A und B kommen selten vor, aber fast immer zusammen', frequency: null, logDice: null },
+        { verbindung: 'A und B kommen oft vor, meist aber mit anderen Wörtern', frequency: null, logDice: null },
       ],
       columns: ['verbindung'],
       questions: [
@@ -872,9 +871,9 @@ const TASKS = [
         q1: {
           rubric: {
             criteria: [
-              'Fall 1 (exklusive Bindung) bekommt höheren logDice',
-              'entscheidend ist das Verhältnis gemeinsames Vorkommen f(A,B) zu einzelnem Vorkommen f(A)+f(B)',
-              'Rohhäufigkeit allein genügt nicht',
+              'der erste Fall bekommt den höheren logDice',
+              'entscheidend ist das Verhältnis des gemeinsamen Vorkommens f(A,B) zum einzelnen Vorkommen f(A)+f(B)',
+              'bei gleich vielen gemeinsamen Belegen senken viele andere Vorkommen den Wert',
             ],
             minHits: 2,
           },
@@ -884,11 +883,11 @@ const TASKS = [
     feedback: {
       byLevel: {
         LK: {
-          onCorrect: 'Richtig – logDice = 14 + log₂(2·f(A,B) / (f(A)+f(B))). Je exklusiver die Bindung, desto näher an 14 (theoret. Maximum). Reine Häufigkeit zählt nicht.',
-          onWrong: 'Schau auf das Verhältnis: nicht „wie oft“, sondern „wie exklusiv“. Eine seltene, aber fast ausschließliche Verbindung schlägt eine häufige, beliebige.',
+          onCorrect: 'Richtig – logDice = 14 + log₂(2·f(A,B) / (f(A)+f(B))). Je größer der gemeinsame Anteil, desto näher an 14 (theoretisches Maximum). Die gemeinsame Häufigkeit f(A,B) steckt mit in der Formel: Verdoppelt sie sich bei gleichem f(A) und f(B), steigt der Wert um 1.',
+          onWrong: 'Schau auf das Verhältnis 2·f(A,B) / (f(A)+f(B)): Bei gleich vielen gemeinsamen Belegen gewinnt das Paar, das sonst kaum mit anderen Wörtern vorkommt.',
         },
       },
-      merksatz: 'Nicht wie oft – sondern wie exklusiv.',
+      merksatz: 'Fest ist, was gemessen an allen Vorkommen oft zusammensteht.',
       tonalitaet: 'woerterbuch-nuechtern',
     },
     beleg: [{ key: 'bubenhofer-2015', kontext: 'fachlich' }],
@@ -896,36 +895,46 @@ const TASKS = [
 
   {
     id: 's1-f5-problem-datenblick-lk', station: 1, format: 'F5', level: 'LK', source: 'corpus-template',
-    kern: 'haeufig-vs-typisch',
-    prompt: 'Deute die Datenlage zu „Problem“: Welche Verbindung ist typisch gebunden, welche nur häufig – und was folgt daraus methodisch?',
+    kern: 'haeufig-und-fest',
+    prompt: 'Deute die Datenlage zu „Problem“: Welche Verbindung ist häufig, welche fest – und was folgt daraus methodisch?',
     metasprache: ['logDice', 'Assoziationsstärke', 'Korpusvergleich', 'Kookkurrenz'],
     corpusQuery: Q_PROBLEM_ADJ,
-    bindings: { tableRows: ['logDice:1', 'logDice:2', 'freq:1', 'logDice:3', 'logDice:last'], contrastPair: ['freq:1', 'logDice:1'] },
+    bindings: { tableRows: ['logDice:1', 'logDice:2', 'freq:1', 'logDice:3', 'typ:last'], contrastPair: ['freq:1', 'logDice:1'] },
     payload: {
       table: '@from:bindings.tableRows',
       columns: ['verbindung', 'frequency', 'logDice'],
       questions: [
-        { id: 'q1', text: 'Ordne die Verbindungen grob auf der Skala (zufällig / erkennbar / typisch) ein.', kind: 'compare' },
-        { id: 'q2', text: 'Begründe, warum das häufigste Adjektiv nicht automatisch das typischer gebundene ist.', kind: 'explain' },
+        { id: 'q1', text: 'Ordne die Verbindungen ein: häufig, fest oder beides?', kind: 'compare' },
+        { id: 'q2', text: 'Begründe, warum das häufigste Adjektiv nicht automatisch das festeste ist.', kind: 'explain' },
         { id: 'q3', text: 'Nenne zwei Dinge, die ein hoher logDice NICHT garantiert.', kind: 'explain' },
       ],
     },
     display: { showMetrics: true, metric: 'both' },
     solution: {
       answers: {
+        q1: {
+          rubric: {
+            criteria: [
+              '„{{freq:1.lemma}}“ ist am häufigsten (f {{freq:1.frequency}})',
+              '„{{logDice:1.lemma}}“ ist am festesten gebunden (logDice {{logDice:1.logDice}})',
+              'typisch ist eine Verbindung, wenn sie bei beiden Werten weit oben steht',
+            ],
+            minHits: 2,
+          },
+        },
         q2: {
           rubric: {
             criteria: [
-              'Frequenz misst nur Rohhäufigkeit',
-              'logDice gewichtet die Exklusivität der Bindung',
-              'das häufigere Adjektiv („{{freq:1.lemma}}“) verteilt sich auf viele Nomen (unspezifisch)',
+              'die Frequenz zählt nur, wie oft beide Wörter zusammenstehen',
+              'der logDice setzt diese Zahl ins Verhältnis zum Vorkommen jedes Worts für sich',
+              '„{{freq:1.lemma}}“ steht bei sehr vielen Nomen, darum sinkt der Anteil für „Problem“',
             ],
             minHits: 2,
           },
         },
         q3: {
           rubric: {
-            criteria: ['nichts über Bedeutung/Stilwert', 'nichts über Kontext/Angemessenheit', 'nichts über Korpus-Bias'],
+            criteria: ['nichts über Bedeutung und Stilwert', 'nichts darüber, ob der Ausdruck im Kontext passt', 'nichts darüber, ob andere Texte dasselbe ergäben (Zusammensetzung des Korpus)'],
             minHits: 2,
           },
         },
@@ -934,8 +943,8 @@ const TASKS = [
     feedback: {
       byLevel: {
         LK: {
-          onCorrect: 'Korrekt. „{{logDice:1.lemma}}“ (logDice {{logDice:1.logDice}}) ist für „Problem“ charakteristisch gebunden, „{{freq:1.lemma}}“ (f {{freq:1.frequency}}) nur häufig. Die Zahl sagt nichts über Bedeutung, Kontext oder Korpus-Bias.',
-          onWrong: 'Trenne „Wie oft?“ (Frequenz) von „Wie exklusiv gebunden?“ (logDice). Eine hohe Zahl ist kein Urteil über Bedeutung oder Angemessenheit.',
+          onCorrect: 'Korrekt. „{{logDice:1.lemma}}“ (logDice {{logDice:1.logDice}}) ist am festesten an „Problem“ gebunden, „{{freq:1.lemma}}“ (f {{freq:1.frequency}}) am häufigsten. Beide Zahlen sagen nichts über Bedeutung, Kontext oder die Zusammensetzung des Korpus.',
+          onWrong: 'Trenne „Wie oft?“ (Frequenz) von „Wie fest?“ (logDice). Eine hohe Zahl ist kein Urteil über Bedeutung oder Angemessenheit.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -945,32 +954,34 @@ const TASKS = [
 
   {
     id: 's1-f5-erfolg-datenblick-lk', station: 1, format: 'F5', level: 'LK', source: 'corpus-template',
-    kern: 'haeufig-vs-typisch',
-    prompt: 'Deute die Datenlage zu „Erfolg“: Welche Adjektiv-Verbindung ist typisch, welche nur häufig – und was sagt der logDice NICHT aus?',
+    // Sonderfall: „groß“ führt bei „Erfolg“ beide Werte an, anders als bei „Fehler“ und „Problem“.
+    kern: 'haeufig-und-fest',
+    prompt: 'Bei „Fehler“ und „Problem“ ist „groß“ das häufigste Adjektiv, aber nicht das festeste. Prüfe, wie es bei „Erfolg“ ist, und deute den Befund.',
     metasprache: ['logDice', 'Assoziationsstärke', 'Korpusvergleich', 'Kookkurrenz'],
     corpusQuery: Q_ERFOLG_ADJ,
-    bindings: { tableRows: ['logDice:1', 'logDice:2', 'freq:1', 'logDice:3', 'logDice:last'], contrastPair: ['freq:1', 'logDice:1'] },
+    bindings: { tableRows: ['logDice:1', 'logDice:2', 'logDice:3', 'freq:2', 'typ:last'] },
     payload: {
       table: '@from:bindings.tableRows',
       columns: ['verbindung', 'frequency', 'logDice'],
       questions: [
-        { id: 'q1', text: 'Ordne die Verbindungen grob auf der Skala (zufällig / erkennbar / typisch) ein.', kind: 'compare' },
-        { id: 'q2', text: 'Begründe, warum eine seltenere Verbindung trotzdem hohen logDice haben kann.', kind: 'explain' },
+        { id: 'q1', text: 'Welches Adjektiv führt bei beiden Werten?', kind: 'pick-row' },
+        { id: 'q2', text: '„groß“ steht bei sehr vielen Nomen. Warum ist sein logDice bei „Erfolg“ trotzdem so hoch?', kind: 'explain' },
         { id: 'q3', text: 'Nenne zwei Dinge, die ein hoher logDice NICHT garantiert.', kind: 'explain' },
       ],
     },
     display: { showMetrics: true, metric: 'both' },
     solution: {
       answers: {
+        q1: '@ref:logDice:1',
         q2: {
           rubric: {
-            criteria: ['logDice gewichtet das Verhältnis gemeinsames/einzelnes Vorkommen', 'wenn A fast nur mit B auftritt, steigt logDice trotz geringerer Rohfrequenz'],
+            criteria: ['logDice setzt das gemeinsame Vorkommen ins Verhältnis zum Vorkommen jedes Worts für sich', '„{{logDice:1.lemma}}“ und „Erfolg“ stehen so oft zusammen (f {{logDice:1.frequency}}), dass auch der Anteil hoch ist', 'häufig und fest können also zusammenfallen'],
             minHits: 1,
           },
         },
         q3: {
           rubric: {
-            criteria: ['nichts über Bedeutung/Stilwert', 'nichts über Kontext/Angemessenheit', 'nichts über Korpus-Bias'],
+            criteria: ['nichts über Bedeutung und Stilwert', 'nichts darüber, ob der Ausdruck im Kontext passt', 'nichts darüber, ob andere Texte dasselbe ergäben (Zusammensetzung des Korpus)'],
             minHits: 2,
           },
         },
@@ -979,8 +990,8 @@ const TASKS = [
     feedback: {
       byLevel: {
         LK: {
-          onCorrect: 'Korrekt. logDice gewichtet Exklusivität: „{{logDice:1.lemma}}“ (logDice {{logDice:1.logDice}}) ist für „Erfolg“ charakteristisch, „{{freq:1.lemma}}“ (f {{freq:1.frequency}}) nur häufig. Die Zahl sagt aber nichts über Bedeutung, Kontext oder Korpus-Bias.',
-          onWrong: 'Trenne zwei Fragen: „Wie oft?“ (Frequenz) und „Wie exklusiv gebunden?“ (logDice). Eine hohe Zahl ist kein Urteil über Bedeutung oder Angemessenheit.',
+          onCorrect: 'Korrekt. „{{logDice:1.lemma}}“ ist bei „Erfolg“ das häufigste (f {{logDice:1.frequency}}) und das festeste Adjektiv (logDice {{logDice:1.logDice}}). Ein Allerweltswort kann also fest gebunden sein – es kommt auf das Nomen an.',
+          onWrong: 'Trenne „Wie oft?“ (Frequenz) von „Wie fest?“ (logDice). Eine hohe Zahl ist kein Urteil über Bedeutung oder Angemessenheit.',
         },
       },
       tonalitaet: 'woerterbuch-nuechtern',
@@ -990,21 +1001,18 @@ const TASKS = [
 
   {
     id: 's1-f5-beitrag-datenblick-lk', station: 1, format: 'F5', level: 'LK', source: 'corpus-template',
-    kern: 'exklusive-bindung',
-    // Sonderfall: „leisten“ ist bei „Beitrag“ zugleich das häufigste UND das am
-    // stärksten gebundene Verb (logDice sehr hoch). Genau das ist der LK-Aha:
-    // manche Partner sind hochfrequent UND exklusiv – dann fallen freq und logDice
-    // zusammen. Frage zielt auf die Deutung dieses Sonderfalls.
-    prompt: 'Deute die Datenlage zu „Beitrag“: Ein Verb ist zugleich das häufigste und das am stärksten gebundene. Was bedeutet dieser Sonderfall – und wo läge der Unterschied bei einem Nomen wie „Problem“?',
-    metasprache: ['logDice', 'Assoziationsstärke', 'Frequenz', 'Exklusivität'],
+    kern: 'haeufig-und-fest',
+    // Sonderfall: „leisten“ ist bei „Beitrag“ zugleich das häufigste und das festeste Verb.
+    prompt: 'Deute die Datenlage zu „Beitrag“: Ein Verb ist zugleich das häufigste und das festeste. Was bedeutet das – und wo läge der Unterschied bei einem Nomen wie „Problem“?',
+    metasprache: ['logDice', 'Assoziationsstärke', 'Frequenz'],
     corpusQuery: Q_BEITRAG_VERB,
-    bindings: { tableRows: ['logDice:1', 'logDice:2', 'logDice:3', 'logDice:last'], contrastPair: ['freq:1', 'logDice:1'] },
+    bindings: { tableRows: ['logDice:1', 'logDice:2', 'logDice:3', 'typ:last'] },
     payload: {
       table: '@from:bindings.tableRows',
       columns: ['verbindung', 'frequency', 'logDice'],
       questions: [
-        { id: 'q1', text: 'Was bedeutet es, wenn dasselbe Verb zugleich das häufigste und das am stärksten gebundene ist?', kind: 'explain' },
-        { id: 'q2', text: 'Bei „großes Problem“ fallen häufigste und typischste Verbindung auseinander, bei „Beitrag leisten“ nicht. Erkläre den Unterschied.', kind: 'explain' },
+        { id: 'q1', text: 'Was bedeutet es, wenn dasselbe Verb zugleich das häufigste und das festeste ist?', kind: 'explain' },
+        { id: 'q2', text: 'Bei „Problem“ sind die häufigste und die festeste Verbindung verschieden, bei „Beitrag“ nicht. Erkläre den Unterschied.', kind: 'explain' },
       ],
     },
     display: { showMetrics: true, metric: 'both' },
@@ -1013,8 +1021,8 @@ const TASKS = [
         q1: {
           rubric: {
             criteria: [
-              '„{{logDice:1.lemma}}“ tritt sehr oft mit „Beitrag“ auf UND fast nur mit „Beitrag“ (exklusiv)',
-              'hohe Frequenz und hoher logDice schließen sich nicht aus – sie können zusammenfallen',
+              '„{{logDice:1.lemma}}“ steht sehr oft bei „Beitrag“ (f {{logDice:1.frequency}}) und auch gemessen an allen seinen Vorkommen auffallend oft',
+              'häufig und fest schließen sich nicht aus; was beides ist, ist besonders typisch',
             ],
             minHits: 1,
           },
@@ -1022,9 +1030,9 @@ const TASKS = [
         q2: {
           rubric: {
             criteria: [
-              'bei „Problem“ ist das häufigste Adjektiv („groß“) unspezifisch (passt zu vielem) → niedriger logDice',
-              'bei „Beitrag“ ist der häufigste Partner zugleich exklusiv gebunden → hoher logDice',
-              'die Frage ist immer: verteilt sich der Partner auf viele Nomen oder bindet er spezifisch?',
+              'bei „Problem“ steht das häufigste Adjektiv („groß“) auch bei sehr vielen anderen Nomen → niedrigerer logDice',
+              'bei „Beitrag“ entfällt ein großer Teil der Vorkommen von „{{logDice:1.lemma}}“ auf dieses Nomen → hoher logDice',
+              'die Frage ist immer: Verteilt sich das Wort auf viele Nomen oder nicht?',
             ],
             minHits: 2,
           },
@@ -1034,11 +1042,11 @@ const TASKS = [
     feedback: {
       byLevel: {
         LK: {
-          onCorrect: 'Korrekt – „{{logDice:1.lemma}}“ bindet extrem stark an „Beitrag“ (logDice {{logDice:1.logDice}}) und ist dennoch hochfrequent: hohe Frequenz und hohe Exklusivität können zusammenfallen. Bei „großes Problem“ tun sie es nicht, weil „groß“ zu fast jedem Nomen passt.',
-          onWrong: 'Frag nicht nur „wie oft“, sondern „wie exklusiv“. „{{logDice:1.lemma}}“ ist beides; „groß“ ist häufig, aber unspezifisch.',
+          onCorrect: 'Korrekt – „{{logDice:1.lemma}}“ ist an „Beitrag“ sehr fest gebunden (logDice {{logDice:1.logDice}}) und zugleich das häufigste Verb. Bei „Problem“ fällt beides auseinander, weil „groß“ bei sehr vielen Nomen steht.',
+          onWrong: 'Frag nach beiden Werten: wie oft und wie fest? „{{logDice:1.lemma}}“ führt bei „Beitrag“ beide an, „groß“ bei „Problem“ nur den ersten.',
         },
       },
-      merksatz: 'Häufig und exklusiv schließen sich nicht aus.',
+      merksatz: 'Häufig und fest schließen sich nicht aus.',
       tonalitaet: 'woerterbuch-nuechtern',
     },
     beleg: [{ key: 'bubenhofer-2015', kontext: 'fachlich' }, { key: 'luedeling-walter-2009', kontext: 'fachlich' }],

@@ -61,7 +61,10 @@ describe('Station in der neuen Bauart', () => {
       expect(lektion.aufgaben.map((x) => x.id)).toEqual(listTasks(ID, { level: 'LK' }).map((t) => t.id))
       expect(lektion).toMatchObject({ level: 'LK', station: { id: ID, title: 'Häufig und fest' } })
       expect((await hole(`${ID}/lektion?level=LK`, {})).status).toBe(401)
-      expect((await hole(`${ID}/lektion?level=DaZ`)).status).toBe(400)
+      expect((await hole(`${ID}/lektion?level=DaZ`)).status).toBe(404)
+      expect((await hole(`${ID}/lektion?level=egal`)).status).toBe(400)
+      expect((await hole('erste-wortpaare/lektion?level=DaZ')).status).toBe(200)
+      expect((await hole('erste-wortpaare/lektion?level=SekI')).status).toBe(404)
       expect((await hole('s1/lektion?level=LK')).status).toBe(404)
     } finally {
       await new Promise((r) => { server.close(r) })

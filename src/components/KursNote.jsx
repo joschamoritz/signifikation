@@ -39,7 +39,7 @@ export default function KursNote({ footnotesClass, loggedIn = false }) {
           niveau={niveau}
           onChange={setNiveau}
           label="Stufe"
-          hint="Gilt für Aufgaben und Material aller Stationen."
+          hint="Gilt für alle Stationen."
         />
         {loggedIn && (
           <div className="course-note-reset">
@@ -86,25 +86,27 @@ export default function KursNote({ footnotesClass, loggedIn = false }) {
         )}
       </div>
       <p>
-        Der Kurs ist ein <strong>didaktischer Lernpfad</strong> in sechs Stationen:
-        von der eigenen Sprachintuition über das Korpus bis zur belegten
-        Behauptung. Jede Station verbindet kurze Erklärungen, interaktive Aufgaben
-        und — wo vorhanden — fertiges Unterrichtsmaterial.
+        Der Kurs ist ein <strong>didaktischer Lernpfad</strong> in fünf Stationen:
+        vom Wortpaar über Satzbau und Korpus bis zur eigenen Recherche. Jede
+        Station zeigt erst ein Beispiel, dann übst du und wendest das Gelernte an.
       </p>
       <p>
-        Jede Aufgabe gibt es in <strong>vier Differenzierungsstufen</strong>, die dieselbe
-        Idee unterschiedlich tief fassen:<sup>1</sup>
+        Jede Station gibt es in <strong>drei Differenzierungsstufen</strong>, die dieselbe
+        Idee unterschiedlich tief fassen. Dazu kommt eine Sprachhilfe:<sup>1</sup>
       </p>
       <ul className="course-note-levels">
-        <li><strong>DaZ</strong> — Deutsch als Zweitsprache: feste Wortpaare erkennen, rein sprachlich, ohne Zahlen.</li>
-        <li><strong>Sek&nbsp;I</strong> — Sekundarstufe&nbsp;I: typische von untypischen Verbindungen unterscheiden („üblich / ungewöhnlich“).</li>
-        <li><strong>Sek&nbsp;II</strong> — Sekundarstufe&nbsp;II: Häufigkeit von Bindungsstärke trennen (Frequenz vs.&nbsp;logDice).</li>
+        <li><strong>DaZ</strong> — Deutsch als Zweitsprache: die Aufgaben der Sek&nbsp;I mit Worterklärungen und Satzanfängen. Wer gerade erst Deutsch lernt, beginnt mit „Erste Wortpaare“. Die Hilfe lässt sich auch in den anderen Stufen einschalten.</li>
+        <li><strong>Sek&nbsp;I</strong> — Sekundarstufe&nbsp;I: übliche Verbindungen erkennen und in eigenen Texten verwenden.</li>
+        <li><strong>Sek&nbsp;II</strong> — Sekundarstufe&nbsp;II: zwei Zahlen lesen – wie oft (Frequenz) und wie fest (logDice).</li>
         <li><strong>LK</strong> — Leistungskurs: Daten quantifizieren und die Methode kritisch einordnen.</li>
       </ul>
       <p>
-        Die Stufe wählst du oben — Aufgaben und Material aller Stationen passen
-        sich an. Die Korpusdaten stammen aus einem eigenen Wortprofil<sup>2</sup>
+        Die Stufe wählst du oben, alle Stationen passen sich an. Die Korpusdaten stammen aus einem eigenen Wortprofil<sup>2</sup>
         freier deutschsprachiger Korpora.
+      </p>
+      <p>
+        Am Ende der Übersicht stehen <strong>Arbeitsblätter</strong> zum Ausdrucken (Teil der Gesamtausgabe). Sie
+        stammen aus der ersten Fassung des Kurses und üben dieselben Inhalte.
       </p>
       <ol className={footnotesClass}>
         <li>Die Stufung folgt dem Prinzip der Binnendifferenzierung: gleicher Gegenstand, gestaffelte kognitive Anforderung.</li>
