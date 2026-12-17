@@ -25,12 +25,15 @@ vi.mock('../belege.js', () => ({
 const TEST_DATUM = '2000-01-15'
 const MORGEN = plusTage(berlinTag(), 1)
 
+// Zehn Kollokatoren: /heute liefert nur Wörter mit mindestens MIN_KOLLOKATOREN aus.
+const ZEHN_KOLLOKATOREN = Array.from({ length: 10 }, (_, i) => ({ wort: `k${i + 1}`, log_dice: 10 - i * 0.5, frequenz: 100, rang: i + 1 }))
+
 const TEST_LEMMA = {
   id: 'test-lemma',
   lemma: 'Test',
   pos: 'Substantiv',
   wortart: 'Substantiv',
-  runden: JSON.stringify([]),
+  runden: JSON.stringify({ kollokatoren: ZEHN_KOLLOKATOREN }),
   rundenInfo: JSON.stringify({}),
   notiz: '',
   link: '',
@@ -204,6 +207,17 @@ describe('public routes integration', () => {
       expect(body.lemmata).toHaveLength(1)
       expect(body.lemmata[0].lemma).toBe('Test')
       expect(body.thema).toBe('Thema Test')
+    })
+
+    it('lässt Wörter mit zu wenigen Kollokatoren weg', async () => {
+      seedLemma()
+      seedLemma({ ...TEST_LEMMA, id: 'test-lemma-leer', lemma: 'Leer', runden: JSON.stringify({ kollokatoren: [] }) })
+      seedLemma({ ...TEST_LEMMA, id: 'test-lemma-knapp', lemma: 'Knapp', runden: JSON.stringify({ kollokatoren: ZEHN_KOLLOKATOREN.slice(0, 9) }) })
+      seedKalender(TEST_DATUM, ['test-lemma-leer', 'test-lemma', 'test-lemma-knapp'])
+      const res = await fetch(`${baseUrl}/api/v1/heute?datum=${TEST_DATUM}`)
+      expect(res.status).toBe(200)
+      const body = await res.json()
+      expect(body.lemmata.map((l) => l.lemma)).toEqual(['Test'])
     })
 
     it('gibt 400 zurück bei ungültigem Datumsformat', async () => {

@@ -112,10 +112,13 @@ export default function Quiz({
   // eslint-disable und ohne Doppelaufruf bei nicht-memoizierter Prop.
   const onRoundCompleteRef = useRef(onRoundComplete)
   useEffect(() => { onRoundCompleteRef.current = onRoundComplete })
+  // Im Klassenraum läuft die Stunde weiter (0 Punkte). Allein gespielt wird
+  // nichts gewertet und nichts gespeichert: Die Runde zeigt einen Hinweis
+  // (seit 2026-12-17; vorher Ergebnis 0 und ein leerer Bildschirm).
   const shouldSkip = !kollokatoren.length
   useEffect(() => {
-    if (shouldSkip) onRoundCompleteRef.current(0)
-  }, [shouldSkip])
+    if (shouldSkip && isClassroom) onRoundCompleteRef.current(0)
+  }, [shouldSkip, isClassroom])
 
   // Direkt beim Auswerten melden (kein separater Ergebnis-Screen/Extra-Klick
   // mehr): der Screen bleibt derselbe und zeigt die Auswertung inline.
@@ -127,7 +130,26 @@ export default function Quiz({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [submitted])
 
-  if (shouldSkip) return null
+  if (shouldSkip && isClassroom) return null
+  if (shouldSkip) {
+    return (
+      <div className="screen quiz-screen quiz-screen--leer" role="status">
+        {onBack && (
+          <button className="back-btn" type="button" onClick={onBack} aria-label="Zurück zur Wortauswahl"><svg width="10" height="16" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="M8.5 1L1.5 8L8.5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg></button>
+        )}
+        <header className="quiz-header">
+          <span className="quiz-game-badge">Kollokationen</span>
+          <h1 className="quiz-lemma-word">{lemma.lemma}</h1>
+          <p className="quiz-instruction">
+            Zu diesem Wort fehlen die Korpusdaten. Die Runde zählt nicht – wähl bitte ein anderes Wort.
+          </p>
+        </header>
+        {onBack && (
+          <button className="btn btn-secondary quiz-leer-zurueck" type="button" onClick={onBack}>Zur Wortauswahl</button>
+        )}
+      </div>
+    )
+  }
 
   const roundScore = submitted ? calculateMixedScore(selected, kollokatoren) : null
   const medal       = submitted ? getMedal(roundScore, 10) : null

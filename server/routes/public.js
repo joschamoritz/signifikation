@@ -4,7 +4,7 @@ import { readFileSync } from 'fs'
 import { belegeVerfuegbar } from '../belege.js'
 import { fetchBelegeGeprueft } from '../belegPruefung/index.js'
 import { fetchWiktionary } from '../wiktionary.js'
-import { fetchLemma, fetchBonusQuestion, fetchZeitenwende } from '../wortprofil.js'
+import { fetchLemma, fetchBonusQuestion, fetchZeitenwende, MIN_KOLLOKATOREN } from '../wortprofil.js'
 import { loadKalenderEntry, loadWortZwillingEntry, loadZeitenwendeEntry, loadSpezialwoche, recordStat, getPercentile, getLemmataIndex, cacheGet, cacheSet, DATA } from '../store.js'
 import { belegeLimiter, statsLimiter, debugLogLimiter } from '../middleware/rateLimiter.js'
 import { z } from 'zod/v3'
@@ -67,6 +67,22 @@ router.get('/health', (_req, res) => {
   res.status(status === 'error' ? 503 : 200).json({ status, checks })
 })
 
+// Wörter mit zu wenigen Kollokatoren gehen nicht an die App: das Quiz hätte keine
+// (oder zu wenige) Optionen. Der Admin lehnt solche Tage seit 2026-12-17 beim
+// Speichern ab (admin-calendar.js › speichereTag); das hier fängt ältere Einträge
+// ab. Warnung einmal je Tag und Wort, nicht bei jedem Abruf.
+const gemeldetUnspielbar = new Set()
+function istSpielbar(lemma, datum) {
+  const anzahl = lemma.runden?.kollokatoren?.length ?? 0
+  if (anzahl >= MIN_KOLLOKATOREN) return true
+  const schluessel = `${datum}|${lemma.id}`
+  if (!gemeldetUnspielbar.has(schluessel)) {
+    gemeldetUnspielbar.add(schluessel)
+    logger.warn({ datum, lemma: lemma.lemma, anzahl }, 'Wort des Tages ohne genug Kollokatoren – nicht ausgeliefert')
+  }
+  return false
+}
+
 /** GET /api/heute → die 3 Lemmata des Tages */
 router.get('/api/v1/heute', validate(datumQuerySchema, 'query'), keinZukunftsdatum, (req, res) => {
   try {
@@ -81,7 +97,7 @@ router.get('/api/v1/heute', validate(datumQuerySchema, 'query'), keinZukunftsdat
     const thema_kurz       = Array.isArray(entry) ? '' : (entry.thema_kurz ?? '')
     const thema_quelle     = Array.isArray(entry) ? '' : (entry.thema_quelle ?? '')
     const lueckenfueller_id = Array.isArray(entry) ? '' : (entry.lueckenfueller_id ?? '')
-    const lemmata          = ids.map(id => byId.get(id)).filter(Boolean)
+    const lemmata          = ids.map(id => byId.get(id)).filter(Boolean).filter((l) => istSpielbar(l, datum))
     const lueckenfuellerLemma = lueckenfueller_id
       ? (byId.get(lueckenfueller_id) ?? byLemma.get(lueckenfueller_id) ?? null)
       : null

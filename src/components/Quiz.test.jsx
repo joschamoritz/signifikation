@@ -67,13 +67,33 @@ describe('Quiz – Smoketest', () => {
     expect(onRoundComplete).not.toHaveBeenCalled()
   })
 
-  it('überspringt Runde mit 0 Punkten wenn keine Kollokatoren vorhanden', () => {
+  it('ohne Kollokatoren: Hinweis statt Runde, nichts gewertet', () => {
+    const onRoundComplete = vi.fn()
+    const onBack = vi.fn()
+    render(
+      <Quiz
+        lemma={makeLemma({ runden: { kollokatoren: [] } })}
+        currentRound={0}
+        onRoundComplete={onRoundComplete}
+        onBack={onBack}
+      />
+    )
+
+    expect(onRoundComplete).not.toHaveBeenCalled()
+    expect(screen.getByText(/Zu diesem Wort fehlen die Korpusdaten/)).toBeTruthy()
+    expect(document.querySelectorAll('.options-grid .option')).toHaveLength(0)
+    fireEvent.click(screen.getByText('Zur Wortauswahl'))
+    expect(onBack).toHaveBeenCalled()
+  })
+
+  it('ohne Kollokatoren im Klassenraum: Runde mit 0 Punkten überspringen', () => {
     const onRoundComplete = vi.fn()
     render(
       <Quiz
         lemma={makeLemma({ runden: { kollokatoren: [] } })}
         currentRound={0}
         onRoundComplete={onRoundComplete}
+        mode="classroom"
       />
     )
 
@@ -92,7 +112,7 @@ describe('Quiz – Smoketest', () => {
         onRoundComplete={onRoundComplete}
       />
     )
-    expect(onRoundComplete).toHaveBeenCalledWith(0)
+    expect(onRoundComplete).not.toHaveBeenCalled()
 
     expect(() => {
       rerender(

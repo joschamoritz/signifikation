@@ -497,3 +497,6 @@
 /* Platz unter der Auswertung für die schwebende Weiter-Leiste
    (WeiterLeiste.jsx), damit Medaille und Legende nicht darunter verschwinden. */
 .quiz-screen--weiter { padding-bottom: calc(var(--tabbar-reserve) + 20px); }
+
+/* Wort ohne Korpusdaten: Hinweis statt Runde (Quiz.jsx › shouldSkip) */
+.quiz-leer-zurueck { align-self: center; }

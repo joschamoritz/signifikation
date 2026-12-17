@@ -102,7 +102,15 @@ export function createAdminCalendarRouter({
     return Object.assign(new Error(kollisionsMeldung(k)), { kollision: true, feld })
   }
 
-  // Gemeinsame Antwort auf diesen Fehler (Formular und Übernehmen eines Entwurfs).
+  // Ein Wort mit weniger als MIN_KOLLOKATOREN Kollokatoren ergäbe ein leeres oder
+  // unvollständiges Quiz (die App würde die Runde mit 0 Punkten werten). Der Tag
+  // wird dann nicht gespeichert; die Antwort markiert das Wortfeld wie bei einer Kollision.
+  function zuWenigKollokatorenFehler(wort, anzahl, feld) {
+    const meldung = `„${wort}“ hat nur ${anzahl} von ${MIN_KOLLOKATOREN} nötigen Kollokatoren – bitte ein anderes Wort oder eine andere Wortart wählen.`
+    return Object.assign(new Error(meldung), { kollision: true, feld })
+  }
+
+  // Gemeinsame Antwort auf diese Fehler (Formular und Übernehmen eines Entwurfs).
   function antworteMitKollision(res, err) {
     return res.status(409).json({ error: err.message, feld: err.feld })
   }
@@ -272,6 +280,11 @@ export function createAdminCalendarRouter({
       const pos = (positionen?.[i] || 'Substantiv')
       logger.info(`Lade Wortprofil-Daten für „${wort}“ (${pos}) …`)
       const entry = await fetchLemma(wort, pos)
+      const anzahl = entry.runden?.kollokatoren?.length ?? 0
+      if (anzahl < MIN_KOLLOKATOREN) {
+        logger.warn(`Tag ${datum}: „${wort}“ (${pos}) nicht gespeichert, nur ${anzahl} Kollokatoren`)
+        throw zuWenigKollokatorenFehler(wort, anzahl, i)
+      }
       entry.notiz = notizen[i] || ''
       entry.link = links[i] || ''
       entry.definition = definitionen[i] || ''

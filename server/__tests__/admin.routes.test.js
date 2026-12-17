@@ -11,6 +11,22 @@ vi.mock('../wiktionary.js', () => ({
   fetchWiktionary: vi.fn(async () => ({ ipa: '', definitionen: [] })),
 }))
 
+// Ohne Wortprofil-DB liefert fetchLemma keine Kollokatoren; POST /admin/tag lehnt
+// solche Wörter seit 2026-12-17 ab. Die Tests bekommen zehn Kollokatoren – außer
+// für das Wort „Leerwort“, das die Ablehnung prüft.
+vi.mock('../wortprofil.js', async (importOriginal) => {
+  const echt = await importOriginal()
+  const zehn = Array.from({ length: 10 }, (_, i) => ({ wort: `k${i + 1}`, log_dice: 10 - i * 0.5, frequenz: 100, rang: i + 1 }))
+  return {
+    ...echt,
+    fetchLemma: vi.fn(async (wort, pos) => {
+      const eintrag = await echt.fetchLemma(wort, pos)
+      if (wort === 'Leerwort') return eintrag
+      return { ...eintrag, runden: { ...(eintrag.runden || {}), kollokatoren: zehn } }
+    }),
+  }
+})
+
 import adminRouter from '../routes/admin.js'
 import { invalidateCache, lemmaToRow, loadReadOnly, save, stmts } from '../store.js'
 import { ladeEntwurf, ladeOffeneEntwuerfe, speichereEntwuerfe } from '../store-entwuerfe.js'
@@ -422,6 +438,26 @@ describe('admin routes integration', () => {
     expect(response.status).toBe(200)
     expect(payload.lueckenfuellerOk).toBeNull()
     expect(payload.lueckenfuellerStatus).toBeNull()
+  })
+
+  it('POST /admin/tag lehnt ein Wort mit zu wenigen Kollokatoren ab und markiert das Feld', async () => {
+    const datum = `2027-02-${String((Math.floor(Math.random() * 20) + 10)).padStart(2, '0')}`
+    const response = await fetch(`${baseUrl}/admin/tag`, {
+      method: 'POST',
+      headers: adminHeaders(token, '198.51.100.63'),
+      body: JSON.stringify({
+        datum,
+        woerter: ['Haus', 'Leerwort', 'Wort'],
+        positionen: ['Substantiv', 'Substantiv', 'Substantiv'],
+        zwilling_pos: 'Substantiv',
+      }),
+    })
+    const payload = await response.json()
+
+    expect(response.status).toBe(409)
+    expect(payload.feld).toBe(1)
+    expect(payload.error).toMatch(/Leerwort.*Kollokatoren/)
+    expect(loadReadOnly('kalender.json')[datum]).toBeUndefined()
   })
 
   // Eigene IP für die Lückenfüller-/Kollisions-Tests: Der Admin-Limiter erlaubt 60 Anfragen je Minute und IP,
