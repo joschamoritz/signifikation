@@ -210,8 +210,8 @@ export default function EndStep() {
       title="Auswertung"
       label="Live-Sitzung"
       lead="Wie lief die Stunde?"
-      backLabel="Zurück zur Übersicht"
-      onBack={() => dispatch({ type: 'GO_TO_LIST' })}
+      backLabel={state.vonIndex ? 'Zurück zum Klassenraum' : 'Zurück zur Übersicht'}
+      onBack={() => dispatch({ type: state.vonIndex ? 'GO_TO_INDEX' : 'GO_TO_LIST' })}
     >
       {loading && <p className="classroom-loading" role="status">Auswertung wird geladen …</p>}
       {error && <p className="classroom-error" role="alert">{error}</p>}

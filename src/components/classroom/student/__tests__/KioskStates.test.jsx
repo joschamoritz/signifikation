@@ -53,9 +53,20 @@ describe('StudentJoinEntry (T-5.2)', () => {
   it('aktiviert Submit ab 4 Zeichen und normalisiert auf a-z0-9-', () => {
     render(<StudentJoinEntry />)
     const input = screen.getByTestId('classroom-kiosk-code-input')
-    fireEvent.change(input, { target: { value: 'MORG!?ent au' } })
+    fireEvent.change(input, { target: { value: 'MORG!?entau' } })
     expect(input.value).toBe('morgentau')
     expect(screen.getByTestId('classroom-kiosk-code-submit').disabled).toBe(false)
+  })
+
+  it.each([
+    ['Zwiebel Chaos', 'zwiebel-chaos'],
+    ['zwiebel – chaos', 'zwiebel-chaos'],
+    [' Fußnote-Reim', 'fussnote-reim'],
+  ])('macht aus „%s“ einen gültigen Code', (getippt, code) => {
+    render(<StudentJoinEntry />)
+    const input = screen.getByTestId('classroom-kiosk-code-input')
+    fireEvent.change(input, { target: { value: getippt } })
+    expect(input.value).toBe(code)
   })
 
   it('zeigt Hinweis bei initialNotice', () => {

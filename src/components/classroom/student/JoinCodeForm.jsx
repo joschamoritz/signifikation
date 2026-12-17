@@ -1,26 +1,31 @@
-// Wiederverwendbares Code-Eingabe-Formular fürs Klassenraum-Beitreten: Text-
-// Feld (mit Paste-Normalisierung) + Submit + „QR-Code scannen“-Button, der
-// auf den Vollbild-Scanner umschaltet (QrScanner ist selbst fixed/inset:0,
-// deckt also unabhängig von der Einbettung den ganzen Viewport ab).
+// Zugangscode eintippen oder QR-Code scannen. Das Feld steht auf der gezeichneten
+// Tafel, so wie der Code vorne im Raum angezeigt wird.
 //
-// Genutzt vom Schüler-Einstieg (StudentJoinEntry, Vollroute + eingebettete
-// Karte) UND vom Lehrer-Index (ClassroomIndexStep „① Beitreten“ — Ausprobieren
-// ohne Extra-Klick zur separaten Beitritts-Seite).
+// Genutzt vom Schüler-Einstieg (StudentJoinEntry: Vollroute /c und Klassenraum-Tab)
+// und vom Lehrer-Index (ClassroomIndexStep, Eintrag „Beitreten“). Der QrScanner ist
+// selbst fixed/inset:0 und darf nicht IN der Tafel stehen: Sie ist ein Container
+// für Container-Queries und würde ihn einsperren.
 import { useState, useRef, lazy, Suspense } from 'react'
 import { navigate } from '../routing'
 import { useOhneTastaturSchub } from '../../../hooks/useOhneTastaturSchub'
+import Tafel, { istLang } from '../einstieg/Tafel'
 
 const QrScanner = lazy(() => import('./QrScanner'))
 
+// Codes sind zwei Wörter mit Bindestrich. Wer stattdessen ein Leerzeichen tippt
+// oder wessen Tastatur einen Gedankenstrich setzt, kommt trotzdem an.
 function normalizeCode(raw) {
   return String(raw || '')
-    .trim()
     .toLowerCase()
+    .replace(/ß/g, 'ss')
+    .replace(/[\s–—]+/g, '-')
     .replace(/[^a-z0-9-]/g, '')
+    .replace(/-{2,}/g, '-')
+    .replace(/^-/, '')
     .slice(0, 30)
 }
 
-export default function JoinCodeForm({ initialError = null, scanButtonClassName = 'btn-ghost classroom-kiosk__skip' }) {
+export default function JoinCodeForm({ initialError = null }) {
   const [code, setCode]         = useState('')
   const [error, setError]       = useState(initialError)
   const [shake, setShake]       = useState(false)
@@ -29,8 +34,7 @@ export default function JoinCodeForm({ initialError = null, scanButtonClassName 
   const ohneTastaturSchub       = useOhneTastaturSchub()
 
   function handleChange(e) {
-    const v = normalizeCode(e.target.value)
-    setCode(v)
+    setCode(normalizeCode(e.target.value))
     if (error) setError(null)
   }
 
@@ -38,7 +42,7 @@ export default function JoinCodeForm({ initialError = null, scanButtonClassName 
     const txt = (e.clipboardData || window.clipboardData)?.getData('text') || ''
     if (!txt) return
     e.preventDefault()
-    setCode(normalizeCode(txt))
+    setCode(normalizeCode(txt.trim()))
   }
 
   function triggerShake() {
@@ -48,7 +52,7 @@ export default function JoinCodeForm({ initialError = null, scanButtonClassName 
   }
 
   function go(raw) {
-    const c = normalizeCode(raw)
+    const c = normalizeCode(raw).replace(/-$/, '')
     if (c.length < 4) {
       setError('Zugangscode zu kurz.')
       triggerShake()
@@ -74,57 +78,62 @@ export default function JoinCodeForm({ initialError = null, scanButtonClassName 
   }
 
   return (
-    <>
-      <form onSubmit={handleSubmit} noValidate>
-        <label htmlFor="classroom-kiosk-code" style={{ position: 'absolute', left: -9999 }}>
-          Zugangscode
-        </label>
+    <form onSubmit={handleSubmit} noValidate>
+      <Tafel>
+        <label className="kr-tafel-label" htmlFor="classroom-kiosk-code">Zugangscode</label>
         <input
           id="classroom-kiosk-code"
           ref={inputRef}
           type="text"
           inputMode="text"
           autoComplete="off"
+          autoCorrect="off"
           autoCapitalize="none"
           spellCheck={false}
-          className={`classroom-kiosk__code-field ${shake ? 'classroom-kiosk__input--shake' : ''}`}
+          className={`kr-code-feld${istLang(code) ? ' kr-code-feld--lang' : ''}${shake ? ' kr-ruettelt' : ''}`}
           value={code}
           onChange={handleChange}
           onPaste={handlePaste}
           {...ohneTastaturSchub}
-          placeholder="hier eintippen"
+          placeholder="wort-wort"
           maxLength={30}
           aria-invalid={!!error}
-          aria-describedby={error ? 'classroom-kiosk-code-error' : undefined}
+          aria-describedby={`classroom-kiosk-code-hinweis${error ? ' classroom-kiosk-code-error' : ''}`}
           data-testid="classroom-kiosk-code-input"
         />
-        {error && (
-          <p
-            id="classroom-kiosk-code-error"
-            role="alert"
-            className="classroom-kiosk__hint classroom-kiosk__hint--error"
-            data-testid="classroom-kiosk-code-error"
-          >
-            {error}
-          </p>
-        )}
+        <span id="classroom-kiosk-code-hinweis" className="kr-tafel-hinweis">zwei Wörter mit Bindestrich</span>
+      </Tafel>
+      {error && (
+        <p
+          id="classroom-kiosk-code-error"
+          role="alert"
+          className="kr-fehler"
+          data-testid="classroom-kiosk-code-error"
+        >
+          {error}
+        </p>
+      )}
+      <div className="kr-tun">
+        <button
+          type="button"
+          className="kr-zweit"
+          onClick={() => { setError(null); setScanning(true) }}
+          data-testid="classroom-kiosk-scan-btn"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M8 8h3v3H8zM13 13h3v3h-3zM13.5 8H16v2.5M8 13.5V16h2.5" />
+          </svg>
+          QR-Code scannen
+        </button>
         <button
           type="submit"
-          className="btn-primary btn-full"
+          className="kr-cta"
           disabled={code.length < 4}
           data-testid="classroom-kiosk-code-submit"
         >
-          Beitreten
+          Beitreten <span aria-hidden="true">→</span>
         </button>
-      </form>
-      <button
-        type="button"
-        className={scanButtonClassName}
-        onClick={() => { setError(null); setScanning(true) }}
-        data-testid="classroom-kiosk-scan-btn"
-      >
-        QR-Code scannen
-      </button>
-    </>
+      </div>
+    </form>
   )
 }

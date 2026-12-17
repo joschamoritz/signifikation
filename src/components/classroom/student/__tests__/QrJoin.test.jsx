@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { describe, it, expect, afterEach } from 'vitest'
-import { render, screen, cleanup } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent } from '@testing-library/react'
 import { extractCode } from '../QrScanner'
 import StudentJoinEntry from '../StudentJoinEntry'
 
@@ -50,25 +50,33 @@ describe('StudentJoinEntry — QR-Scan-Button (F5)', () => {
   })
 })
 
-describe('StudentJoinEntry — „Fortsetzen“-Karte (W4)', () => {
+describe('StudentJoinEntry — laufende Sitzung auf der Tafel (W4)', () => {
   afterEach(() => { cleanup(); sessionStorage.clear() })
 
-  it('zeigt die Fortsetzen-Karte, wenn eine Sitzung persistiert ist', () => {
+  it('zeigt die Sitzung statt des Code-Felds, wenn eine Sitzung persistiert ist', () => {
     sessionStorage.setItem('classroom:student', JSON.stringify({
       code: 'morgentau', sessionId: 's1', participantId: 'p1', token: 'tok', displayName: 'Anna',
     }))
     render(<StudentJoinEntry embedded />)
     expect(screen.getByTestId('classroom-student-resume')).toBeTruthy()
     expect(screen.getByText(/MORGENTAU/)).toBeTruthy()
+    expect(screen.queryByTestId('classroom-kiosk-code-input')).toBeNull()
   })
 
-  it('zeigt KEINE Fortsetzen-Karte ohne persistierte Sitzung', () => {
+  it('„Anderer Code“ zeigt wieder das Eingabefeld', () => {
+    sessionStorage.setItem('classroom:student', JSON.stringify({ code: 'morgentau', token: 'tok' }))
+    render(<StudentJoinEntry embedded />)
+    fireEvent.click(screen.getByTestId('classroom-student-other-code'))
+    expect(screen.getByTestId('classroom-kiosk-code-input')).toBeTruthy()
+  })
+
+  it('zeigt das Code-Feld ohne persistierte Sitzung', () => {
     sessionStorage.clear()
     render(<StudentJoinEntry embedded />)
     expect(screen.queryByTestId('classroom-student-resume')).toBeNull()
   })
 
-  it('blendet die Karte aus, wenn der Token fehlt (nur Code reicht nicht)', () => {
+  it('zeigt sie nicht, wenn der Token fehlt (nur Code reicht nicht)', () => {
     sessionStorage.setItem('classroom:student', JSON.stringify({ code: 'morgentau' }))
     render(<StudentJoinEntry embedded />)
     expect(screen.queryByTestId('classroom-student-resume')).toBeNull()

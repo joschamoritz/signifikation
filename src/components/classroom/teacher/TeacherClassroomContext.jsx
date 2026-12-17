@@ -14,7 +14,15 @@ export const STEPS = Object.freeze({
   LOBBY: 'lobby',
   LIVE:  'live',
   END:   'end',
+  MATERIAL: 'material', // Arbeitsblätter, aus dem Index geöffnet
 })
+
+/** Der Step, in dem eine bestehende Sitzung weitergeht. */
+export function statusToStep(status) {
+  if (status === 'lobby') return STEPS.LOBBY
+  if (status === 'running') return STEPS.LIVE
+  return STEPS.END
+}
 
 const initialState = {
   currentStep:    STEPS.INDEX,
@@ -22,6 +30,10 @@ const initialState = {
   dashboardData:  null,
   // Setup-Buffer: lebt nur bis die Session angelegt + Assignment geschrieben ist.
   setupDraft:     null,
+  // Sitzung direkt aus dem Index geöffnet: „Zurück“ in der Auswertung führt dorthin.
+  vonIndex:       false,
+  // Ergebnis der letzten Stunde (useLetzteAuswertung), überlebt den Weg durch die Steps.
+  letzteAuswertung: null,
 }
 
 function reducer(state, action) {
@@ -38,10 +50,14 @@ function reducer(state, action) {
       return { ...state, currentStep: STEPS.END, activeSessionId: action.sessionId || state.activeSessionId }
     case 'GO_TO_INDEX':
       // Zurück zur Landing-Ansicht (Klassenraum-Index), Flow komplett zurücksetzen.
-      return { ...initialState }
+      return { ...initialState, letzteAuswertung: state.letzteAuswertung }
     case 'GO_TO_LIST':
       // Session-Verwaltung öffnen (aus dem Index ① oder als „zurück“ aus Lobby/Setup/Ende).
-      return { ...initialState, currentStep: STEPS.LIST }
+      return { ...initialState, currentStep: STEPS.LIST, letzteAuswertung: state.letzteAuswertung }
+    case 'GO_TO_MATERIAL':
+      return { ...state, currentStep: STEPS.MATERIAL }
+    case 'SET_LETZTE_AUSWERTUNG':
+      return { ...state, letzteAuswertung: action.ergebnis || null }
     case 'RESUME_SESSION':
       // Lehrer klickt auf eine bereits laufende Session in der Liste.
       // Wir landen je nach Status im richtigen Step.
@@ -49,6 +65,7 @@ function reducer(state, action) {
         ...state,
         activeSessionId: action.sessionId,
         currentStep: action.step || STEPS.LOBBY,
+        vonIndex: !!action.vonIndex,
         setupDraft: null,
       }
     case 'SET_DASHBOARD':

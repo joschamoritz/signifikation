@@ -1,227 +1,150 @@
-// Klassenraum-Index — die Landing-Ansicht des Lehrer-Tabs.
+// Klassenraum-Index: die Übersicht des Lehrer-Tabs (Aufbau: einstieg/KlassenraumIndex).
 //
-// Wörterbuch-Index des Klassenraum-Modus (analog zur Spielmodi-Startseite).
-// Variante A (2026-06-13): Die fruheren reinen Textkarten „Anleitung“ und
-// „Beitritt“ sind keine eigenen Index-Eintraege mehr — ihr Inhalt liegt jetzt
-// als Anmerkung unten (Desktop-Fußnote) bzw. hinter der Manicula ☞ (Mobile),
-// exakt wie „Was ist eine Kollokation?“ auf der Spielmodi-Startseite. Dadurch
-// bleiben die Prime-Slots fuer das, was zaehlt:
-//   ① Beitreten — selbst einer Sitzung beitreten (Route /c), auch für
-//                 Lehrkräfte (Ausprobieren / mit Kolleg:innen mitspielen)
-//   ② Sitzungen  — Session-Verwaltung (STEPS.LIST)
+//   Sitzungen      — auf der Tafel der Code der laufenden Sitzung, sonst der Ablauf
+//   Auswertung     — die letzte Stunde; erst da, wenn es eine mit Abgaben gibt
+//   Arbeitsblätter — derselbe Bereich wie im Kurs-Tab
+//   Beitreten      — selbst mitspielen, zum Ausprobieren oder mit Kolleg:innen
 //
-// Einheitliche Tab-IA: Nicht-Premium sieht dieselben Slots — ① Beitreten +
-// ② Sitzungen (dort die login-freie Lehrer-Demo). „Vorbereiten“ entfiel
-// (verlustfrei: „Neue Sitzung“ aus der Liste + zurück = wartende Lobby).
-
-import { useRef, useState, useCallback } from 'react'
-import { useTeacherClassroom } from '../TeacherClassroomContext'
+// Der frühere Erstnutzer-Hinweis über den Einträgen steckt jetzt im Eintrag „Sitzungen“:
+// Ohne Sitzung führt er zur Liste, die den Schnellstart mit den Wörtern von heute anbietet.
+import { useTeacherClassroom, STEPS, statusToStep } from '../TeacherClassroomContext'
 import { useSessionsList } from '../hooks/useSessionsList'
-import { useActiveSnapCard } from '../../../../hooks/useActiveSnapCard'
-import { useSwipeHint } from '../../../../hooks/useSwipeHint'
-import { lsGet, lsSet } from '../../../../utils/storage'
-import Sheet from '../../../ui/Sheet'
+import { useLetzteAuswertung, tafelWoerter } from '../hooks/useLetzteAuswertung'
+import { localDateStr } from '../../../../utils/homeUtils'
 import ClassroomHowItWorksNote from '../components/ClassroomHowItWorksNote'
 import JoinCodeForm from '../../student/JoinCodeForm'
-import '../../student/KioskShell.css'
+import KlassenraumIndex, { Cta, Zweitweg } from '../../einstieg/KlassenraumIndex'
+import Tafel, { TafelCode, ABLAUF } from '../../einstieg/Tafel'
+import { arbeitsblaetterEintrag } from '../../einstieg/arbeitsblaetterEintrag'
 
-const FIRSTRUN_HINT_KEY = 'sig_classroom_firstrun_hint'
+const SCHWER_UNTER = 40 // wie „hoher Klärbedarf“ in der Auswertung (EndStep)
 
-// Badge-Navigation (mobil, links): identisch zur Spielmodi-Startseite.
-const SNAP_NAV = [['①', 'Beitreten'], ['②', 'Sitzungen']]
+function wann(ts) {
+  if (!ts) return ''
+  const tag = new Date(ts)
+  const gestern = new Date()
+  gestern.setDate(gestern.getDate() - 1)
+  if (localDateStr(tag) === localDateStr(new Date())) return 'heute'
+  if (localDateStr(tag) === localDateStr(gestern)) return 'gestern'
+  return new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'long' }).format(tag)
+}
 
-export default function ClassroomIndexStep() {
+function sitzungenEintrag({ sessions, loading, error, dispatch }) {
+  const offen = sessions.find((s) => s.status === 'running') || sessions.find((s) => s.status === 'lobby')
+  const zurListe = () => dispatch({ type: 'GO_TO_LIST' })
+  const kopf = { id: 'sitzungen', wort: 'Sitzungen', ipa: '[ˈzɪtsʊŋən]', rolle: 'Lehrkraft', kategorie: 'Live', rand: 'LIVE' }
+  const alle = <Zweitweg onClick={zurListe} data-testid="classroom-index-sessions">Alle Sitzungen</Zweitweg>
+
+  if (offen) {
+    const laeuft = offen.status === 'running'
+    return {
+      ...kopf,
+      text: laeuft
+        ? 'Deine Klasse spielt gerade. Hier geht es zurück zur Live-Ansicht.'
+        : 'Deine Klasse kann beitreten. Der Code steht auch groß in der Sitzung.',
+      tafel: <TafelCode label={laeuft ? 'Läuft gerade' : 'Wartet auf die Klasse'} code={offen.code} zusatz={offen.title} />,
+      links: alle,
+      rechts: (
+        <Cta
+          onClick={() => dispatch({ type: 'RESUME_SESSION', sessionId: offen.id, step: statusToStep(offen.status) })}
+          data-testid="classroom-index-open"
+        >
+          Zur Sitzung
+        </Cta>
+      ),
+    }
+  }
+
+  const tafel = <Tafel zeichnung={ABLAUF} />
+  if (loading || error) {
+    return {
+      ...kopf,
+      text: 'Wörter wählen, Code zeigen, gemeinsam auswerten.',
+      tafel,
+      links: <span className="kr-status" role="status">{loading ? 'Wird geladen …' : 'Sitzungen konnten nicht geladen werden.'}</span>,
+      rechts: <Cta onClick={zurListe} data-testid="classroom-index-sessions">Alle Sitzungen</Cta>,
+    }
+  }
+  if (sessions.length === 0) {
+    return {
+      ...kopf,
+      text: 'Wörter wählen, Code zeigen, gemeinsam auswerten. Am schnellsten geht es mit den Wörtern von heute.',
+      tafel,
+      links: <span className="kr-status">Noch keine Sitzung.</span>,
+      rechts: <Cta onClick={zurListe} data-testid="classroom-index-sessions">Erste Sitzung starten</Cta>,
+    }
+  }
+  return {
+    ...kopf,
+    text: 'Wörter wählen, Code zeigen, gemeinsam auswerten.',
+    tafel,
+    links: alle,
+    rechts: <Cta onClick={() => dispatch({ type: 'GO_TO_SETUP' })} data-testid="classroom-index-new">Neue Sitzung</Cta>,
+  }
+}
+
+function auswertungEintrag({ session, byLemma }, dispatch) {
+  return {
+    id: 'auswertung',
+    wort: 'Auswertung',
+    ipa: '[ˈaʊ̯sˌvɛʁtʊŋ]',
+    rolle: 'Lehrkraft',
+    kategorie: 'Rückblick',
+    rand: 'ERGEBN.',
+    text: 'Was saß, was war schwer? Die letzte Stunde im Überblick, ohne Namen.',
+    tafel: (
+      <Tafel>
+        <ul className="kr-balken" aria-label="Trefferquote je Wort" data-testid="classroom-index-balken">
+          {tafelWoerter(byLemma).map((w) => (
+            <li key={`${w.assignmentId}:${w.lemmaId}`} className={w.hitRatePct < SCHWER_UNTER ? 'ist-schwer' : undefined}>
+              <span className="kr-balken-wort">{w.lemma}</span>
+              <span className="kr-balken-bahn" aria-hidden="true"><span style={{ width: `${w.hitRatePct}%` }} /></span>
+              <span className="kr-balken-zahl">{w.hitRatePct} %</span>
+            </li>
+          ))}
+        </ul>
+      </Tafel>
+    ),
+    links: <span className="kr-status">{[session.title, wann(session.finishedAt)].filter(Boolean).join(', ')}</span>,
+    rechts: (
+      <Cta
+        onClick={() => dispatch({ type: 'RESUME_SESSION', sessionId: session.id, step: STEPS.END, vonIndex: true })}
+        data-testid="classroom-index-auswertung"
+      >
+        Stunde ansehen
+      </Cta>
+    ),
+  }
+}
+
+export default function ClassroomIndexStep({ gesamtausgabe = false }) {
   const { dispatch } = useTeacherClassroom()
-  const { sessions, loading } = useSessionsList({ limit: 50 })
+  const { sessions, loading, error } = useSessionsList({ limit: 50, pollMs: 30000 })
+  const auswertung = useLetzteAuswertung(sessions, !loading && !error)
 
-  const [sheetOpen,       setSheetOpen]       = useState(false)
-  const [desktopInfoOpen, setDesktopInfoOpen] = useState(false)
-  // Erstnutzer-Hinweis: einmalig, nur solange keine Sitzung existiert.
-  const [hintDismissed, setHintDismissed] = useState(() => !!lsGet(FIRSTRUN_HINT_KEY))
-  const dismissHint = useCallback(() => { lsSet(FIRSTRUN_HINT_KEY, '1'); setHintDismissed(true) }, [])
-
-  // Scroll-Snap-Navigation wie Home (test-entries + snap-nav).
-  const entriesRef = useRef(null)
-  const activeCard = useActiveSnapCard(entriesRef)
-  const scrollToCard = useCallback((i) => {
-    const items = entriesRef.current?.querySelectorAll('.test-entry')
-    items?.[i]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }, [])
-  const { show: showSwipeHint, fade: swipeHintFade, onInteract: handleEntriesScroll } = useSwipeHint('klassenraum-teacher')
-
-  const sessionCount = sessions.length
-  const sessionStatus = loading
-    ? 'Wird geladen …'
-    : sessionCount === 0
-      ? 'Noch keine Sitzung angelegt.'
-      : `${sessionCount} ${sessionCount === 1 ? 'Sitzung' : 'Sitzungen'} angelegt.`
+  const beitreten = {
+    id: 'beitreten',
+    wort: 'Beitreten',
+    ipa: '[ˈbaɪ̯tʁeːtn̩]',
+    rolle: 'Mitspielen',
+    kategorie: 'Zugang',
+    rand: 'CODE',
+    text: 'Spiel selbst mit, zum Ausprobieren oder mit Kolleg:innen.',
+    tafel: <JoinCodeForm />,
+  }
 
   return (
-    <>
-      {!loading && sessionCount === 0 && !hintDismissed && (
-        <aside className="classroom-firstrun" role="note" data-testid="classroom-firstrun">
-          <div className="classroom-firstrun__body">
-            <span className="classroom-firstrun__label" aria-hidden="true">Neu hier?</span>
-            <p className="classroom-firstrun__text">
-              Starte deine erste Live-Sitzung in Sekunden — mit den Wörtern von heute.
-            </p>
-            <button
-              type="button"
-              className="test-cta classroom-firstrun__cta"
-              onClick={() => { dismissHint(); dispatch({ type: 'GO_TO_LIST' }) }}
-              data-testid="classroom-firstrun-start"
-            >
-              Erste Sitzung starten
-              <span className="test-cta-arrow" aria-hidden="true"> →</span>
-            </button>
-          </div>
-          <button
-            type="button"
-            className="classroom-firstrun__close"
-            onClick={dismissHint}
-            aria-label="Hinweis schließen"
-          >✕</button>
-        </aside>
-      )}
-
-      <main>
-      <ol className="test-entries" aria-label="Klassenraum" ref={entriesRef} data-testid="classroom-index" onScroll={handleEntriesScroll}>
-
-        {/* ① Beitreten — auch Lehrkräfte können selbst mitspielen ─ */}
-        <li className="test-entry test-drop-cap">
-          <div className="test-entry-number" aria-hidden="true">
-            <span className="test-entry-num-glyph">①</span>
-            <span className="test-entry-marginalia">CODE</span>
-          </div>
-          <div className="test-entry-body">
-            <div className="test-entry-head">
-              <span className="test-dropcap-k" aria-hidden="true">B</span>
-              <h2 className="test-headword" aria-label="Beitreten">eitreten</h2>
-              <span className="test-ipa" aria-label="Aussprache: [ˈbaɪ̯tʁeːtn̩]">[ˈbaɪ̯tʁeːtn̩]</span>
-            </div>
-            <div className="test-entry-grammar" aria-hidden="true">
-              <span className="test-pos">Mitspielen</span>
-              <span className="test-pos-rule" />
-              <span className="test-entry-category">Zugang</span>
-            </div>
-            <p className="test-definition">
-              Tritt selbst einer Sitzung bei — zum Ausprobieren oder mit
-              Kolleg:innen. Code eingeben oder QR scannen.
-            </p>
-            <div className="classroom-student-entry__form">
-              <JoinCodeForm scanButtonClassName="test-cta classroom-student-entry__scan" />
-            </div>
-          </div>
-        </li>
-
-        {/* ② Sitzungen ──────────────────────────────────────── */}
-        <li className="test-entry">
-          <div className="test-entry-number" aria-hidden="true">
-            <span className="test-entry-num-glyph">②</span>
-            <span className="test-entry-marginalia">LIVE</span>
-          </div>
-          <div className="test-entry-body">
-            <div className="test-entry-head">
-              <h2 className="test-headword">Sitzungen</h2>
-              <span className="test-ipa" aria-label="Aussprache: [ˈzɪtsʊŋən]">[ˈzɪtsʊŋən]</span>
-            </div>
-            <div className="test-entry-grammar" aria-hidden="true">
-              <span className="test-pos">Verwaltung</span>
-              <span className="test-pos-rule" />
-              <span className="test-entry-category">Live-Stunde</span>
-            </div>
-            <p className="test-definition">
-              Lege eine neue Live-Sitzung an oder setze eine laufende fort —
-              Modus, Wörter, ein Zugangscode für die ganze Klasse.
-            </p>
-            <div className="test-entry-footer">
-              <span className="test-status">{sessionStatus}</span>
-              <button
-                type="button"
-                className="test-cta"
-                onClick={() => dispatch({ type: 'GO_TO_LIST' })}
-                data-testid="classroom-index-sessions"
-              >
-                Sitzungen verwalten
-                <span className="test-cta-arrow" aria-hidden="true"> →</span>
-              </button>
-            </div>
-          </div>
-        </li>
-
-      </ol>
-      </main>
-
-      {/* ── Anmerkung: nur Desktop (mobil via ☞ Bottom Sheet) ── */}
-      <section className="test-footnote desktop-footnote" aria-label="Anmerkung: So funktioniert der Klassenraum">
-        <button
-          className="test-footnote-toggle"
-          type="button"
-          onClick={() => setDesktopInfoOpen(v => !v)}
-          aria-expanded={desktopInfoOpen}
-          aria-controls="desktop-classroom-note"
-        >
-          <span className="test-footnote-label" aria-hidden="true">Anm.</span>
-          <span className="test-footnote-title">So funktioniert der Klassenraum</span>
-          <span className="test-footnote-chevron" aria-hidden="true">▾</span>
-        </button>
-        <div
-          id="desktop-classroom-note"
-          className={`test-footnote-body${desktopInfoOpen ? ' open' : ''}`}
-          role="region"
-        >
-          <ClassroomHowItWorksNote />
-        </div>
-      </section>
-
-      {/* Vertikale Badge-Navigation (nur mobil) — wie die Spielmodi-Startseite. */}
-      <nav className="snap-nav" aria-label="Klassenraum-Navigation">
-        <div className="snap-nav-games">
-          {SNAP_NAV.map(([glyph, label], i) => (
-            <button
-              key={label}
-              type="button"
-              className={`snap-nav-btn${activeCard === i ? ' snap-nav-btn--active' : ''}`}
-              aria-label={label}
-              aria-current={activeCard === i ? 'true' : undefined}
-              onClick={() => scrollToCard(i)}
-            >{glyph}</button>
-          ))}
-        </div>
-        <button
-          className="snap-nav-info"
-          type="button"
-          onClick={() => setSheetOpen(true)}
-          aria-label="So funktioniert der Klassenraum – Erklärung öffnen"
-        >☞</button>
-      </nav>
-
-      {/* ── Mobiler Bedienhinweis (einmal pro Sitzung) ──────────── */}
-      {showSwipeHint && (
-        <p
-          className={`swipe-hint${swipeHintFade ? ' swipe-hint--fade' : ''}`}
-          aria-hidden="true"
-        >
-          <span className="swipe-hint__glyph">↕</span> Weitere Karten wischen
-          {' · '}
-          <span className="swipe-hint__glyph">☞</span> so funktioniert&apos;s
-        </p>
-      )}
-
-      {/* ── Info Bottom Sheet (nur mobil erreichbar) ─────────── */}
-      <Sheet open={sheetOpen} onClose={() => setSheetOpen(false)} aria-label="So funktioniert der Klassenraum">
-        <Sheet.Header />
-        <div className="info-sheet-header">
-          <span className="info-sheet-label" aria-hidden="true">Anm.</span>
-          <h2 className="info-sheet-title">So funktioniert der Klassenraum</h2>
-          <button className="info-sheet-close" type="button" onClick={() => setSheetOpen(false)} aria-label="Schließen">✕</button>
-        </div>
-        <Sheet.Body>
-          <div className="info-sheet-body">
-            <ClassroomHowItWorksNote />
-          </div>
-        </Sheet.Body>
-      </Sheet>
-    </>
+    <KlassenraumIndex
+      eintraege={[
+        sitzungenEintrag({ sessions, loading, error, dispatch }),
+        ...(auswertung ? [auswertungEintrag(auswertung, dispatch)] : []),
+        arbeitsblaetterEintrag({ gesamtausgabe, onOeffnen: () => dispatch({ type: 'GO_TO_MATERIAL' }) }),
+        beitreten,
+      ]}
+      schluessel="klassenraum-teacher"
+      testId="classroom-index"
+      notizTitel="So funktioniert der Klassenraum"
+      notiz={<ClassroomHowItWorksNote />}
+    />
   )
 }

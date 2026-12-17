@@ -3,6 +3,7 @@
 // Mountet den Reducer-Context und rendert den Step, der gerade aktiv ist.
 // Wörterbuch-Stil: Container limitiert auf 680px (Setup/Lobby).
 
+import { lazy, Suspense } from 'react'
 import { TeacherClassroomProvider, useTeacherClassroom, STEPS } from './TeacherClassroomContext'
 import TabHeader          from '../../TabHeader'
 import Colophon           from '../../Colophon'
@@ -13,6 +14,8 @@ import LobbyStep       from './steps/LobbyStep'
 import LiveStep        from './steps/LiveStep'
 import EndStep         from './steps/EndStep'
 import './TeacherClassroomTab.css'
+
+const Arbeitsblaetter = lazy(() => import('../einstieg/Arbeitsblaetter'))
 
 // Unterseiten, die als Vollbild-Takeover rendern (eigener Zurück-Pfeil +
 // zentrierter Titel, wie ein Modus-Klick auf der Spielmodi-Seite) — OHNE den
@@ -32,8 +35,24 @@ function StepRouter() {
   }
 }
 
-function TeacherClassroomBody() {
-  const { state } = useTeacherClassroom()
+function TeacherClassroomBody({ aktiv, gesamtausgabe, onNavigateToKonto }) {
+  const { state, dispatch } = useTeacherClassroom()
+
+  if (state.currentStep === STEPS.MATERIAL) {
+    const zurueck = () => dispatch({ type: 'GO_TO_INDEX' })
+    return (
+      <Suspense fallback={null}>
+        {/* Der Tab bleibt beim Wechsel gemountet, deshalb `aktiv`: Im Hintergrund darf
+            die Seite die Tab-Leiste nicht ausblenden. */}
+        <Arbeitsblaetter
+          aktiv={aktiv}
+          gesamtausgabe={gesamtausgabe}
+          onBack={zurueck}
+          onNavigateToKonto={() => { zurueck(); onNavigateToKonto?.() }}
+        />
+      </Suspense>
+    )
+  }
 
   // Takeover-Unterseiten bringen ihre eigene Kopfzeile (Zurück + Titel) mit.
   if (TAKEOVER.has(state.currentStep)) {
@@ -65,7 +84,7 @@ function TeacherClassroomBody() {
 
         <div className="test-rule--double" role="separator" aria-hidden="true" />
 
-        <ClassroomIndexStep />
+        <ClassroomIndexStep gesamtausgabe={gesamtausgabe} />
 
         {/* Desktop-Kolophon (Footer) — wie auf der Spielmodi-Startseite. */}
         <Colophon />
@@ -74,10 +93,10 @@ function TeacherClassroomBody() {
   )
 }
 
-export default function TeacherClassroomTab() {
+export default function TeacherClassroomTab({ aktiv = true, gesamtausgabe = false, onNavigateToKonto = null }) {
   return (
     <TeacherClassroomProvider>
-      <TeacherClassroomBody />
+      <TeacherClassroomBody aktiv={aktiv} gesamtausgabe={gesamtausgabe} onNavigateToKonto={onNavigateToKonto} />
     </TeacherClassroomProvider>
   )
 }

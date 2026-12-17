@@ -9,25 +9,25 @@
 //
 // Zwei Erscheinungsformen:
 //   • Vollroute /c → KioskShell-Vollbild (das schlichte Panel `inner`).
-//   • embedded (Klassenraum-Tab) → Wörterbuch-Index im test-entry-Karten-
-//     Design, analog zum Lehrer-Index: ① Beitreten (Code/QR), ② Fortsetzen
-//     (nur wenn eine Sitzung in sessionStorage liegt), plus die Anmerkung
-//     „Was ist der Klassenraum?“ (Desktop-Fußnote / Mobile-Manicula ☞).
+//   • embedded (Klassenraum-Tab) → Wörterbuch-Index (einstieg/KlassenraumIndex):
+//     ① Beitreten (Code/QR, oder zurück in die laufende Sitzung, wenn noch eine in
+//     sessionStorage liegt), ② Sitzungen (Vorschau für Lehrkräfte), ③ Arbeitsblätter.
 
-import { useState, useRef, useCallback, lazy, Suspense } from 'react'
+import { useState, lazy, Suspense } from 'react'
 import { navigate } from '../routing'
 import KioskShell from './KioskShell'
 import TabHeader from '../../TabHeader'
-import Sheet from '../../ui/Sheet'
 import JoinCodeForm from './JoinCodeForm'
-import { useActiveSnapCard } from '../../../hooks/useActiveSnapCard'
-import { useSwipeHint } from '../../../hooks/useSwipeHint'
 import { peekKioskSession } from './hooks/useStudentSession'
 import ClassroomStudentNote from './ClassroomStudentNote'
+import KlassenraumIndex, { Cta, Zweitweg } from '../einstieg/KlassenraumIndex'
+import Tafel, { TafelCode, ABLAUF } from '../einstieg/Tafel'
+import { arbeitsblaetterEintrag } from '../einstieg/arbeitsblaetterEintrag'
 
 const ClassroomTeacherDemo = lazy(() => import('../teacher/demo/ClassroomTeacherDemo'))
+const Arbeitsblaetter = lazy(() => import('../einstieg/Arbeitsblaetter'))
 
-export default function StudentJoinEntry({ initialNotice = null, embedded = false, onNavigateToKonto = null }) {
+export default function StudentJoinEntry({ initialNotice = null, embedded = false, gesamtausgabe = false, onNavigateToKonto = null }) {
   // Fehlerhinweis: explizit übergebener initialNotice (Tests) ODER ein von
   // NameState bei ungültigem Code hinterlegter, transienter sessionStorage-
   // Hinweis (einmalig lesen + löschen, damit er nach Reload nicht klebt).
@@ -46,21 +46,12 @@ export default function StudentJoinEntry({ initialNotice = null, embedded = fals
     try { return new URLSearchParams(window.location.search).get('demo') === '1' } catch { return false }
   })
 
-  // Persistierte Sitzung einmalig beim Mount lesen (für die „Fortsetzen“-Karte).
+  const [showBlaetter, setShowBlaetter] = useState(false)
+
+  // Persistierte Sitzung einmalig beim Mount lesen. Dann steht sie auf der Tafel statt
+  // des leeren Feldes, außer der letzte Versuch ist gerade an einem Code gescheitert.
   const [resume] = useState(() => (embedded ? peekKioskSession() : null))
-
-  // Anmerkung „Was ist der Klassenraum?“ — Desktop-Fußnote + Mobile-Sheet.
-  const [sheetOpen,       setSheetOpen]       = useState(false)
-  const [desktopInfoOpen, setDesktopInfoOpen] = useState(false)
-
-  // Snap-Navigation (mobil) wie auf der Spielmodi-/Lehrer-Startseite.
-  const entriesRef = useRef(null)
-  const activeCard = useActiveSnapCard(entriesRef)
-  const scrollToCard = useCallback((i) => {
-    const items = entriesRef.current?.querySelectorAll('.test-entry')
-    items?.[i]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }, [])
-  const { show: showSwipeHint, fade: swipeHintFade, onInteract: handleEntriesScroll } = useSwipeHint('klassenraum-student', embedded)
+  const [neuerCode, setNeuerCode] = useState(!resume || !!initialError)
 
   // Login-freie Lehrer-Vorschau (② Sitzungen in der Nicht-Premium-Ansicht).
   if (showDemo) {
@@ -80,7 +71,7 @@ export default function StudentJoinEntry({ initialNotice = null, embedded = fals
       <p className="classroom-kiosk__overline">Live-Sitzung · Beitreten</p>
       <h1 className="classroom-kiosk__title">Klassenraum</h1>
       <p className="classroom-kiosk__lead">
-        Tipp den Zugangscode deiner Lehrkraft ein — oder scanne den QR-Code.
+        Tipp den Code ein, den deine Lehrkraft vorne zeigt.
       </p>
       <JoinCodeForm initialError={initialError} />
     </div>
@@ -90,13 +81,59 @@ export default function StudentJoinEntry({ initialNotice = null, embedded = fals
     return <KioskShell confirmExit={false}>{inner}</KioskShell>
   }
 
-  // Eingebettet im Klassenraum-Tab → Wörterbuch-Index. test-page liefert die
-  // --t-*-Tokens + das Mobil-Layout des geteilten Headers; classroom-kiosk die
-  // --k-*-Tokens für das Code-Feld; classroom-student-entry mappt --t-* aus --*.
-  const snapNav = resume
-    ? [['①', 'Beitreten'], ['②', 'Sitzungen'], ['③', 'Fortsetzen']]
-    : [['①', 'Beitreten'], ['②', 'Sitzungen']]
+  if (showBlaetter) {
+    return (
+      <Suspense fallback={null}>
+        <Arbeitsblaetter
+          gesamtausgabe={gesamtausgabe}
+          onBack={() => setShowBlaetter(false)}
+          onNavigateToKonto={onNavigateToKonto || undefined}
+        />
+      </Suspense>
+    )
+  }
 
+  const beitreten = {
+    id: 'beitreten',
+    wort: 'Beitreten',
+    ipa: '[ˈbaɪ̯tʁeːtn̩]',
+    rolle: 'Mitspielen',
+    kategorie: 'Zugang',
+    rand: 'CODE',
+    ...(neuerCode
+      ? {
+        text: 'Tipp den Code ein, den deine Lehrkraft vorne zeigt.',
+        tafel: <JoinCodeForm initialError={initialError} />,
+      }
+      : {
+        text: 'Du bist noch in einer Sitzung. Kehr zurück und spiel weiter.',
+        tafel: (
+          <TafelCode
+            label="Deine Sitzung"
+            code={String(resume.code)}
+            zusatz={resume.displayName ? `als „${resume.displayName}“` : null}
+          />
+        ),
+        links: <Zweitweg onClick={() => setNeuerCode(true)} data-testid="classroom-student-other-code">Anderer Code</Zweitweg>,
+        rechts: <Cta onClick={() => navigate(`/c/${encodeURIComponent(resume.code)}`)} data-testid="classroom-student-resume">Weiterspielen</Cta>,
+      }),
+  }
+
+  const sitzungen = {
+    id: 'sitzungen',
+    wort: 'Sitzungen',
+    ipa: '[ˈzɪtsʊŋən]',
+    rolle: 'Lehrkraft',
+    kategorie: 'Vorschau',
+    rand: 'LIVE',
+    text: 'Du leitest eine Klasse? Wörter wählen, Code zeigen, gemeinsam auswerten.',
+    tafel: <Tafel zeichnung={ABLAUF} />,
+    links: <span className="kr-status">Ohne Anmeldung.</span>,
+    rechts: <Cta onClick={() => setShowDemo(true)} data-testid="classroom-student-demo-open">Vorschau ansehen</Cta>,
+  }
+
+  // test-page liefert die --t-*-Tokens + das Mobil-Layout des geteilten Headers;
+  // classroom-student-entry mappt --t-* aus --*.
   return (
     <div className="classroom-kiosk test-page classroom-student-entry" data-testid="classroom-student-tab">
       <div className="test-wrapper">
@@ -112,181 +149,13 @@ export default function StudentJoinEntry({ initialNotice = null, embedded = fals
         </nav>
         <div className="test-rule--double" role="separator" aria-hidden="true" />
 
-        <main>
-          <ol className="test-entries" aria-label="Klassenraum" ref={entriesRef} data-testid="classroom-student-index" onScroll={handleEntriesScroll}>
-
-            {/* ① Beitreten ─────────────────────────────────────── */}
-            <li className="test-entry test-drop-cap">
-              <div className="test-entry-number" aria-hidden="true">
-                <span className="test-entry-num-glyph">①</span>
-                <span className="test-entry-marginalia">CODE</span>
-              </div>
-              <div className="test-entry-body">
-                <div className="test-entry-head">
-                  <span className="test-dropcap-k" aria-hidden="true">B</span>
-                  <h2 className="test-headword" aria-label="Beitreten">eitreten</h2>
-                  <span className="test-ipa" aria-label="Aussprache: [ˈbaɪ̯tʁeːtn̩]">[ˈbaɪ̯tʁeːtn̩]</span>
-                </div>
-                <div className="test-entry-grammar" aria-hidden="true">
-                  <span className="test-pos">Schüler:in</span>
-                  <span className="test-pos-rule" />
-                  <span className="test-entry-category">Zugang</span>
-                </div>
-                <p className="test-definition">
-                  Tipp den Zugangscode deiner Lehrkraft ein — oder scanne den QR-Code.
-                </p>
-
-                <div className="classroom-student-entry__form">
-                  <JoinCodeForm initialError={initialError} scanButtonClassName="test-cta classroom-student-entry__scan" />
-                </div>
-              </div>
-            </li>
-
-            {/* ② Sitzungen → login-freie Lehrer-Vorschau ─────────── */}
-            <li className="test-entry">
-              <div className="test-entry-number" aria-hidden="true">
-                <span className="test-entry-num-glyph">②</span>
-                <span className="test-entry-marginalia">VORSCHAU</span>
-              </div>
-              <div className="test-entry-body">
-                <div className="test-entry-head">
-                  <h2 className="test-headword">Sitzungen</h2>
-                  <span className="test-ipa" aria-label="Aussprache: [ˈzɪtsʊŋən]">[ˈzɪtsʊŋən]</span>
-                </div>
-                <div className="test-entry-grammar" aria-hidden="true">
-                  <span className="test-pos">Lehrkraft</span>
-                  <span className="test-pos-rule" />
-                  <span className="test-entry-category">Vorschau</span>
-                </div>
-                <p className="test-definition">
-                  Du leitest eine Klasse? Sieh dir an, wie eine Live-Sitzung
-                  abläuft — Modus, Schüleransicht, Beitritt — ganz ohne Login.
-                </p>
-                <div className="test-entry-footer">
-                  <span className="test-status">Ohne Anmeldung.</span>
-                  <button
-                    type="button"
-                    className="test-cta"
-                    onClick={() => setShowDemo(true)}
-                    data-testid="classroom-student-demo-open"
-                  >
-                    Vorschau ansehen
-                    <span className="test-cta-arrow" aria-hidden="true"> →</span>
-                  </button>
-                </div>
-              </div>
-            </li>
-
-            {/* ③ Fortsetzen ────────────────────── (nur bei aktiver Sitzung) */}
-            {resume && (
-              <li className="test-entry test-drop-cap">
-                <div className="test-entry-number" aria-hidden="true">
-                  <span className="test-entry-num-glyph">③</span>
-                  <span className="test-entry-marginalia">LIVE</span>
-                </div>
-                <div className="test-entry-body">
-                  <div className="test-entry-head">
-                    <h2 className="test-headword">Fortsetzen</h2>
-                    <span className="test-ipa" aria-label="Aussprache: [ˈfɔʁtˌzɛtsn̩]">[ˈfɔʁtˌzɛtsn̩]</span>
-                  </div>
-                  <div className="test-entry-grammar" aria-hidden="true">
-                    <span className="test-pos">Sitzung</span>
-                    <span className="test-pos-rule" />
-                    <span className="test-entry-category">aktiv</span>
-                  </div>
-                  <p className="test-definition">
-                    Du bist noch in einer Sitzung{resume.displayName ? ` als „${resume.displayName}“` : ''} —
-                    kehre zurück und spiel weiter.
-                  </p>
-                  <div className="test-entry-footer">
-                    <span className="test-status">Code {String(resume.code).toUpperCase()}</span>
-                    <button
-                      type="button"
-                      className="test-cta"
-                      onClick={() => navigate(`/c/${encodeURIComponent(resume.code)}`)}
-                      data-testid="classroom-student-resume"
-                    >
-                      Zurück in deine Sitzung
-                      <span className="test-cta-arrow" aria-hidden="true"> →</span>
-                    </button>
-                  </div>
-                </div>
-              </li>
-            )}
-
-          </ol>
-        </main>
-
-        {/* ── Anmerkung: nur Desktop (mobil via ☞ Bottom Sheet) ── */}
-        <section className="test-footnote desktop-footnote" aria-label="Anmerkung: Was ist der Klassenraum?">
-          <button
-            className="test-footnote-toggle"
-            type="button"
-            onClick={() => setDesktopInfoOpen(v => !v)}
-            aria-expanded={desktopInfoOpen}
-            aria-controls="desktop-student-note"
-          >
-            <span className="test-footnote-label" aria-hidden="true">Anm.</span>
-            <span className="test-footnote-title">Was ist der Klassenraum?</span>
-            <span className="test-footnote-chevron" aria-hidden="true">▾</span>
-          </button>
-          <div
-            id="desktop-student-note"
-            className={`test-footnote-body${desktopInfoOpen ? ' open' : ''}`}
-            role="region"
-          >
-            <ClassroomStudentNote />
-          </div>
-        </section>
-
-        {/* Vertikale Badge-Navigation + Manicula (nur mobil). */}
-        <nav className="snap-nav" aria-label="Klassenraum-Navigation">
-          <div className="snap-nav-games">
-            {snapNav.map(([glyph, label], i) => (
-              <button
-                key={label}
-                type="button"
-                className={`snap-nav-btn${activeCard === i ? ' snap-nav-btn--active' : ''}`}
-                aria-label={label}
-                aria-current={activeCard === i ? 'true' : undefined}
-                onClick={() => scrollToCard(i)}
-              >{glyph}</button>
-            ))}
-          </div>
-          <button
-            className="snap-nav-info"
-            type="button"
-            onClick={() => setSheetOpen(true)}
-            aria-label="Was ist der Klassenraum? – Erklärung öffnen"
-          >☞</button>
-        </nav>
-
-        {/* ── Mobiler Bedienhinweis (einmal pro Sitzung) ──────────── */}
-        {showSwipeHint && (
-          <p
-            className={`swipe-hint${swipeHintFade ? ' swipe-hint--fade' : ''}`}
-            aria-hidden="true"
-          >
-            <span className="swipe-hint__glyph">↕</span> Weitere Karten wischen
-            {' · '}
-            <span className="swipe-hint__glyph">☞</span> so funktioniert&apos;s
-          </p>
-        )}
-
-        {/* ── Info Bottom Sheet (nur mobil erreichbar) ─────────── */}
-        <Sheet open={sheetOpen} onClose={() => setSheetOpen(false)} aria-label="Was ist der Klassenraum?">
-          <Sheet.Header />
-          <div className="info-sheet-header">
-            <span className="info-sheet-label" aria-hidden="true">Anm.</span>
-            <h2 className="info-sheet-title">Was ist der Klassenraum?</h2>
-            <button className="info-sheet-close" type="button" onClick={() => setSheetOpen(false)} aria-label="Schließen">✕</button>
-          </div>
-          <Sheet.Body>
-            <div className="info-sheet-body">
-              <ClassroomStudentNote />
-            </div>
-          </Sheet.Body>
-        </Sheet>
+        <KlassenraumIndex
+          eintraege={[beitreten, sitzungen, arbeitsblaetterEintrag({ gesamtausgabe, onOeffnen: () => setShowBlaetter(true) })]}
+          schluessel="klassenraum-student"
+          testId="classroom-student-index"
+          notizTitel="Was ist der Klassenraum?"
+          notiz={<ClassroomStudentNote />}
+        />
       </div>
     </div>
   )

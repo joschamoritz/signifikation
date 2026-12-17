@@ -1,0 +1,88 @@
+/* Einstieg in den Klassenraum: Tafel, Code-Feld und Aktionszeile der Einträge.
+   Nur globale Tokens, weil das Code-Feld auch im Schüler-Kiosk (/c) steht, wo
+   die --t-*-Tokens der Wörterbuch-Seiten fehlen. */
+
+.kr-tafel { position: relative; max-width: 420px; margin-top: 4px; container-type: inline-size; }
+.kr-tafel svg { display: block; width: 100%; height: auto; fill: none; stroke: var(--text); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.kr-tafel .kr-gold { stroke: var(--accent); stroke-width: 1; }
+.kr-tafel .kr-pfeil { stroke-width: 1.5; }
+.kr-tafel .kr-rot { stroke: var(--primary); }
+.kr-tafel .kr-voll { fill: var(--primary); stroke: none; }
+.kr-tafel .kr-punkt { stroke-width: 4; }
+.kr-tafel .kr-kreide { stroke-width: 4.4; }
+.kr-tafel .kr-kreide:not(.kr-rot), .kr-tafel .kr-zeilen { stroke: var(--border); }
+.kr-tafel .kr-schwamm { fill: var(--bg); }
+.kr-tafel text { font: 400 15px var(--font-serif); fill: var(--text); stroke: none; }
+.kr-tafel .kr-text-klein { font-size: 13px; }
+.kr-tafel .kr-text-rot { font-size: 13px; font-weight: 700; fill: var(--primary); }
+
+/* Fläche der Mitteltafel */
+.kr-tafel-innen {
+  position: absolute; inset: 7% 12.5% 17%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  text-align: center;
+}
+/* Schmale Geräte: Der Hinweis unter dem Feld hätte auf der Tafel keine Luft mehr. */
+@container (max-width: 250px) {
+  .kr-tafel-innen { gap: 1px; }
+  .kr-tafel-innen .kr-tafel-label { font-size: 10px; }
+  .kr-tafel-innen .kr-tafel-hinweis { font-size: 0.75rem; line-height: 1.3; }
+  .kr-tafel-innen .kr-code-feld { min-height: 40px; }
+}
+.kr-tafel-label { font: 600 11px var(--font-sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-dk); }
+.kr-tafel-hinweis { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: italic 400 0.85rem/1.4 var(--font-serif); color: var(--muted); }
+.kr-tafel-code { font: 700 1.2rem/1.5 var(--font-serif); font-size: clamp(1.1rem, 6.6cqi, 1.7rem); letter-spacing: 0.05em; white-space: nowrap; }
+.kr-tafel-code--lang { font-size: clamp(0.8rem, 4.9cqi, 1.3rem); letter-spacing: 0.02em; }
+
+/* Das Feld steht nie unter 16px, sonst zoomt iOS beim Antippen hinein. Lange Codes
+   werden deshalb über die Skalierung kleiner, nicht über die Schriftgröße. */
+.kr-code-feld {
+  width: 88%; min-height: 44px; margin: -4px 0 0; padding: 4px 0 0;
+  font: 700 1.2rem/1.5 var(--font-serif); font-size: clamp(16px, 6.6cqi, 1.7rem);
+  letter-spacing: 0.05em; text-align: center; text-transform: uppercase;
+  color: var(--text); background: none; border: 0; border-bottom: 1.5px solid var(--muted); border-radius: 0;
+}
+.kr-code-feld--lang { flex: none; width: 128%; letter-spacing: 0.02em; transform: scale(0.76); font-size: max(16px, 5.8cqi); }
+.kr-code-feld::placeholder { font-weight: 400; font-style: italic; letter-spacing: 0.01em; text-transform: none; color: var(--muted); opacity: 1; }
+.kr-code-feld:focus { outline: none; border-bottom-color: var(--primary); box-shadow: 0 1px 0 var(--primary); }
+.kr-code-feld[aria-invalid="true"] { border-bottom-color: var(--error); }
+.kr-ruettelt { animation: kr-ruetteln 320ms ease-in-out; }
+@keyframes kr-ruetteln {
+  0%, 100% { translate: 0; }
+  25% { translate: -5px; }
+  75% { translate: 5px; }
+}
+@media (prefers-reduced-motion: reduce) { .kr-ruettelt { animation: none; } }
+
+.kr-fehler { margin: 8px 0 0; font: italic 400 0.9rem/1.5 var(--font-serif); color: var(--error); }
+
+/* Auswertung: höchstens drei Wörter mit Trefferquote */
+.kr-balken { list-style: none; width: 100%; margin: 0; padding: 0 4%; box-sizing: border-box; display: grid; gap: clamp(5px, 3cqi, 12px); }
+.kr-balken li { display: grid; grid-template-columns: minmax(0, 1fr) 22% 2.9em; align-items: center; gap: 7px; font: 400 0.84rem/1.35 var(--font-serif); text-align: left; }
+.kr-balken-wort { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kr-balken-bahn { height: 5px; background: var(--border-lt); }
+.kr-balken-bahn span { display: block; height: 100%; background: var(--text); }
+.kr-balken .ist-schwer .kr-balken-bahn span { background: var(--primary); }
+.kr-balken-zahl { font: 600 11.5px var(--font-sans); font-variant-numeric: tabular-nums; text-align: right; color: var(--muted); }
+@container (max-width: 250px) {
+  .kr-balken { padding: 0; }
+  .kr-balken li { grid-template-columns: minmax(0, 1fr) 12% 2.9em; gap: 5px; font-size: 0.8rem; }
+}
+
+/* Aktionszeile unter der Tafel: links der zweite Weg, rechts die Hauptaktion */
+.kr-tun { display: flex; align-items: center; justify-content: space-between; gap: 0 8px; flex-wrap: wrap; margin-top: 6px; max-width: 420px; }
+.kr-cta, .kr-zweit { display: inline-flex; align-items: center; min-height: 44px; padding: 0; background: none; border: 0; cursor: pointer; font-family: var(--font-serif); }
+.kr-cta { gap: 5px; margin-left: auto; font-size: 0.93rem; font-weight: 700; color: var(--primary); }
+.kr-cta:disabled { color: var(--disabled); cursor: default; }
+.kr-zweit { gap: 8px; font-size: 0.88rem; color: var(--muted); }
+.kr-zweit svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.kr-cta:focus-visible, .kr-zweit:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) {
+  .kr-cta:hover:not(:disabled) { color: var(--primary-hi); }
+  .kr-zweit:hover { color: var(--primary); }
+}
+@media (max-width: 340px) {
+  .kr-cta { font-size: 0.88rem; }
+  .kr-zweit { font-size: 0.82rem; gap: 6px; }
+}
+.kr-status { font: italic 400 0.8rem/1.4 var(--font-serif); color: var(--muted); }

@@ -183,9 +183,6 @@
 }
 
 /* ── Form-Bausteine ─────────────────────────────────────────────────── */
-/* Hinweis: Die fruehere .classroom-kiosk__input-Box (umrandeter Box-Input)
-   wurde entfernt — toter Code, das Zugangscode-Feld nutzt das unterstrichene
-   .classroom-kiosk__code-field. Der --shake-Modifier (unten) bleibt aktiv. */
 
 /* ── Tastatur-Fokus (WCAG 2.4.7) ────────────────────────────────────── */
 /* Custom-Buttons (role="button") und echte Buttons brauchen einen sichtbaren
@@ -199,19 +196,6 @@
 .classroom-kiosk__exit:focus-visible {
   outline: 2px solid var(--k-gold);
   outline-offset: 2px;
-}
-
-.classroom-kiosk__input--shake {
-  animation: classroom-kiosk-shake 320ms ease-in-out;
-  border-color: var(--k-error) !important;
-}
-
-@keyframes classroom-kiosk-shake {
-  0%, 100% { transform: translateX(0); }
-  20%      { transform: translateX(-6px); }
-  40%      { transform: translateX(6px); }
-  60%      { transform: translateX(-4px); }
-  80%      { transform: translateX(4px); }
 }
 
 .classroom-kiosk__counter {
@@ -631,15 +615,10 @@
   vertical-align: middle;
   animation: classroom-kiosk-pulse 1.8s ease-in-out infinite;
 }
-/* Der Block erfasste bisher nur __pulse-dot; die drei uebrigen Animationen
-   dieser Datei liefen weiter (zwei endlose Pulse plus das Fehler-Wackeln des
-   Code-Feldes). Beim Eingabefeld bleibt der Fehler ohne Wackeln erkennbar —
-   .classroom-kiosk__input--shake setzt zusaetzlich border-color: var(--k-error). */
 @media (prefers-reduced-motion: reduce) {
   .classroom-kiosk__pulse-dot,
   .classroom-kiosk__reconnect-dot,
-  .classroom-kiosk__pulse,
-  .classroom-kiosk__input--shake {
+  .classroom-kiosk__pulse {
     animation: none !important;
   }
 }
@@ -752,38 +731,6 @@
   margin: 4px auto 0;
 }
 
-/* Zugangscode als unterstrichenes „Headword“-Feld (Grossbuchstaben). */
-.classroom-kiosk__code-field {
-  width: 100%;
-  box-sizing: border-box;
-  font-family: 'Gentium Plus', Georgia, serif;
-  font-size: 1.5rem;
-  font-weight: 700;
-  text-align: center;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--k-text);
-  background: transparent;
-  border: none;
-  border-bottom: 2px solid var(--k-muted);
-  border-radius: 0;
-  padding: 8px 4px;
-  margin-bottom: 18px;
-}
-.classroom-kiosk__code-field::placeholder {
-  font-weight: 400;
-  font-style: italic;
-  letter-spacing: 0.02em;
-  text-transform: none;
-  color: var(--k-muted);
-}
-.classroom-kiosk__code-field:focus {
-  outline: none;
-  border-bottom-color: var(--k-accent);
-  border-bottom-width: 3px;
-  padding-bottom: 7px;
-}
-
 /* Embedded-Einstieg im Klassenraum-Tab: Wörterbuch-Tokens für den geteilten
    App-Header (.test-title-section), Raster + Doppellinie. */
 .classroom-student-entry {
@@ -799,31 +746,6 @@
   --t-red:       var(--primary);
   --t-red-hi:    var(--primary-hi);
 }
-
-/* Code-Eingabe innerhalb der ① Beitreten-Karte (Wörterbuch-Index). Definiert
-   --k-* selbst (statt sich auf den .classroom-kiosk-Ahnen zu verlassen) —
-   wird auch vom Lehrer-Index (ClassroomIndexStep) genutzt, dessen Seiten-
-   Wrapper KEIN .classroom-kiosk ist (kein min-height:100vh/Page-BG hier). */
-.classroom-student-entry__form {
-  --k-bg:        var(--bg);
-  --k-card:      var(--surface);
-  --k-text:      var(--text);
-  --k-muted:     var(--muted);
-  --k-rule:      var(--border);
-  --k-rule-lt:   var(--border-lt);
-  --k-accent:    var(--primary);
-  --k-gold:      var(--accent);
-  --k-error:     var(--error);
-  --k-disabled:  var(--disabled);
-  margin-top: 10px;
-}
-/* QR-Scan als zurückhaltender Zweitweg unter dem Beitreten-Button. */
-.classroom-student-entry__scan {
-  display: inline-block;
-  margin-top: 10px;
-  color: var(--muted);
-}
-.classroom-student-entry__scan:hover { color: var(--primary); }
 
 /* Hinweis: Der fruehere .classroom-kiosk__choice-Block (umrandete Card-Optionen
    mit __choices-Container + Rang-Badge) wurde entfernt — toter Code. Die

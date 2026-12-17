@@ -103,13 +103,17 @@ function MainAppShell() {
               style={activeTab !== 'klassenraum' ? { display: 'none' } : undefined}
             >
               <ErrorBoundary fallback={<SectionErrorFallback label="Der Klassenraum" />}>
-                <TeacherClassroomTab />
+                <TeacherClassroomTab
+                  aktiv={activeTab === 'klassenraum'}
+                  gesamtausgabe={persistentKontoProps.gesamtausgabe}
+                  onNavigateToKonto={() => handleTabChange('profil')}
+                />
               </ErrorBoundary>
             </div>
           ) : null}
           {activeTab === 'klassenraum' && !classroomTeacher ? (
             <ErrorBoundary fallback={<SectionErrorFallback label="Der Klassenraum" />}>
-              <StudentJoinEntry embedded onNavigateToKonto={() => handleTabChange('profil')} />
+              <StudentJoinEntry embedded gesamtausgabe={persistentKontoProps.gesamtausgabe} onNavigateToKonto={() => handleTabChange('profil')} />
             </ErrorBoundary>
           ) : null}
         </Suspense>

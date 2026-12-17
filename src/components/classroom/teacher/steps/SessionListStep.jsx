@@ -9,7 +9,7 @@
 // Liste, dass aelter geschnitten ist.
 
 import { useState } from 'react'
-import { useTeacherClassroom, STEPS } from '../TeacherClassroomContext'
+import { useTeacherClassroom, statusToStep } from '../TeacherClassroomContext'
 import { useSessionsList } from '../hooks/useSessionsList'
 import { useQuickStartSession } from '../hooks/useQuickStartSession'
 import { deleteSession, duplicateSession } from '../hooks/useTeacherSession'
@@ -33,12 +33,6 @@ function formatDate(ts) {
       minute: '2-digit',
     }).format(new Date(ts))
   } catch { return '' }
-}
-
-function statusToStep(status) {
-  if (status === 'lobby') return STEPS.LOBBY
-  if (status === 'running') return STEPS.LIVE
-  return STEPS.END
 }
 
 export default function SessionListStep() {

@@ -1,4 +1,6 @@
-// Arbeitsblätter, Lösungen, Entwürfe und Folien zum Herunterladen (#kurs/material).
+// Arbeitsblätter, Lösungen, Entwürfe und Folien zum Herunterladen: im Kurs-Tab
+// (#kurs/material) und im Klassenraum (classroom/einstieg/Arbeitsblaetter.jsx).
+//
 //
 // Das Material gehört zu den archivierten Stationen s1 bis s5 und bleibt im Angebot,
 // bis es Blätter zu den neuen Stationen gibt. Es ist Teil der Gesamtausgabe
@@ -8,6 +10,7 @@ import { Capacitor } from '@capacitor/core'
 import { API } from '../../config'
 import { apiGet } from '../../api/client'
 import { useUnterseite } from '../../hooks/useUnterseite'
+import '../../styles/course.css'
 import { downloadAuthenticatedPdf } from '../../utils/downloadPdf'
 import NiveauSwitcher from './NiveauSwitcher'
 import { NIVEAU_LABELS } from './useGlobalNiveau'
@@ -21,8 +24,8 @@ const THEMEN = [
   { id: 's5', nr: '⑤', titel: 'Korpusbelege', ziel: 'Eine Vermutung über Sprache am Korpus prüfen und dazu Stellung nehmen.' },
 ]
 
-export default function Material({ niveau, onNiveau, gesamtausgabe, onBack, onNavigateToKonto }) {
-  useUnterseite(onBack)
+export default function Material({ niveau, onNiveau, gesamtausgabe, onBack, onNavigateToKonto, backLabel = 'Zurück zum Lernpfad', aktiv = true }) {
+  useUnterseite(onBack, aktiv)
   const [auf, setAuf] = useState(null)
   const titel = useRef(null)
   useEffect(() => { titel.current?.focus({ preventScroll: true }) }, [])
@@ -32,7 +35,7 @@ export default function Material({ niveau, onNiveau, gesamtausgabe, onBack, onNa
       <div className="test-wrapper">
         <div className="course-detail">
           <header className="course-topbar">
-            <button type="button" className="back-btn" onClick={onBack} aria-label="Zurück zum Lernpfad">
+            <button type="button" className="back-btn" onClick={onBack} aria-label={backLabel}>
               <svg width="10" height="16" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="M8.5 1L1.5 8L8.5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
             <h2 className="course-topbar-title" ref={titel} tabIndex={-1}>Arbeitsblätter</h2>
