@@ -74,7 +74,8 @@ function BeziehungsFeld({ relation, slug, lemma, basisPos }) {
  */
 export default function ProfilReiter({ slug, lemma, basisPos, profil, breit }) {
   const relationen = profil.relationen
-  const [auswahl, setAuswahl] = useState(0)
+  // Schmal startet die Liste geschlossen: erst der Überblick über alle Balken.
+  const [auswahl, setAuswahl] = useState(null)
   const max = Math.max(...relationen.map((r) => r.anteil), 1)
   // Breit bleibt immer eine Beziehung gewählt, sonst stünde die rechte Spalte leer.
   const aktiv = auswahl == null && breit ? 0 : auswahl
