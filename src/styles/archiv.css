@@ -51,6 +51,21 @@
 .av-index-def { font-family: var(--font-sans); font-size: 0.82rem; color: var(--muted); text-align: right; line-height: 1.45; flex: 1 1 40%; }
 .av-ipa { font-family: var(--font-ipa); font-style: italic; color: var(--muted); font-size: 0.78rem; margin-left: 8px; }
 
+/* Auf diesem Gerät gespielt (Kollokationen): kleiner Punkt in Dunkelgold,
+   der Farbe für „gespielte Zustände“ (DESIGN.md). */
+.av-gespielt-punkt {
+  display: inline-block;
+  width: 6px; height: 6px; border-radius: 50%;
+  margin-left: 7px; vertical-align: 0.2em;
+  background: var(--accent-dk);
+}
+/* Text in --muted wie .ae-meta: Dunkelgold erreicht als Schrift auf Pergament nur 3,8 : 1 */
+.ae-gespielt {
+  margin: 4px 0 0;
+  font-family: var(--font-sans); font-size: 0.76rem; line-height: 1.5; color: var(--muted);
+}
+.ae-gespielt .av-gespielt-punkt { margin: 0 7px 0 0; vertical-align: 0.1em; }
+
 /* ── Detail ────────────────────────────────────────────────── */
 /* Detail-Kopfleiste mit Zurück-Pfeil – wie StationDetail: zentrierte Badge,
    Zurück-Pfeil links absolut. position:relative macht die Bar zum Bezugsrahmen

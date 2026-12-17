@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import WiktionaryHinweis from '../WiktionaryHinweis'
 import ProfilReiter from './ProfilReiter'
 import KarteReiter from './KarteReiter'
 import WandelReiter from './WandelReiter'
 import BelegeReiter from './BelegeReiter'
 import { useBreit } from './eintragHelfer'
+import { leseGespielteWoerter, gespieltText } from '../../utils/gespielteWoerter'
 
 // Chevron wie in StationDetail (globale .back-btn).
 const CHEVRON = (
@@ -31,6 +32,8 @@ const basisWortart = (wortart) => String(wortart || '').split(/[,\s/]/)[0]
 
 function Eintrag({ slug, data, onPlayToday, scrollRef }) {
   const breit = useBreit()
+  // Auf diesem Gerät gespielt? Bestes Ergebnis mit Datum (utils/gespielteWoerter.js)
+  const gespielt = useMemo(() => leseGespielteWoerter().get(data.lemma) ?? null, [data.lemma])
   const detail = data.detail || {}
   const profil = detail.profil?.relationen?.length ? detail.profil : null
   const register = detail.register || []
@@ -103,6 +106,12 @@ function Eintrag({ slug, data, onPlayToday, scrollRef }) {
           <p className="ae-meta">
             Im Signifikation-Archiv{data.dates.length > 1 ? ' u. a.' : ''} am {letztesDatum}
             {data.thema?.text ? <> · Thema des Tages: {data.thema.text}</> : null}
+          </p>
+        ) : null}
+        {gespielt ? (
+          <p className="ae-gespielt">
+            <span className="av-gespielt-punkt" aria-hidden="true" />
+            {gespieltText(gespielt)}
           </p>
         ) : null}
       </header>

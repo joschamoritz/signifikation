@@ -4,6 +4,7 @@ import Colophon from './Colophon'
 import ArchivLetterRail from './archiv/ArchivLetterRail'
 import WortEintrag from './archiv/WortEintrag'
 import { useUnterseite } from '../hooks/useUnterseite'
+import { leseGespielteWoerter } from '../utils/gespielteWoerter'
 import { apiGet } from '../api/client'
 import { API } from '../config'
 import '../styles/archiv.css'
@@ -73,6 +74,10 @@ function ArchivTab({ onPlayToday }) {
   }, [woerter, query])
 
   const letters = useMemo(() => groups.map(([l]) => l), [groups])
+
+  // Auf diesem Gerät gespielte Wörter (nur Kollokationen, utils/gespielteWoerter.js).
+  // Neu gelesen, sobald man von einer Wortseite zurück zur Liste kommt.
+  const gespielt = useMemo(() => (selected === null ? leseGespielteWoerter() : null), [selected])
 
   if (selected) {
     return (
@@ -159,6 +164,9 @@ function ArchivTab({ onPlayToday }) {
                         <button type="button" className="av-index-item" onClick={() => openWort(w.slug)}>
                           <span className="av-index-word">
                             {w.lemma}
+                            {gespielt?.has(w.lemma) ? (
+                              <span className="av-gespielt-punkt" role="img" aria-label="gespielt" title="gespielt" />
+                            ) : null}
                             {w.ipa ? <span className="av-ipa"> [{w.ipa}]</span> : null}
                           </span>
                           {w.definition ? <span className="av-index-def">{w.definition}</span> : null}
