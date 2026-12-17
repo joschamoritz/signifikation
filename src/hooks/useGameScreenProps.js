@@ -104,5 +104,8 @@ export function useGameScreenProps({
     onViewSwZw: tabState.viewSwZw,
     onViewSwLf: tabState.viewSwLf,
     onSwBack: gameScreenActions.onBackToHome,
+    onGoToPhase: gameScreenActions.onGoToPhase,
+    onCustomLemmaOpen: gameScreenActions.onCustomLemmaOpen,
+    selectionOpenCustom: gameScreenActions.selectionOpenCustom,
   }
 }

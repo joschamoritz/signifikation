@@ -3,6 +3,8 @@ import { getRoundOptions, calculateMixedScore, shuffle, getMedal } from '../util
 import { useBelege } from '../hooks/useBelege'
 import { lsGet, lsSet } from '../utils/storage'
 import BelegePanel from './BelegePanel'
+import WeiterLeiste from './WeiterLeiste'
+import { weiterAktionen } from '../utils/weiterAktionen'
 import Sheet from './ui/Sheet'
 import { kennzahlText, hatBelege, RANG_LEGENDE } from '../utils/kennzahlen'
 import '../styles/quiz.css'
@@ -27,7 +29,8 @@ export default function Quiz({
   initialSelected = null,   // Classroom: Auswahl aus dem Entwurf
   serverDatum = null,       // Tages-Seed fuer das Score-Label (Server-Tag statt Client-Uhr)
   savedResult = null,       // Bereits gespielte Runde ansehen: { selected } → Quiz startet ausgewertet
-  onRestart,                // "Zur Startseite" (nur nach Auswertung sichtbar)
+  onRestart,                // "Start" in der Weiter-Leiste (nur nach Auswertung sichtbar)
+  weiter = null,            // { lemma, onLemma, mode: { label, onPlay }, onCustom } – nächster Schritt nach der Auswertung
 }) {
   // Klassenraum: dieselbe Quiz-Optik, aber ohne Joker/Belege/Sofort-Feedback
   // (server-autoritativ; Joker/Feedback braeuchten die Loesung `rang`). Eine
@@ -43,6 +46,13 @@ export default function Quiz({
   const [showBelegHint, setShowBelegHint] = useState(() => !lsGet(BELEG_HINT_KEY))
 
   const kollokatoren = useMemo(() => lemma.runden?.kollokatoren ?? [], [lemma])
+
+  // Jedes Wort beginnt oben – auch wenn es über „Nächstes Wort“ aus der
+  // Weiter-Leiste kommt (gleiche Phase, neuer key → neuer Mount).
+  useEffect(() => {
+    if (!isClassroom) window.scrollTo(0, 0)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const { openBeleg, belegeCache, belegeLoading, loadBelege, closeBelege } = useBelege(lemma.lemma, '')
   const wrapRef = useRef(null)
@@ -177,7 +187,7 @@ export default function Quiz({
   }
 
   return (
-    <div className="screen quiz-screen" onClick={resetJokerTimer}>
+    <div className={`screen quiz-screen${submitted && !isClassroom && onRestart ? ' quiz-screen--weiter' : ''}`} onClick={resetJokerTimer}>
       {onBack && !isClassroom && (
         <button className="back-btn" type="button" onClick={onBack} aria-label="Zurück zur Wortauswahl"><svg width="10" height="16" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="M8.5 1L1.5 8L8.5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg></button>
       )}
@@ -358,12 +368,8 @@ export default function Quiz({
         </div>
       )}
 
-      {submitted && !isClassroom && (
-        <div className="results-actions">
-          <button className="btn-primary" type="button" onClick={onRestart}>
-            Zur Startseite<span className="test-cta-arrow" aria-hidden="true"> →</span>
-          </button>
-        </div>
+      {submitted && !isClassroom && onRestart && (
+        <WeiterLeiste onHome={onRestart} actions={weiterAktionen(weiter, lemma)} />
       )}
 
       {!submitted && (

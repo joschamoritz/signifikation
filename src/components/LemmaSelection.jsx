@@ -7,7 +7,7 @@ import ExternalLink from './ExternalLink'
 import WiktionaryHinweis from './WiktionaryHinweis'
 
 
-export default function LemmaSelection({ lemmata, thema, themaKurz, themaQuelle, playedIds = [], onSelect, onViewResult, onBack, spezialLemma = null, customLemma = null, onCustomPlay, onShowPremium }) {
+export default function LemmaSelection({ lemmata, thema, themaKurz, themaQuelle, playedIds = [], onSelect, onViewResult, onBack, spezialLemma = null, customLemma = null, onCustomPlay, onShowPremium, openCustom = false }) {
   const [closedNotiz, setClosedNotiz] = useState(() => new Set(lemmata.map(l => l.id)))
   // Lemmata mit gespeicherter IPA direkt ins Map laden; Rest per API nachholen
   const [ipaMap, setIpaMap] = useState(() => {
@@ -188,7 +188,7 @@ export default function LemmaSelection({ lemmata, thema, themaKurz, themaQuelle,
         )}
 
         {/* ── Eigenes Lemma (Premium) ─── */}
-        <EigenesLemma mode="kollokationen" customLemma={customLemma} onPlay={onCustomPlay} onShowPremium={onShowPremium} />
+        <EigenesLemma mode="kollokationen" customLemma={customLemma} onPlay={onCustomPlay} onShowPremium={onShowPremium} initialOpen={openCustom} />
 
         <WiktionaryHinweis />
       </div>

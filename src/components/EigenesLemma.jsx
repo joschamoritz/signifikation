@@ -24,7 +24,7 @@ import { logError } from '../utils/logError'
 const DEBOUNCE_MS = 400
 const MIN_LEN = 2
 
-export default function EigenesLemma({ mode = 'kollokationen', customLemma = null, onPlay, onShowPremium }) {
+export default function EigenesLemma({ mode = 'kollokationen', customLemma = null, onPlay, onShowPremium, initialOpen = false }) {
   const isPair = mode === 'wortzwilling'
 
   const unlimited     = customLemma?.unlimited === true
@@ -33,7 +33,15 @@ export default function EigenesLemma({ mode = 'kollokationen', customLemma = nul
   const loading       = customLemma == null
   const canUse        = unlimited || remaining > 0
 
-  const [open, setOpen]       = useState(false)
+  const [open, setOpen]       = useState(initialOpen)
+  // Kommt man über „Eigenes Wort“ aus der Weiter-Leiste, steht das Feld
+  // aufgeklappt im Blick statt unter den Tageswörtern.
+  const rootRef = useRef(null)
+  useEffect(() => {
+    if (!initialOpen) return
+    const frame = requestAnimationFrame(() => rootRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }))
+    return () => cancelAnimationFrame(frame)
+  }, [initialOpen])
   const [query, setQuery]     = useState('')
   const [qa, setQa]           = useState('')
   const [qb, setQb]           = useState('')
@@ -124,7 +132,7 @@ export default function EigenesLemma({ mode = 'kollokationen', customLemma = nul
   // ── Eingeklappt: ruhige Zeile im Nummern-Raster ─────────────────
   if (!open) {
     return (
-      <div className="lemma-card-wrap">
+      <div className="lemma-card-wrap" ref={rootRef}>
         <button type="button" className="eigenes-lemma-toggle" onClick={() => setOpen(true)} aria-expanded="false">
           <span className="eigenes-lemma-marker" aria-hidden="true">＋</span>
           <span className="eigenes-lemma-toggle__label">{label}</span>
@@ -135,7 +143,7 @@ export default function EigenesLemma({ mode = 'kollokationen', customLemma = nul
   }
 
   const Shell = ({ children }) => (
-    <div className="lemma-card-wrap">
+    <div className="lemma-card-wrap" ref={rootRef}>
       <div className="lemma-card lemma-card--eigenes">
         <button
           type="button"
@@ -184,7 +192,7 @@ export default function EigenesLemma({ mode = 'kollokationen', customLemma = nul
   }
 
   return (
-    <div className="lemma-card-wrap">
+    <div className="lemma-card-wrap" ref={rootRef}>
       <form className="lemma-card lemma-card--eigenes" onSubmit={(e) => { e.preventDefault(); play() }}>
         <button
           type="button"

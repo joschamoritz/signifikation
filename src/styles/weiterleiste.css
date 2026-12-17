@@ -1,0 +1,156 @@
+/* ── Weiter-Leiste (Ende einer Kollokationen-Runde) ──────────────
+   Gleiche schwebende Glas-Pille wie die Tab-Leiste (tabbar.css), damit das
+   Ende einer Runde dieselbe Bedienlogik hat wie die Startseite. Bewusste
+   DESIGN-Abweichung wie dort: volle Pille + dezenter Schatten.
+   Maße aus den Tab-Leisten-Tokens (--tabbar-*), Abstände am Seitenende über
+   .quiz-screen--weiter (quiz.css). */
+.weiter-leiste {
+  position: fixed;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--tabbar-gap));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100% - 2 * var(--tabbar-side)), 460px);
+  height: var(--tabbar-h);
+  display: flex;
+  align-items: stretch;
+  padding: 0 6px 0 4px;
+  background-color: rgba(255, 255, 255, 0.62);
+  background-image: linear-gradient(to bottom,
+                      rgba(255, 255, 255, 0.34) 0%,
+                      rgba(255, 255, 255, 0.06) 42%,
+                      rgba(255, 255, 255, 0) 64%,
+                      rgba(255, 255, 255, 0.10) 100%);
+  backdrop-filter: blur(26px) saturate(1.5);
+  -webkit-backdrop-filter: blur(26px) saturate(1.5);
+  border: 0.5px solid rgba(120, 95, 65, 0.16);
+  border-radius: calc(var(--tabbar-h) / 2);
+  box-shadow: 0 8px 24px -10px rgba(60, 40, 30, 0.22),
+              0 2px 6px -4px rgba(60, 40, 30, 0.14),
+              inset 0 0.5px 0 rgba(255, 255, 255, 0.55);
+  /* unter dem Belege-Sheet (z-index 200), über dem Inhalt */
+  z-index: 150;
+  animation: weiterLeisteIn 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
+  --weiter-accent: var(--primary);
+  --weiter-ink: rgba(52, 42, 32, 0.78);
+  --weiter-muted: var(--muted);
+  --weiter-rule: rgba(120, 95, 65, 0.18);
+}
+
+/* Dunkel: --primary erreicht auf dem dunklen Glas nur ~2,7:1. Wie bei der
+   nativen Tab-Leiste (DESIGN.md §6, 2026-12-16) trägt die Aktion dort das
+   aufgehellte Rot #f08a82 statt einer hellen Trägerfläche. */
+[data-theme="dark"] .weiter-leiste {
+  background-color: rgba(36, 30, 24, 0.72);
+  background-image: linear-gradient(to bottom,
+                      rgba(255, 255, 255, 0.09) 0%,
+                      rgba(255, 255, 255, 0.02) 42%,
+                      rgba(255, 255, 255, 0) 64%,
+                      rgba(255, 255, 255, 0.04) 100%);
+  border-color: rgba(255, 255, 255, 0.10);
+  box-shadow: 0 8px 26px -10px rgba(0, 0, 0, 0.55),
+              0 2px 6px -4px rgba(0, 0, 0, 0.4),
+              inset 0 0.5px 0 rgba(255, 255, 255, 0.12);
+  --weiter-accent: #f08a82;
+  --weiter-ink: rgba(240, 235, 228, 0.86);
+  --weiter-rule: rgba(255, 255, 255, 0.12);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .weiter-leiste { background-color: rgba(255, 255, 255, 0.94); }
+  [data-theme="dark"] .weiter-leiste { background-color: rgba(36, 30, 24, 0.96); }
+}
+
+@keyframes weiterLeisteIn {
+  from { opacity: 0; transform: translate(-50%, 14px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.weiter-leiste button {
+  background: none;
+  border: none;
+  padding: 0;
+  min-height: 44px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.weiter-leiste button:active { opacity: 0.65; }
+.weiter-leiste button:focus-visible {
+  outline: 2px solid var(--weiter-accent);
+  outline-offset: -4px;
+  border-radius: 14px;
+}
+
+/* Start – wie ein Tab-Leisten-Knopf: Symbol über kleinem Label */
+.weiter-leiste-home {
+  flex: 0 0 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  color: var(--weiter-ink);
+}
+.weiter-leiste-home-label {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Weiter-Aktionen: Haarlinie davor, Overline + Serif-Label */
+.weiter-leiste-action {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+  padding: 0 8px 0 12px !important;
+  position: relative;
+  text-align: left;
+  color: var(--weiter-ink);
+}
+.weiter-leiste-action::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 1px;
+  background: var(--weiter-rule);
+}
+.weiter-leiste-overline {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--weiter-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.weiter-leiste-label {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+/* Die Hauptaktion bekommt mehr Breite: Modusnamen wie „Wort-Zwilling →“
+   sollen auch auf 375 px nicht abgeschnitten werden. */
+.weiter-leiste-action--primary { color: var(--weiter-accent); flex-grow: 1.35; }
+.weiter-leiste-arrow { display: inline-block; margin-left: 0.3em; transition: transform 0.15s; }
+@media (hover: hover) {
+  .weiter-leiste-action--primary:hover .weiter-leiste-arrow { transform: translateX(3px); }
+  .weiter-leiste-home:hover { color: var(--text); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weiter-leiste { animation: none; }
+  .weiter-leiste-arrow { transition: none; }
+}

@@ -493,3 +493,7 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+
+/* Platz unter der Auswertung für die schwebende Weiter-Leiste
+   (WeiterLeiste.jsx), damit Medaille und Legende nicht darunter verschwinden. */
+.quiz-screen--weiter { padding-bottom: calc(var(--tabbar-reserve) + 20px); }

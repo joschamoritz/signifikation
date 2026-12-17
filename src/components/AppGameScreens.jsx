@@ -4,6 +4,7 @@ import WortZwillingSelection from './WortZwillingSelection'
 import ZeitenwendeSelection from './ZeitenwendeSelection'
 import LueckenfuellerSelection from './LueckenfuellerSelection'
 import { useEdgeSwipeBack } from '../hooks/useEdgeSwipeBack'
+import { naechstesLemma, naechsterModus } from '../utils/weiterAktionen'
 // Quiz ist groß und wird erst nach Lemma-Wahl gebraucht.
 // BelegePanel mit logDice-Sortierung wird automatisch mit-lazy-geladen.
 const Quiz = lazy(() => import('./Quiz'))
@@ -84,6 +85,10 @@ export default function AppGameScreens({
   onViewSwZw,
   onViewSwLf,
   onSwBack,
+  // Weiter-Leiste
+  onGoToPhase,
+  onCustomLemmaOpen,
+  selectionOpenCustom = false,
 }) {
   const swipeBackHandler = useMemo(() => {
     switch (phase) {
@@ -118,6 +123,33 @@ export default function AppGameScreens({
 
   useEdgeSwipeBack(swipeBackHandler, { enabled: Boolean(swipeBackHandler) })
 
+  // Weiter-Leiste am Ende einer Kollokationen-Runde: nächstes offenes Wort,
+  // sonst eigenes Wort + nächster offener Spielmodus (Reihenfolge wie Startseite).
+  const weiter = useMemo(() => {
+    if (phase !== 'quiz' || !selectedLemma) return null
+    const lemma = naechstesLemma({
+      lemmata: lemmata ?? [],
+      spezialLemma: spezialwoche?.lemma ?? null,
+      playedIds,
+      currentId: selectedLemma.id,
+    })
+    const mode = naechsterModus([
+      { label: 'Wort-Zwilling', phase: 'wortzwilling-selection', available: !!wortzwilling, played: !!wzPlayed },
+      { label: 'Zeitenwende', phase: 'zeitenwende-selection', available: !!zeitenwende, played: !!zwPlayed },
+      { label: 'Lückenfüller', phase: 'lueckenfueller-selection', available: !!lueckenfuellerLemma?.lueckenfueller, played: !!lfPlayed },
+    ])
+    return {
+      lemma,
+      onLemma: handleLemmaSelect,
+      mode: mode && onGoToPhase ? { label: mode.label, onPlay: () => onGoToPhase(mode.phase) } : null,
+      onCustom: onCustomLemmaOpen,
+    }
+  }, [
+    phase, selectedLemma, lemmata, spezialwoche, playedIds, handleLemmaSelect,
+    wortzwilling, wzPlayed, zeitenwende, zwPlayed, lueckenfuellerLemma, lfPlayed,
+    onGoToPhase, onCustomLemmaOpen,
+  ])
+
   return (
     <>
       {phase === 'selection' && lemmata && (
@@ -135,6 +167,7 @@ export default function AppGameScreens({
           customLemma={customLemmaQuota}
           onCustomPlay={onCustomPlay}
           onShowPremium={onShowPremium}
+          openCustom={selectionOpenCustom}
         />
       )}
       {phase === 'wortzwilling-selection' && wortzwilling && (
@@ -178,7 +211,11 @@ export default function AppGameScreens({
       {phase === 'quiz' && selectedLemma && (
         <Suspense fallback={<ScreenFallback />}>
           <Quiz
+            // key: „Nächstes Wort“ bleibt in derselben Phase – ohne neuen
+            // Mount trüge das Quiz Auswahl und Auswertung ins nächste Wort.
+            key={selectedLemma.id ?? selectedLemma.lemma}
             lemma={selectedLemma}
+            weiter={weiter}
             currentRound={0}
             onRoundComplete={handleRoundComplete}
             onBack={onBackToSelection}

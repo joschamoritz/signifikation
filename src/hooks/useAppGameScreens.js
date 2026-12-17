@@ -11,13 +11,18 @@ export function useAppGameScreens({
 }) {
   const [lfProgress, setLfProgress] = useState(null)
   const [zwProgress, setZwProgress] = useState(null)
+  // „Eigenes Wort“ aus der Weiter-Leiste: Wortauswahl mit aufgeklapptem
+  // Eigenes-Lemma-Feld öffnen. Jeder andere Weg in die Auswahl setzt es zurück.
+  const [selectionOpenCustom, setSelectionOpenCustom] = useState(false)
 
   const actions = useMemo(() => ({
-    onLemmaSelect: (lemma) => startVT(() => handleLemmaSelect(lemma)),
+    onLemmaSelect: (lemma) => startVT(() => { setSelectionOpenCustom(false); handleLemmaSelect(lemma) }),
     onViewResult: (lemmaId) => startVT(() => handleViewResult(lemmaId)),
-    onBackToHome: () => startVT(() => backToHome()),
-    onBackToSelection: () => startVT(() => backToSelection()),
-    onRestart: () => startVT(() => handleRestart()),
+    onBackToHome: () => startVT(() => { setSelectionOpenCustom(false); backToHome() }),
+    onBackToSelection: () => startVT(() => { setSelectionOpenCustom(false); backToSelection() }),
+    onRestart: () => startVT(() => { setSelectionOpenCustom(false); handleRestart() }),
+    onCustomLemmaOpen: () => startVT(() => { setSelectionOpenCustom(true); backToSelection() }),
+    onGoToPhase: (phase) => startVT(() => { setSelectionOpenCustom(false); setPhase(phase) }),
     onWortzwillingBack: () => startVT(() => setPhase('home')),
     onZeitenwendeBack: (progress) => startVT(() => { setZwProgress(progress ?? null); backToHome() }),
     onWortzwillingSelectionBack: () => startVT(() => setPhase('home')),
@@ -34,5 +39,5 @@ export function useAppGameScreens({
     startVT,
   ])
 
-  return { ...actions, lfProgress, zwProgress }
+  return { ...actions, lfProgress, zwProgress, selectionOpenCustom }
 }
