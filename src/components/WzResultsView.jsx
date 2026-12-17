@@ -4,6 +4,8 @@ import { getMedal } from '../utils/gameLogic'
 import { lsGet, lsParse } from '../utils/storage'
 import BelegePanel from './BelegePanel'
 import Sheet from './ui/Sheet'
+import WeiterLeiste from './WeiterLeiste'
+import { weiterAktionen } from '../utils/weiterAktionen'
 
 export function computeScore(zoneA, zoneB, zuordnungMap) {
   return [...zoneA, ...zoneB].filter(w =>
@@ -13,7 +15,7 @@ export function computeScore(zoneA, zoneB, zuordnungMap) {
 }
 
 /** Ergebnisansicht (nach Spielen oder beim Revisit) */
-export default function WzResultsView({ data, zoneA, zoneB, onBack, ipaA, ipaB }) {
+export default function WzResultsView({ data, zoneA, zoneB, onBack, onHome, weiter = null, ipaA, ipaB }) {
   const zuordnungMap = Object.fromEntries(data.kollokatoren.map(k => [k.wort, k.zuordnung]))
   const score  = computeScore(zoneA, zoneB, zuordnungMap)
   const medal  = getMedal(score, 10)
@@ -128,12 +130,8 @@ export default function WzResultsView({ data, zoneA, zoneB, onBack, ipaA, ipaB }
         )}
       </div>
 
-      {/* Sticky Footer */}
-      <div className="wz-result-footer">
-        <button className="btn-primary btn-full" onClick={onBack}>
-          Zur Startseite
-        </button>
-      </div>
+      {/* Weiter-Leiste: schwebt wie die Tab-Leiste über dem Inhalt */}
+      <WeiterLeiste onHome={onHome ?? onBack} actions={weiterAktionen(weiter)} />
 
       {/* Belege als Bottom-Sheet */}
       <Sheet

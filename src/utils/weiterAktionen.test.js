@@ -30,44 +30,55 @@ describe('naechstesLemma', () => {
 })
 
 describe('naechsterModus', () => {
-  it('nimmt den ersten verfügbaren, ungespielten Modus', () => {
-    const m = naechsterModus([
-      { label: 'Wort-Zwilling', available: true, played: true },
-      { label: 'Zeitenwende', available: false, played: false },
-      { label: 'Lückenfüller', available: true, played: false },
-    ])
-    expect(m.label).toBe('Lückenfüller')
+  const modi = [
+    { key: 'kollokationen', available: true, played: false },
+    { key: 'wortzwilling', available: true, played: true },
+    { key: 'zeitenwende', available: false, played: false },
+    { key: 'lueckenfueller', available: true, played: false },
+  ]
+
+  it('nimmt den ersten offenen Modus nach dem aktuellen', () => {
+    expect(naechsterModus(modi, 'kollokationen').key).toBe('lueckenfueller')
   })
 
-  it('liefert null, wenn alles gespielt ist', () => {
-    expect(naechsterModus([{ available: true, played: true }])).toBeNull()
+  it('läuft nach ④ zyklisch zu ① weiter', () => {
+    expect(naechsterModus(modi, 'wortzwilling').key).toBe('lueckenfueller')
+    expect(naechsterModus(modi.map((m) => m.key === 'lueckenfueller' ? { ...m, played: true } : m), 'wortzwilling').key).toBe('kollokationen')
+  })
+
+  it('bietet nie den aktuellen Modus an und liefert null, wenn alles gespielt ist', () => {
+    expect(naechsterModus([{ key: 'wortzwilling', available: true, played: false }], 'wortzwilling')).toBeNull()
+    expect(naechsterModus([{ key: 'x', available: true, played: true }])).toBeNull()
   })
 })
 
 describe('weiterAktionen', () => {
   it('ohne Angaben nur der Start-Knopf (keine Aktionen)', () => {
-    expect(weiterAktionen(null, L('a'))).toEqual([])
+    expect(weiterAktionen(null)).toEqual([])
   })
 
-  it('offenes Wort → eine Hauptaktion „Nächstes Wort“', () => {
-    const onLemma = vi.fn()
-    const next = L('b', 'Hafen')
-    const [a, ...rest] = weiterAktionen({ lemma: next, onLemma, onCustom: vi.fn(), mode: { label: 'Zeitenwende', onPlay: vi.fn() } }, L('a'))
+  it('offenes Element → eine Hauptaktion', () => {
+    const onPlay = vi.fn()
+    const [a, ...rest] = weiterAktionen({
+      next: { overline: 'Nächstes Wort', label: 'Hafen', onPlay },
+      onCustom: vi.fn(),
+      mode: { label: 'Zeitenwende', onPlay: vi.fn() },
+    })
     expect(rest).toEqual([])
     expect(a).toMatchObject({ overline: 'Nächstes Wort', label: 'Hafen', primary: true })
     a.onClick()
-    expect(onLemma).toHaveBeenCalledWith(next)
+    expect(onPlay).toHaveBeenCalled()
   })
 
-  it('alle Wörter gespielt → eigenes Wort + nächster Modus als Hauptaktion', () => {
-    const aktionen = weiterAktionen({ lemma: null, onCustom: vi.fn(), mode: { label: 'Wort-Zwilling', onPlay: vi.fn() } }, L('a'))
+  it('alles gespielt → eigenes Wort + nächster Modus als Hauptaktion', () => {
+    const aktionen = weiterAktionen({ next: null, onCustom: vi.fn(), mode: { label: 'Wort-Zwilling', onPlay: vi.fn() } })
     expect(aktionen.map((a) => [a.label, a.primary])).toEqual([['Eigenes Wort', false], ['Wort-Zwilling', true]])
     expect(aktionen[0].overline).toBe('Alle gespielt')
   })
 
-  it('auch alle Modi gespielt → eigenes Wort wird Hauptaktion', () => {
-    const aktionen = weiterAktionen({ lemma: null, onCustom: vi.fn(), mode: null }, { ...L('x'), isCustom: true })
+  it('Wort-Zwilling: eigenes Paar, nach eigenem Spiel „Noch eins?“ als Hauptaktion', () => {
+    const aktionen = weiterAktionen({ next: null, onCustom: vi.fn(), mode: null, customLabel: 'Eigenes Paar', isCustom: true })
     expect(aktionen).toHaveLength(1)
-    expect(aktionen[0]).toMatchObject({ label: 'Eigenes Wort', primary: true, overline: 'Noch eins?' })
+    expect(aktionen[0]).toMatchObject({ label: 'Eigenes Paar', primary: true, overline: 'Noch eins?' })
   })
 })

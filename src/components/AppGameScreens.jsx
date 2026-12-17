@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo } from 'react'
+import { lazy, Suspense, useCallback, useMemo } from 'react'
 import LemmaSelection from './LemmaSelection'
 import WortZwillingSelection from './WortZwillingSelection'
 import ZeitenwendeSelection from './ZeitenwendeSelection'
@@ -123,8 +123,20 @@ export default function AppGameScreens({
 
   useEdgeSwipeBack(swipeBackHandler, { enabled: Boolean(swipeBackHandler) })
 
-  // Weiter-Leiste am Ende einer Kollokationen-Runde: nächstes offenes Wort,
-  // sonst eigenes Wort + nächster offener Spielmodus (Reihenfolge wie Startseite).
+  // ── Weiter-Leiste am Ende einer Runde (Kollokationen, Wort-Zwilling) ──
+  // Nächstes offenes Wort/Paar im selben Modus, sonst eigenes Wort/Paar +
+  // nächster offener Spielmodus (Startseiten-Reihenfolge, zyklisch).
+  const naechsterModusFuer = useCallback((currentKey) => {
+    const kollAllePlayed = (lemmata?.length ?? 0) > 0 && lemmata.every((l) => playedIds.includes(l.id))
+    const mode = naechsterModus([
+      { key: 'kollokationen', label: 'Kollokationen', phase: 'selection', available: (lemmata?.length ?? 0) > 0, played: kollAllePlayed },
+      { key: 'wortzwilling', label: 'Wort-Zwilling', phase: 'wortzwilling-selection', available: !!wortzwilling, played: !!wzPlayed },
+      { key: 'zeitenwende', label: 'Zeitenwende', phase: 'zeitenwende-selection', available: !!zeitenwende, played: !!zwPlayed },
+      { key: 'lueckenfueller', label: 'Lückenfüller', phase: 'lueckenfueller-selection', available: !!lueckenfuellerLemma?.lueckenfueller, played: !!lfPlayed },
+    ], currentKey)
+    return mode && onGoToPhase ? { label: mode.label, onPlay: () => onGoToPhase(mode.phase) } : null
+  }, [lemmata, playedIds, wortzwilling, wzPlayed, zeitenwende, zwPlayed, lueckenfuellerLemma, lfPlayed, onGoToPhase])
+
   const weiter = useMemo(() => {
     if (phase !== 'quiz' || !selectedLemma) return null
     const lemma = naechstesLemma({
@@ -133,22 +145,39 @@ export default function AppGameScreens({
       playedIds,
       currentId: selectedLemma.id,
     })
-    const mode = naechsterModus([
-      { label: 'Wort-Zwilling', phase: 'wortzwilling-selection', available: !!wortzwilling, played: !!wzPlayed },
-      { label: 'Zeitenwende', phase: 'zeitenwende-selection', available: !!zeitenwende, played: !!zwPlayed },
-      { label: 'Lückenfüller', phase: 'lueckenfueller-selection', available: !!lueckenfuellerLemma?.lueckenfueller, played: !!lfPlayed },
-    ])
     return {
-      lemma,
-      onLemma: handleLemmaSelect,
-      mode: mode && onGoToPhase ? { label: mode.label, onPlay: () => onGoToPhase(mode.phase) } : null,
-      onCustom: onCustomLemmaOpen,
+      next: lemma ? { overline: 'Nächstes Wort', label: lemma.lemma, onPlay: () => handleLemmaSelect(lemma) } : null,
+      mode: naechsterModusFuer('kollokationen'),
+      onCustom: onCustomLemmaOpen ? () => onCustomLemmaOpen('selection') : null,
+      customLabel: 'Eigenes Wort',
+      isCustom: !!selectedLemma.isCustom,
     }
-  }, [
-    phase, selectedLemma, lemmata, spezialwoche, playedIds, handleLemmaSelect,
-    wortzwilling, wzPlayed, zeitenwende, zwPlayed, lueckenfuellerLemma, lfPlayed,
-    onGoToPhase, onCustomLemmaOpen,
-  ])
+  }, [phase, selectedLemma, lemmata, spezialwoche, playedIds, handleLemmaSelect, naechsterModusFuer, onCustomLemmaOpen])
+
+  // Wort-Zwilling: das andere Paar des Tages (Tagespaar ↔ Wort der Woche),
+  // solange es offen ist; danach eigenes Paar + nächster Modus.
+  const weiterWz = useMemo(() => {
+    const quelle = phase === 'wortzwilling' ? 'tag'
+      : phase === 'sw-wz' ? 'woche'
+      : phase === 'custom-play' && customGame?.mode === 'wortzwilling' ? 'eigen'
+      : null
+    if (!quelle) return null
+    const paar = (d) => `${d.wortA} · ${d.wortB}`
+    const swWz = spezialwoche?.wortzwilling ?? null
+    let next = null
+    if (quelle !== 'tag' && wortzwilling && !wzPlayed) {
+      next = { overline: 'Nächstes Paar', label: paar(wortzwilling), onPlay: onWortzwillingPlay }
+    } else if (quelle !== 'woche' && swWz && !swWzPlayed) {
+      next = { overline: 'Wort der Woche', label: paar(swWz), onPlay: onSwWzPlay }
+    }
+    return {
+      next,
+      mode: naechsterModusFuer('wortzwilling'),
+      onCustom: onCustomLemmaOpen ? () => onCustomLemmaOpen('wortzwilling-selection') : null,
+      customLabel: 'Eigenes Paar',
+      isCustom: quelle === 'eigen',
+    }
+  }, [phase, customGame, spezialwoche, wortzwilling, wzPlayed, swWzPlayed, onWortzwillingPlay, onSwWzPlay, naechsterModusFuer, onCustomLemmaOpen])
 
   return (
     <>
@@ -187,6 +216,7 @@ export default function AppGameScreens({
           customLemma={customLemmaQuota}
           onCustomPlay={onCustomPlay}
           onShowPremium={onShowPremium}
+          openCustom={selectionOpenCustom}
         />
       )}
       {phase === 'zeitenwende-selection' && zeitenwende && (
@@ -232,6 +262,8 @@ export default function AppGameScreens({
             onBack={onWortzwillingBack}
             onFinish={handleWZFinish}
             savedResult={wzViewOnly ? wzPlayed : null}
+            weiter={weiterWz}
+            onHome={onBackToHome}
           />
         </Suspense>
       )}
@@ -297,6 +329,8 @@ export default function AppGameScreens({
             onBack={onExitCustomGame}
             onFinish={() => {}}
             savedResult={null}
+            weiter={weiterWz}
+            onHome={onBackToHome}
           />
         </Suspense>
       )}
@@ -321,6 +355,8 @@ export default function AppGameScreens({
             onBack={onSwBack}
             onFinish={handleSwWZFinish}
             savedResult={swWzViewOnly ? swWzPlayed : null}
+            weiter={weiterWz}
+            onHome={onBackToHome}
           />
         </Suspense>
       )}

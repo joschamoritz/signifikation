@@ -21,7 +21,8 @@ export function useAppGameScreens({
     onBackToHome: () => startVT(() => { setSelectionOpenCustom(false); backToHome() }),
     onBackToSelection: () => startVT(() => { setSelectionOpenCustom(false); backToSelection() }),
     onRestart: () => startVT(() => { setSelectionOpenCustom(false); handleRestart() }),
-    onCustomLemmaOpen: () => startVT(() => { setSelectionOpenCustom(true); backToSelection() }),
+    // target: Auswahl-Phase des Modus ('selection' = Kollokationen, 'wortzwilling-selection', …)
+    onCustomLemmaOpen: (target = 'selection') => startVT(() => { setSelectionOpenCustom(true); setPhase(target) }),
     onGoToPhase: (phase) => startVT(() => { setSelectionOpenCustom(false); setPhase(phase) }),
     onWortzwillingBack: () => startVT(() => setPhase('home')),
     onZeitenwendeBack: (progress) => startVT(() => { setZwProgress(progress ?? null); backToHome() }),

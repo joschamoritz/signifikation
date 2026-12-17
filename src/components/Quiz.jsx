@@ -30,7 +30,7 @@ export default function Quiz({
   serverDatum = null,       // Tages-Seed fuer das Score-Label (Server-Tag statt Client-Uhr)
   savedResult = null,       // Bereits gespielte Runde ansehen: { selected } → Quiz startet ausgewertet
   onRestart,                // "Start" in der Weiter-Leiste (nur nach Auswertung sichtbar)
-  weiter = null,            // { lemma, onLemma, mode: { label, onPlay }, onCustom } – nächster Schritt nach der Auswertung
+  weiter = null,            // Weiter-Leiste: { next, mode, onCustom, … } – siehe utils/weiterAktionen.js
 }) {
   // Klassenraum: dieselbe Quiz-Optik, aber ohne Joker/Belege/Sofort-Feedback
   // (server-autoritativ; Joker/Feedback braeuchten die Loesung `rang`). Eine
@@ -369,7 +369,7 @@ export default function Quiz({
       )}
 
       {submitted && !isClassroom && onRestart && (
-        <WeiterLeiste onHome={onRestart} actions={weiterAktionen(weiter, lemma)} />
+        <WeiterLeiste onHome={onRestart} actions={weiterAktionen(weiter)} />
       )}
 
       {!submitted && (

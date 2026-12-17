@@ -1,17 +1,23 @@
-// Aktionen der Weiter-Leiste am Ende einer Kollokationen-Runde.
-// Gibt es noch ein ungespieltes Wort, führt die Leiste direkt dorthin. Sind
-// alle Tageswörter gespielt, lockt sie zum eigenen Wort und – solange einer
-// offen ist – zum nächsten Spielmodus (dann die Hauptaktion).
+// Aktionen der Weiter-Leiste am Ende einer Runde (Kollokationen, Wort-Zwilling).
+// Gibt es im selben Modus noch etwas Ungespieltes, führt die Leiste direkt
+// dorthin. Sonst lockt sie zum eigenen Wort/Paar und – solange einer offen
+// ist – zum nächsten Spielmodus (dann die Hauptaktion).
 //
-// weiter: { lemma, onLemma, mode: { label, onPlay }, onCustom } | null
-export function weiterAktionen(weiter, lemma) {
+// weiter: {
+//   next:        { overline, label, onPlay } | null   – nächstes Wort/Paar
+//   mode:        { label, onPlay } | null             – nächster offener Spielmodus
+//   onCustom:    () => void                           – eigenes Wort/Paar
+//   customLabel: 'Eigenes Wort' | 'Eigenes Paar'
+//   isCustom:    true, wenn gerade ein eigenes Wort gespielt wurde
+// } | null
+export function weiterAktionen(weiter) {
   if (!weiter) return []
-  if (weiter.lemma && weiter.onLemma) {
+  if (weiter.next) {
     return [{
-      key: 'wort',
-      overline: 'Nächstes Wort',
-      label: weiter.lemma.lemma,
-      onClick: () => weiter.onLemma(weiter.lemma),
+      key: 'next',
+      overline: weiter.next.overline,
+      label: weiter.next.label,
+      onClick: weiter.next.onPlay,
       primary: true,
     }]
   }
@@ -19,8 +25,8 @@ export function weiterAktionen(weiter, lemma) {
   if (weiter.onCustom) {
     aktionen.push({
       key: 'eigenes',
-      overline: lemma?.isCustom ? 'Noch eins?' : 'Alle gespielt',
-      label: 'Eigenes Wort',
+      overline: weiter.isCustom ? 'Noch eins?' : 'Alle gespielt',
+      label: weiter.customLabel ?? 'Eigenes Wort',
       onClick: weiter.onCustom,
       primary: !weiter.mode,
     })
@@ -46,7 +52,11 @@ export function naechstesLemma({ lemmata = [], spezialLemma = null, playedIds = 
   return reihe.find(offen) ?? (offen(spezialLemma) ? spezialLemma : null)
 }
 
-// Erster noch offener Spielmodus in Startseiten-Reihenfolge ② → ③ → ④.
-export function naechsterModus(modi) {
-  return modi.find((m) => m.available && !m.played) ?? null
+// Erster noch offener Spielmodus nach dem aktuellen, in Startseiten-
+// Reihenfolge ① → ② → ③ → ④ und zyklisch weiter (nach ④ wieder ①).
+// modi: [{ key, available, played, … }] in Startseiten-Reihenfolge.
+export function naechsterModus(modi, currentKey = null) {
+  const start = modi.findIndex((m) => m.key === currentKey)
+  const reihe = start >= 0 ? [...modi.slice(start + 1), ...modi.slice(0, start)] : modi
+  return reihe.find((m) => m.available && !m.played) ?? null
 }

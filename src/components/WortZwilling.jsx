@@ -114,6 +114,8 @@ export default function WortZwilling({
   onProgress,               // Classroom: Entwurf spiegeln (Reload, 7.2)
   initialZones = null,      // Classroom: { zoneA, zoneB } aus dem Entwurf
   hideHeader = false,       // Classroom: KioskShell zeigt eigenen Header
+  weiter = null,            // Weiter-Leiste im Ergebnis (utils/weiterAktionen.js)
+  onHome,                   // „Start“ der Weiter-Leiste; ohne Angabe onBack
 }) {
   // Klassenraum nutzt dieselbe Drag-and-Drop-Engine, aber OHNE Joker und OHNE
   // lokales Scoring (beide brauchen die Lösung `zuordnung`, die der Server im
@@ -150,6 +152,13 @@ export default function WortZwilling({
   const jokerTimer     = useRef(null)
   const jokerMsgTimer  = useRef(null)
   const fullZoneTimer  = useRef(null)
+
+  // Jedes Paar beginnt oben – auch wenn es über die Weiter-Leiste aus dem
+  // (heruntergescrollten) Ergebnis des vorigen Paares kommt.
+  useEffect(() => {
+    if (!isClassroom) window.scrollTo(0, 0)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     if (phase !== 'play' || jokerUsed || isClassroom) return
@@ -296,7 +305,7 @@ export default function WortZwilling({
 
   // ── Ergebnisansicht ───────────────────────────────────────────
   if (phase === 'results') {
-    return <WzResultsView data={data} zoneA={zoneA} zoneB={zoneB} onBack={onBack} ipaA={ipaA} ipaB={ipaB} />
+    return <WzResultsView data={data} zoneA={zoneA} zoneB={zoneB} onBack={onBack} onHome={onHome ?? onBack} weiter={weiter} ipaA={ipaA} ipaB={ipaB} />
   }
 
   const remaining = 10 - zoneA.length - zoneB.length

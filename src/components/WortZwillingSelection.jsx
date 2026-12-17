@@ -26,7 +26,7 @@ function WZEntry({ lemma, pos }) {
   )
 }
 
-export default function WortZwillingSelection({ data, thema, themaKurz, themaQuelle, onPlay, onViewDaily, wzPlayed = null, onBack, spezialwoche = null, swWzPlayed = null, onPlaySpezial, onViewSpezial, customLemma = null, onCustomPlay, onShowPremium }) {
+export default function WortZwillingSelection({ data, thema, themaKurz, themaQuelle, onPlay, onViewDaily, wzPlayed = null, onBack, spezialwoche = null, swWzPlayed = null, onPlaySpezial, onViewSpezial, customLemma = null, onCustomPlay, onShowPremium, openCustom = false }) {
   const { wortA, wortB, pos, notiz, link } = data ?? {}
   const [notizOpen, setNotizOpen] = useState(false)
   const wortart = pos || 'Substantiv'
@@ -134,7 +134,7 @@ export default function WortZwillingSelection({ data, thema, themaKurz, themaQue
           })()}
 
           {/* ── Eigenes Wort-Paar (Premium) ─── */}
-          <EigenesLemma mode="wortzwilling" customLemma={customLemma} onPlay={onCustomPlay} onShowPremium={onShowPremium} />
+          <EigenesLemma mode="wortzwilling" customLemma={customLemma} onPlay={onCustomPlay} onShowPremium={onShowPremium} initialOpen={openCustom} />
 
           <WiktionaryHinweis />
       </div>

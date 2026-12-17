@@ -231,26 +231,15 @@
   font-style: italic;
 }
 
-/* Result-Screen: Scrollbarer Mittelteil + sticky Footer */
+/* Result-Screen: unten Platz für die schwebende Weiter-Leiste
+   (WeiterLeiste.jsx, Maße wie die Tab-Leiste). */
 .wz-screen--results {
-  /* Footer überlappt den Inhalt – keine zusätzliche Padding-Anpassung nötig,
-     weil sticky bottom: 0 nur klebt, sobald Inhalt nach unten überläuft */
-  padding-bottom: 0;
+  padding-bottom: calc(var(--tabbar-reserve) + 20px);
 }
 .wz-result-scroll {
   display: flex;
   flex-direction: column;
   gap: 14px;
-}
-.wz-result-footer {
-  position: sticky;
-  bottom: 0;
-  background: var(--bg);
-  margin-top: 8px;
-  padding: 12px 0 max(8px, env(safe-area-inset-bottom));
-  /* Linie statt Schatten markiert das Scroll-Ende. */
-  border-top: 1px solid var(--border);
-  z-index: 5;
 }
 
 /* ── Share-Button ─────────────────────────────────────────── */
