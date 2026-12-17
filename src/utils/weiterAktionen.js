@@ -9,7 +9,11 @@
 //   onCustom:    () => void                           – eigenes Wort/Paar
 //   customLabel: 'Eigenes Wort' | 'Eigenes Paar'
 //   isCustom:    true, wenn gerade ein eigenes Wort gespielt wurde
+//   onDayComplete: () => void                         – Tagesbilanz (Startseite + Tagesabschluss)
 // } | null
+//
+// Ist alles gespielt (kein nächstes Wort, kein offener Modus), wird die
+// Tagesbilanz zur Hauptaktion; das eigene Wort bleibt daneben.
 export function weiterAktionen(weiter) {
   if (!weiter) return []
   if (weiter.next) {
@@ -21,14 +25,24 @@ export function weiterAktionen(weiter) {
       primary: true,
     }]
   }
+  const tagFertig = !weiter.mode && !!weiter.onDayComplete
   const aktionen = []
   if (weiter.onCustom) {
     aktionen.push({
       key: 'eigenes',
-      overline: weiter.isCustom ? 'Noch eins?' : 'Alle gespielt',
+      overline: weiter.isCustom || tagFertig ? 'Noch eins?' : 'Alle gespielt',
       label: weiter.customLabel ?? 'Eigenes Wort',
       onClick: weiter.onCustom,
-      primary: !weiter.mode,
+      primary: !weiter.mode && !tagFertig,
+    })
+  }
+  if (tagFertig) {
+    aktionen.push({
+      key: 'tag',
+      overline: 'Heute geschafft',
+      label: 'Tagesbilanz',
+      onClick: weiter.onDayComplete,
+      primary: true,
     })
   }
   if (weiter.mode) {

@@ -5,6 +5,7 @@ import { lsGet, lsParse } from '../utils/storage'
 import BelegePanel from './BelegePanel'
 import Sheet from './ui/Sheet'
 import WeiterLeiste from './WeiterLeiste'
+import Vergleich from './Vergleich'
 import { weiterAktionen } from '../utils/weiterAktionen'
 
 export function computeScore(zoneA, zoneB, zuordnungMap) {
@@ -15,7 +16,7 @@ export function computeScore(zoneA, zoneB, zuordnungMap) {
 }
 
 /** Ergebnisansicht (nach Spielen oder beim Revisit) */
-export default function WzResultsView({ data, zoneA, zoneB, onBack, onHome, weiter = null, ipaA, ipaB }) {
+export default function WzResultsView({ data, zoneA, zoneB, onBack, onHome, weiter = null, vergleich = null, ipaA, ipaB }) {
   const zuordnungMap = Object.fromEntries(data.kollokatoren.map(k => [k.wort, k.zuordnung]))
   const score  = computeScore(zoneA, zoneB, zuordnungMap)
   const medal  = getMedal(score, 10)
@@ -78,6 +79,7 @@ export default function WzResultsView({ data, zoneA, zoneB, onBack, onHome, weit
         <div>
           <p className="wz-result-score">{score} / 10 richtig</p>
           <p className="wz-result-label">{medal.label}</p>
+          <Vergleich vergleich={vergleich} score={score} />
         </div>
       </div>
 

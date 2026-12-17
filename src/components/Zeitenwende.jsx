@@ -6,6 +6,7 @@ import { hapticLight, hapticMedium } from '../utils/haptics'
 import { API } from '../config'
 import { apiGet } from '../api/client'
 import WeiterLeiste from './WeiterLeiste'
+import Vergleich from './Vergleich'
 import { weiterAktionen } from '../utils/weiterAktionen'
 import '../styles/zeitenwende.css'
 
@@ -22,7 +23,7 @@ function PeriodChip({ periode }) {
 }
 
 /** Ergebnisansicht */
-function ZWResults({ lemma, words, answers, onBack, onHome, weiter = null, ipa }) {
+function ZWResults({ lemma, words, answers, onBack, onHome, weiter = null, vergleich = null, ipa }) {
   const score     = answers.filter((a, i) => a === words[i].periode).length
   const medal     = getMedal(score, TOTAL)
   const zwHistory = lsParse(lsGet('sig_zw_history'), []).slice(0, 14).reverse()
@@ -50,6 +51,7 @@ function ZWResults({ lemma, words, answers, onBack, onHome, weiter = null, ipa }
         <div className="zw-results-score-text">
           <div className="zw-results-points">{score} / {TOTAL} <span className="zw-results-unit">Punkte</span></div>
           <div className="zw-results-label">{medal.label}</div>
+          <Vergleich vergleich={vergleich} score={score} max={TOTAL} />
         </div>
       </div>
 
@@ -109,6 +111,7 @@ export default function Zeitenwende({
   hideHeader = false,
   weiter = null,            // Weiter-Leiste im Ergebnis (utils/weiterAktionen.js)
   onHome,                   // „Start“ der Weiter-Leiste; ohne Angabe onBack
+  vergleich = null,         // { game, datum } für „Besser als X %“ (nur Tagesspiele)
 }) {
   const { lemma, words, ipa = '', definitionen = [] } = data
 
@@ -351,7 +354,7 @@ export default function Zeitenwende({
   }, [feedback, swiping])
 
   if (phase === 'results') {
-    return <ZWResults lemma={lemma} words={words} answers={answers} onBack={() => onBack(null)} onHome={onHome} weiter={weiter} ipa={ipa} definitionen={definitionen} />
+    return <ZWResults lemma={lemma} words={words} answers={answers} onBack={() => onBack(null)} onHome={onHome} weiter={weiter} vergleich={vergleich} ipa={ipa} definitionen={definitionen} />
   }
 
   const currentWord   = words[round]

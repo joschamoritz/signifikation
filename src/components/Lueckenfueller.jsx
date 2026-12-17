@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { getMedal } from '../utils/gameLogic'
 import WeiterLeiste from './WeiterLeiste'
+import Vergleich from './Vergleich'
 import { weiterAktionen } from '../utils/weiterAktionen'
 import '../styles/lueckenfueller.css'
 
@@ -52,7 +53,7 @@ const BackArrow = () => (
 )
 
 // ── Ergebnisseite ─────────────────────────────────────────
-function ResultsScreen({ data, scores, onBack, onHome, weiter = null }) {
+function ResultsScreen({ data, scores, onBack, onHome, weiter = null, vergleich = null }) {
   const maxPoints = data.reduce((s, r) => s + r.punkte, 0)
   const total  = scores.reduce((s, p) => s + p, 0)
   const medal  = getMedal(total, maxPoints)
@@ -136,6 +137,8 @@ function ResultsScreen({ data, scores, onBack, onHome, weiter = null }) {
         </div>
         <p className="results-medal">{medal.emoji} {medal.label}</p>
       </div>
+      {/* max 10 wie beim Eintrag in die Statistik (postStat) und im Tagesabschluss */}
+      <Vergleich vergleich={vergleich} score={total} max={10} />
 
       {/* Weiter-Leiste: schwebt wie die Tab-Leiste über dem Inhalt */}
       <WeiterLeiste onHome={onHome ?? onBack} actions={weiterAktionen(weiter)} />
@@ -451,6 +454,7 @@ export default function Lueckenfueller({
   initialProgress,
   weiter = null,            // Weiter-Leiste im Ergebnis (utils/weiterAktionen.js)
   onHome,                   // „Start“ der Weiter-Leiste; ohne Angabe onBack
+  vergleich = null,         // { game, datum } für „Besser als X %“ (nur Tagesspiele)
 }) {
   const [phase,  setPhase]  = useState(savedResult ? 'results' : 'play')
   const [round,  setRound]  = useState(initialProgress?.round ?? 0)
@@ -473,6 +477,7 @@ export default function Lueckenfueller({
         onBack={() => onBack(null)}
         onHome={onHome}
         weiter={weiter}
+        vergleich={vergleich}
       />
     )
   }

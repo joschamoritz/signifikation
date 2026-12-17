@@ -1,0 +1,23 @@
+/* „Besser als X % der heutigen Runden“ unter dem Ergebnis (Vergleich.jsx) */
+.vergleich {
+  margin: 6px 0 0;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--muted);
+  animation: vergleichIn 320ms ease-out both;
+}
+.vergleich-zahl {
+  font-weight: 700;
+  color: var(--primary);
+}
+[data-theme="dark"] .vergleich-zahl { color: #f08a82 }
+.vergleich--rechts { text-align: right }
+
+@keyframes vergleichIn {
+  from { opacity: 0; transform: translateY(3px) }
+  to   { opacity: 1; transform: none }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vergleich { animation: none }
+}

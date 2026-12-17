@@ -116,6 +116,7 @@ export default function WortZwilling({
   hideHeader = false,       // Classroom: KioskShell zeigt eigenen Header
   weiter = null,            // Weiter-Leiste im Ergebnis (utils/weiterAktionen.js)
   onHome,                   // „Start“ der Weiter-Leiste; ohne Angabe onBack
+  vergleich = null,         // { game, datum } für „Besser als X %“ (nur Tagesspiele)
 }) {
   // Klassenraum nutzt dieselbe Drag-and-Drop-Engine, aber OHNE Joker und OHNE
   // lokales Scoring (beide brauchen die Lösung `zuordnung`, die der Server im
@@ -305,7 +306,7 @@ export default function WortZwilling({
 
   // ── Ergebnisansicht ───────────────────────────────────────────
   if (phase === 'results') {
-    return <WzResultsView data={data} zoneA={zoneA} zoneB={zoneB} onBack={onBack} onHome={onHome ?? onBack} weiter={weiter} ipaA={ipaA} ipaB={ipaB} />
+    return <WzResultsView data={data} zoneA={zoneA} zoneB={zoneB} onBack={onBack} onHome={onHome ?? onBack} weiter={weiter} vergleich={vergleich} ipaA={ipaA} ipaB={ipaB} />
   }
 
   const remaining = 10 - zoneA.length - zoneB.length

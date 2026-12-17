@@ -76,6 +76,20 @@ describe('weiterAktionen', () => {
     expect(aktionen[0].overline).toBe('Alle gespielt')
   })
 
+  it('alles gespielt → Tagesbilanz als Hauptaktion, eigenes Wort daneben', () => {
+    const onDayComplete = vi.fn()
+    const aktionen = weiterAktionen({ next: null, mode: null, onCustom: vi.fn(), onDayComplete })
+    expect(aktionen.map((a) => [a.key, a.primary])).toEqual([['eigenes', false], ['tag', true]])
+    expect(aktionen.map((a) => a.overline)).toEqual(['Noch eins?', 'Heute geschafft'])
+    aktionen[1].onClick()
+    expect(onDayComplete).toHaveBeenCalled()
+  })
+
+  it('Tagesbilanz erst, wenn kein Modus mehr offen ist', () => {
+    const aktionen = weiterAktionen({ next: null, mode: { label: 'Zeitenwende', onPlay: vi.fn() }, onCustom: vi.fn(), onDayComplete: vi.fn() })
+    expect(aktionen.map((a) => a.key)).toEqual(['eigenes', 'modus'])
+  })
+
   it('Wort-Zwilling: eigenes Paar, nach eigenem Spiel „Noch eins?“ als Hauptaktion', () => {
     const aktionen = weiterAktionen({ next: null, onCustom: vi.fn(), mode: null, customLabel: 'Eigenes Paar', isCustom: true })
     expect(aktionen).toHaveLength(1)

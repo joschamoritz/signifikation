@@ -7,6 +7,7 @@ import WeiterLeiste from './WeiterLeiste'
 import { weiterAktionen } from '../utils/weiterAktionen'
 import Sheet from './ui/Sheet'
 import { kennzahlText, hatBelege, RANG_LEGENDE } from '../utils/kennzahlen'
+import Vergleich from './Vergleich'
 import '../styles/quiz.css'
 
 const BELEG_HINT_KEY = 'sig_beleg_hint'
@@ -31,6 +32,7 @@ export default function Quiz({
   savedResult = null,       // Bereits gespielte Runde ansehen: { selected } → Quiz startet ausgewertet
   onRestart,                // "Start" in der Weiter-Leiste (nur nach Auswertung sichtbar)
   weiter = null,            // Weiter-Leiste: { next, mode, onCustom, … } – siehe utils/weiterAktionen.js
+  vergleich = null,         // { game, datum } für „Besser als X %“ (nur Tagesspiele)
 }) {
   // Klassenraum: dieselbe Quiz-Optik, aber ohne Joker/Belege/Sofort-Feedback
   // (server-autoritativ; Joker/Feedback braeuchten die Loesung `rang`). Eine
@@ -365,6 +367,7 @@ export default function Quiz({
           </div>
           {hatBelege(kollokatoren) && <p className="round-feedback-legende">{RANG_LEGENDE}</p>}
           <p className="results-medal">{medal.emoji}&thinsp;{medal.label}</p>
+          {!isClassroom && <Vergleich vergleich={vergleich} score={roundScore} className="vergleich--rechts" />}
         </div>
       )}
 

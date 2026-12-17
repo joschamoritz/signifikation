@@ -8,6 +8,7 @@ import {
 } from '../utils/homeUtils'
 import { shareAsImage } from '../utils/shareImage'
 import { lsGet, lsSet } from '../utils/storage'
+import { tagesabschlussAbholen } from '../utils/tagesabschluss'
 import { logError } from '../utils/logError'
 import { useActiveSnapCard } from '../hooks/useActiveSnapCard'
 import { useSnapCardNav } from '../hooks/useSnapCardNav'
@@ -68,6 +69,14 @@ function Home({
   const maxPoints      = playedGames.length * 10
   const dailyMedal     = allPlayed ? getDailyMedal(totalPoints) : null
   const allThreePlayed = allPlayed && !!wzPlayed && (!zeitenwende || !!zwPlayed) && (!lueckenfuellerLemma?.lueckenfueller || !!lfPlayed)
+
+  // „Tagesbilanz“ aus der Weiter-Leiste: den Abschluss sofort öffnen,
+  // auch wenn er heute schon einmal von selbst aufging.
+  useEffect(() => {
+    if (!tagesabschlussAbholen()) return
+    lsSet(`sig_day_complete_${localDateStr(new Date())}`, '1')
+    setShowDayComplete(true)
+  }, [])
 
   useEffect(() => {
     if (!allThreePlayed) return

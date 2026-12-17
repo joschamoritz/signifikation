@@ -5,6 +5,7 @@ import ZeitenwendeSelection from './ZeitenwendeSelection'
 import LueckenfuellerSelection from './LueckenfuellerSelection'
 import { useEdgeSwipeBack } from '../hooks/useEdgeSwipeBack'
 import { naechstesLemma, naechsterModus } from '../utils/weiterAktionen'
+import { tagesabschlussAnfragen } from '../utils/tagesabschluss'
 // Quiz ist groß und wird erst nach Lemma-Wahl gebraucht.
 // BelegePanel mit logDice-Sortierung wird automatisch mit-lazy-geladen.
 const Quiz = lazy(() => import('./Quiz'))
@@ -137,6 +138,20 @@ export default function AppGameScreens({
     return mode && onGoToPhase ? { label: mode.label, onPlay: () => onGoToPhase(mode.phase) } : null
   }, [lemmata, playedIds, wortzwilling, wzPlayed, zeitenwende, zwPlayed, lueckenfuellerLemma, lfPlayed, onGoToPhase])
 
+  // „Tagesbilanz“: zur Startseite, die dort den Tagesabschluss öffnet.
+  const zumTagesabschluss = useCallback(() => {
+    tagesabschlussAnfragen()
+    onBackToHome()
+  }, [onBackToHome])
+
+  // „Besser als X %“: nur für Tagesspiele, die in die Tagesstatistik eingehen.
+  const vergleichFuer = useCallback((game) => (serverDatum ? { game, datum: serverDatum } : null), [serverDatum])
+  const quizVergleich = useMemo(() => (
+    selectedLemma && !selectedLemma.isCustom && (lemmata ?? []).some((l) => l.id === selectedLemma.id)
+      ? vergleichFuer('kollokationen')
+      : null
+  ), [selectedLemma, lemmata, vergleichFuer])
+
   const weiter = useMemo(() => {
     if (phase !== 'quiz' || !selectedLemma) return null
     const lemma = naechstesLemma({
@@ -149,10 +164,11 @@ export default function AppGameScreens({
       next: lemma ? { overline: 'Nächstes Wort', label: lemma.lemma, onPlay: () => handleLemmaSelect(lemma) } : null,
       mode: naechsterModusFuer('kollokationen'),
       onCustom: onCustomLemmaOpen ? () => onCustomLemmaOpen('selection') : null,
+      onDayComplete: zumTagesabschluss,
       customLabel: 'Eigenes Wort',
       isCustom: !!selectedLemma.isCustom,
     }
-  }, [phase, selectedLemma, lemmata, spezialwoche, playedIds, handleLemmaSelect, naechsterModusFuer, onCustomLemmaOpen])
+  }, [phase, selectedLemma, lemmata, spezialwoche, playedIds, handleLemmaSelect, naechsterModusFuer, onCustomLemmaOpen, zumTagesabschluss])
 
   // Wort-Zwilling, Zeitenwende, Lückenfüller: je ein Tagesspiel und ein Wort
   // der Woche. Die Leiste führt zum jeweils anderen, solange es offen ist;
@@ -201,11 +217,12 @@ export default function AppGameScreens({
       next,
       mode: naechsterModusFuer(key),
       onCustom: onCustomLemmaOpen ? () => onCustomLemmaOpen(spiel.auswahl) : null,
+      onDayComplete: zumTagesabschluss,
       customLabel: spiel.customLabel,
       isCustom: quelle === 'eigen',
     }
   }, [
-    phase, customGame, spezialwoche, naechsterModusFuer, onCustomLemmaOpen,
+    phase, customGame, spezialwoche, naechsterModusFuer, onCustomLemmaOpen, zumTagesabschluss,
     wortzwilling, wzPlayed, swWzPlayed, onWortzwillingPlay, onSwWzPlay,
     zeitenwende, zwPlayed, swZwPlayed, onZeitenwendePlay, onSwZwPlay,
     lueckenfuellerLemma, lfPlayed, swLfPlayed, onLueckenfuellerPlay, onSwLfPlay,
@@ -279,6 +296,7 @@ export default function AppGameScreens({
             key={selectedLemma.id ?? selectedLemma.lemma}
             lemma={selectedLemma}
             weiter={weiter}
+            vergleich={quizVergleich}
             currentRound={0}
             onRoundComplete={handleRoundComplete}
             onBack={onBackToSelection}
@@ -294,6 +312,7 @@ export default function AppGameScreens({
             data={wortzwilling}
             onBack={onWortzwillingBack}
             onFinish={handleWZFinish}
+            vergleich={vergleichFuer('wortzwilling')}
             savedResult={wzViewOnly ? wzPlayed : null}
             weiter={weiterSpiel}
             onHome={onBackToHome}
@@ -306,6 +325,7 @@ export default function AppGameScreens({
             data={zeitenwende}
             onBack={onZeitenwendeBack}
             onFinish={handleZeitenwendeFinish}
+            vergleich={vergleichFuer('zeitenwende')}
             savedResult={zwViewOnly ? zwPlayed : null}
             initialProgress={zwViewOnly ? null : zwProgress}
             weiter={weiterSpiel}
@@ -340,6 +360,7 @@ export default function AppGameScreens({
             lemmaName={lueckenfuellerLemma.lemma}
             onBack={onLueckenfuellerBack}
             onFinish={handleLFFinish}
+            vergleich={vergleichFuer('lueckenfueller')}
             savedResult={lfViewOnly ? lfPlayed : null}
             initialProgress={lfViewOnly ? null : lfProgress}
             weiter={weiterSpiel}
