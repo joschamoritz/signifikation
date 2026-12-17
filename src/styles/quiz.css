@@ -183,6 +183,31 @@
   text-wrap: pretty;
 }
 
+/* Fundstück des Tages (FundstueckStern.jsx): Stern in Dunkelgold am Wort, Erklärzeile, Kopf im Belege-Fenster */
+.fundstueck-stern { color: var(--accent-dk); flex-shrink: 0; }
+.option-fundstueck { margin-left: 6px; }
+.quiz-fundstueck-hinweis {
+  display: flex; align-items: baseline; gap: 6px;
+  margin: 10px 0 0;
+  font-size: 0.78rem; line-height: 1.45; color: var(--muted);
+  text-wrap: pretty;
+}
+.beleg-item--fundstueck {
+  border-left: 3px solid var(--accent-dk);
+  padding-left: 10px;
+}
+/* inline, nicht flex: sonst stünde vor dem Komma hinter dem Werk eine Lücke */
+.beleg-fundstueck-kopf {
+  margin: 0 0 4px;
+  font-size: 0.75rem; line-height: 1.45; color: var(--muted);
+}
+.beleg-fundstueck-kopf .fundstueck-stern { vertical-align: -1px; margin-right: 5px; }
+.beleg-fundstueck-titel {
+  color: var(--primary); font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.beleg-fundstueck-kopf cite { font-style: italic; }
+
 /* Aktive Belege-Option (nach Auswertung angeklickt) */
 .option--beleg-active { outline: 2px solid var(--primary); outline-offset: -1px }
 

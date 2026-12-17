@@ -150,6 +150,22 @@ describe('Quiz – Smoketest', () => {
     expect(onRoundComplete).toHaveBeenCalledWith(10, expect.arrayContaining(['eins', 'zwei', 'drei']))
   })
 
+  it('Fundstück: Stern am Wort und Erklärzeile erst nach dem Auswerten', () => {
+    render(<Quiz lemma={makeLemma({ fundstueck: 'sieben' })} currentRound={0} onRoundComplete={vi.fn()} />)
+    expect(getOption('sieben').querySelector('.option-fundstueck')).toBeNull()
+    expect(document.querySelector('.quiz-fundstueck-hinweis')).toBeNull()
+
+    fireEvent.click(getOption('eins'))
+    fireEvent.click(getOption('zwei'))
+    fireEvent.click(getOption('drei'))
+    fireEvent.click(screen.getByRole('button', { name: 'Auswerten' }))
+
+    expect(getOption('sieben').querySelector('.option-fundstueck')).not.toBeNull()
+    expect(getOption('sieben').getAttribute('aria-label')).toMatch(/Fundstück$/)
+    expect(getOption('eins').querySelector('.option-fundstueck')).toBeNull()
+    expect(document.querySelector('.quiz-fundstueck-hinweis').textContent).toContain('Fundstück')
+  })
+
   it('Auswahl ist nicht nur farblich markiert: Rangziffer wird sichtbar gerendert', () => {
     render(
       <Quiz

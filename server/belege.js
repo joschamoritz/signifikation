@@ -234,7 +234,7 @@ const LEMMA_AB = `
   ORDER BY lemmata_fts.rowid DESC LIMIT ?`
 const BY_SATZ_ID = `
   SELECT s.id AS id, s.satz AS satz, d.ref AS ref, d.jahr AS jahr, s.doc_id AS doc_id,
-         q.zitation AS zitation, q.lizenz AS lizenz
+         q.zitation AS zitation, q.lizenz AS lizenz, d.quelle AS korpus
   FROM saetze s
   JOIN dokumente d ON d.doc_id = s.doc_id
   JOIN quellen q   ON q.quelle = d.quelle
@@ -957,6 +957,26 @@ export function fetchSaetze(ids) {
     logger.warn({ err }, 'fetchSaetze fehlgeschlagen')
     return []
   }
+}
+
+/**
+ * Volle Zeilen zu Satz-IDs samt Korpus (`korpus` = dokumente.quelle) – für die Fundstücke
+ * (server/fundstueck.js), die nach Korpus und Quellenangabe filtern. Unbekannte IDs fallen weg.
+ *
+ * @returns {Array<{id:number, satz:string, ref:string, jahr:number|null, korpus:string}>}
+ */
+export function fetchSaetzeMitKorpus(ids) {
+  try {
+    return holeSaetze(ids)
+  } catch (err) {
+    logger.warn({ err }, 'fetchSaetzeMitKorpus fehlgeschlagen')
+    return []
+  }
+}
+
+/** Eine Zeile aus fetchSaetzeMitKorpus() im Format von fetchBelege(): { tokens, quelle }. */
+export function belegAusZeile(row, lemma, collocate) {
+  return { tokens: tokenize(row.satz, lemma, collocate), quelle: formatQuelle(row) }
 }
 
 /**

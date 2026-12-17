@@ -19,6 +19,12 @@ vi.mock('../belege.js', () => ({
   belegeVerfuegbar: vi.fn().mockReturnValue(false),
 }))
 
+// ── Fundstücke: Merker steuern statt Belege-DB ───────────────────
+vi.mock('../fundstueck.js', () => ({
+  fundstueckFuer: vi.fn().mockReturnValue(null),
+  fundstueckBeleg: vi.fn().mockReturnValue(null),
+}))
+
 // ── Helpers ───────────────────────────────────────────────────────
 
 // Vergangener Tag: Zukünftige Tage liefern die Tagesrouten nicht aus (Security-Audit 2026-10-30)
@@ -218,6 +224,15 @@ describe('public routes integration', () => {
       expect(res.status).toBe(200)
       const body = await res.json()
       expect(body.lemmata.map((l) => l.lemma)).toEqual(['Test'])
+    })
+
+    it('markiert das Wort mit dem Fundstück des Tages', async () => {
+      const { fundstueckFuer } = await import('../fundstueck.js')
+      vi.mocked(fundstueckFuer).mockReturnValueOnce({ basis: 'Test', kollokator: 'k3' })
+      seedLemma()
+      seedKalender(TEST_DATUM, ['test-lemma'])
+      const body = await (await fetch(`${baseUrl}/api/v1/heute?datum=${TEST_DATUM}`)).json()
+      expect(body.lemmata[0].fundstueck).toBe('k3')
     })
 
     it('gibt 400 zurück bei ungültigem Datumsformat', async () => {
@@ -432,6 +447,19 @@ describe('public routes integration', () => {
       expect(body[0]).toHaveProperty('tokens')
       expect(body[0]).toHaveProperty('quelle')
       expect(Array.isArray(body[0].tokens)).toBe(true)
+    })
+
+    it('stellt das Fundstück zuoberst, ohne Dublette', async () => {
+      vi.mocked(belegeVerfuegbar).mockReturnValueOnce(true)
+      const { fundstueckBeleg } = await import('../fundstueck.js')
+      vi.mocked(fundstueckBeleg).mockReturnValueOnce({
+        tokens: [{ w: 'Test', ws: false, hl: true }, { w: 'machen', ws: false, hl: true }],
+        quelle: 'Büchner: Danton\'s Tod. 1835 · DTA',
+        fundstueck: { autor: 'Büchner', werk: "Danton's Tod", jahr: 1835 },
+      })
+      const body = await (await fetch(`${baseUrl}/api/v1/belege?lemma=Test&collocate=machen`)).json()
+      expect(body).toHaveLength(1)
+      expect(body[0].fundstueck.autor).toBe('Büchner')
     })
 
     it('antwortet 502 bei Fehler in fetchBelege (Defekt nicht als leeres 200 maskieren)', async () => {

@@ -3,6 +3,7 @@ import { getRoundOptions, calculateMixedScore, shuffle, getMedal } from '../util
 import { useBelege } from '../hooks/useBelege'
 import { lsGet, lsSet } from '../utils/storage'
 import BelegePanel from './BelegePanel'
+import FundstueckStern from './FundstueckStern'
 import WeiterLeiste from './WeiterLeiste'
 import { weiterAktionen } from '../utils/weiterAktionen'
 import Sheet from './ui/Sheet'
@@ -241,9 +242,11 @@ export default function Quiz({
           const rank  = selectedRank(opt.wort)
           const state = getOptionState(opt.wort)
           const isActive = submitted && openBeleg === opt.wort
+          // Fundstück des Tages: erst nach der Auswertung sichtbar (server/fundstueck.js)
+          const fundstueck = submitted && lemma.fundstueck === opt.wort
 
           const ariaLabel = submitted
-            ? `${opt.wort} – ${STATE_LABEL[state] ?? ''}`
+            ? `${opt.wort} – ${STATE_LABEL[state] ?? ''}${fundstueck ? ' – Fundstück' : ''}`
             : rank
               ? `${opt.wort} – gewählt`
               : opt.wort
@@ -270,6 +273,7 @@ export default function Quiz({
                 <span className="option-rank" aria-hidden="true">{rank}</span>
               )}
               {opt.wort}
+              {fundstueck && <FundstueckStern className="fundstueck-stern option-fundstueck" />}
               {submitted && kennzahlText(opt.log_dice, opt.frequenz) && (
                 <span className="logdice" aria-hidden="true">{kennzahlText(opt.log_dice, opt.frequenz)}</span>
               )}
@@ -278,6 +282,13 @@ export default function Quiz({
         })}
       </div>
       </div>
+
+      {submitted && lemma.fundstueck && displayOptions.some((o) => o.wort === lemma.fundstueck) && (
+        <p className="quiz-fundstueck-hinweis">
+          <FundstueckStern />
+          Fundstück: Hinter dem markierten Wort steht heute ein Satz aus der Literatur.
+        </p>
+      )}
 
       {submitted && showBelegHint && (
         <button

@@ -52,6 +52,7 @@ import { startSqliteBackup } from './jobs/sqliteBackup.js'
 import { startDataRetention } from './jobs/dataRetention.js'
 import { startInactiveAccounts } from './jobs/inactiveAccounts.js'
 import { startZeitenwendePrefetch } from './jobs/zeitenwendePrefetch.js'
+import { startFundstueckVorbereiten } from './jobs/fundstueckVorbereiten.js'
 import { startSocialCardDrafts } from './jobs/socialCardDrafts.js'
 import { startSocialPosting } from './jobs/socialPosting.js'
 import { ALLOWED_ORIGINS, CAPACITOR_ORIGINS, isAllowedOrigin, corsAusserAppleCallback } from './config/origins.js'
@@ -365,6 +366,8 @@ app.use((err, req, res, next) => {
   // Wiktionary-Cache fuer das heutige Zeitenwende-Lemma vorwaermen, damit der
   // erste Tagesaufruf nicht auf den externen Fetch (bis ~6 s) blockiert.
   startZeitenwendePrefetch()
+  // Fundstück des Tages (ein Literaturbeleg) fuer heute und morgen, alle 30 min.
+  startFundstueckVorbereiten()
   // Social-Card-Entwürfe fuer die naechsten 7 Tage anlegen und zeichnen
   // (taeglich 04:20).
   startSocialCardDrafts()

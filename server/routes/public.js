@@ -3,6 +3,7 @@ import { join, normalize, sep } from 'path'
 import { readFileSync } from 'fs'
 import { belegeVerfuegbar } from '../belege.js'
 import { fetchBelegeGeprueft } from '../belegPruefung/index.js'
+import { fundstueckFuer, fundstueckBeleg } from '../fundstueck.js'
 import { fetchWiktionary } from '../wiktionary.js'
 import { fetchLemma, fetchBonusQuestion, fetchZeitenwende, MIN_KOLLOKATOREN } from '../wortprofil.js'
 import { loadKalenderEntry, loadWortZwillingEntry, loadZeitenwendeEntry, loadSpezialwoche, recordStat, getPercentile, getLemmataIndex, cacheGet, cacheSet, DATA } from '../store.js'
@@ -97,7 +98,10 @@ router.get('/api/v1/heute', validate(datumQuerySchema, 'query'), keinZukunftsdat
     const thema_kurz       = Array.isArray(entry) ? '' : (entry.thema_kurz ?? '')
     const thema_quelle     = Array.isArray(entry) ? '' : (entry.thema_quelle ?? '')
     const lueckenfueller_id = Array.isArray(entry) ? '' : (entry.lueckenfueller_id ?? '')
+    // Fundstück: das Wort trägt in `fundstueck` den Kollokator mit dem Literaturbeleg (fundstueck.js)
+    const fund             = fundstueckFuer(datum)
     const lemmata          = ids.map(id => byId.get(id)).filter(Boolean).filter((l) => istSpielbar(l, datum))
+      .map((l) => (fund && l.lemma === fund.basis ? { ...l, fundstueck: fund.kollokator } : l))
     const lueckenfuellerLemma = lueckenfueller_id
       ? (byId.get(lueckenfueller_id) ?? byLemma.get(lueckenfueller_id) ?? null)
       : null
@@ -170,12 +174,22 @@ router.get('/api/v1/zeitenwende', validate(datumQuerySchema, 'query'), keinZukun
  *
  * Response 200: { belege: [{ tokens: [{ w, ws, hl }], quelle: string }] }
  */
+// Trägt das Paar heute das Fundstück, steht dessen Satz zuoberst (mit `fundstueck`), ohne Dublette.
+// Nicht im Cache: Das Fundstück wechselt mit dem Tag, die übrigen Belege nicht.
+function mitFundstueck(belege, lemma, collocate) {
+  let fund = null
+  try { fund = fundstueckBeleg(lemma, collocate) } catch (err) { logger.warn({ err }, 'Fundstück-Beleg fehlgeschlagen') }
+  if (!fund) return belege
+  const text = (b) => b.tokens.map((t) => t.w).join(' ')
+  return [fund, ...belege.filter((b) => text(b) !== text(fund))]
+}
+
 router.get('/api/v1/belege', belegeLimiter, validate(belegeQuerySchema, 'query'), (req, res) => {
   const { collocate, lemma, year } = req.query
 
   const cacheKey = `belege:${encodeURIComponent(lemma)}:${encodeURIComponent(collocate)}:${year || ''}`
   const cached = cacheGet(cacheKey)
-  if (cached) return res.json(cached)
+  if (cached) return res.json(mitFundstueck(cached, lemma, collocate))
 
   if (!belegeVerfuegbar()) {
     return res.json([])
@@ -184,7 +198,7 @@ router.get('/api/v1/belege', belegeLimiter, validate(belegeQuerySchema, 'query')
   try {
     const results = fetchBelegeGeprueft(lemma, collocate, { limit: 5, year: year || null })
     cacheSet(cacheKey, results)
-    res.json(results)
+    res.json(mitFundstueck(results, lemma, collocate))
   } catch (err) {
     // 502 statt leerem 200: Clients und Monitoring muessen einen Defekt
     // der Beleg-DB von "keine Belege vorhanden" unterscheiden koennen.
