@@ -15,6 +15,7 @@ export const STEPS = Object.freeze({
   LIVE:  'live',
   END:   'end',
   MATERIAL: 'material', // Arbeitsblätter, aus dem Index geöffnet
+  IDEEN: 'ideen',       // Stundenideen, aus dem Index geöffnet
 })
 
 /** Der Step, in dem eine bestehende Sitzung weitergeht. */
@@ -30,6 +31,8 @@ const initialState = {
   dashboardData:  null,
   // Setup-Buffer: lebt nur bis die Session angelegt + Assignment geschrieben ist.
   setupDraft:     null,
+  // Stundenidee, aus der die neue Sitzung stammt: „Zurück“ führt dann dorthin.
+  idee:           null,
   // Sitzung direkt aus dem Index geöffnet: „Zurück“ in der Auswertung führt dorthin.
   vonIndex:       false,
   // Ergebnis der letzten Stunde (useLetzteAuswertung), überlebt den Weg durch die Steps.
@@ -39,11 +42,13 @@ const initialState = {
 function reducer(state, action) {
   switch (action.type) {
     case 'GO_TO_SETUP':
-      return { ...state, currentStep: STEPS.SETUP, activeSessionId: null, setupDraft: action.draft || null }
+      return { ...state, currentStep: STEPS.SETUP, activeSessionId: null, setupDraft: action.draft || null, idee: action.idee || null }
+    case 'GO_TO_IDEEN':
+      return { ...state, currentStep: STEPS.IDEEN, setupDraft: null }
     case 'SETUP_UPDATE_DRAFT':
       return { ...state, setupDraft: { ...(state.setupDraft || {}), ...(action.draft || {}) } }
     case 'GO_TO_LOBBY':
-      return { ...state, currentStep: STEPS.LOBBY, activeSessionId: action.sessionId, setupDraft: null }
+      return { ...state, currentStep: STEPS.LOBBY, activeSessionId: action.sessionId, setupDraft: null, idee: null }
     case 'GO_TO_LIVE':
       return { ...state, currentStep: STEPS.LIVE, activeSessionId: action.sessionId || state.activeSessionId }
     case 'GO_TO_END':

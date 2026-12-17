@@ -109,8 +109,8 @@ export default function SetupStep() {
       title={prepare ? 'Sitzung vorbereiten' : 'Neue Sitzung'}
       label={prepare ? 'Vorbereiten' : 'Live-Sitzung'}
       lead={prepare ? 'Für später zusammenstellen.' : 'Modus und Wörter wählen.'}
-      backLabel="Zurück zu den Sitzungen"
-      onBack={() => dispatch({ type: 'GO_TO_LIST' })}
+      backLabel={state.idee ? 'Zurück zu den Stundenideen' : 'Zurück zu den Sitzungen'}
+      onBack={() => dispatch({ type: state.idee ? 'GO_TO_IDEEN' : 'GO_TO_LIST' })}
     >
       {/* I — Modus-Bloecke in Reihenfolge */}
       <section className="classroom-section" aria-labelledby="classroom-setup-modes-label">

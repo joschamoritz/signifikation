@@ -61,6 +61,18 @@ export const ABLAUF = (
   </>
 )
 
+// Drei Abläufe als Zeitleisten: 10, 20 und 45 Minuten im gleichen Maßstab, rot ist gespielt.
+export const ZEITEN = [[10, 2, 3, 46], [20, 4, 7, 74], [45, 5, 13, 102]].map(([minuten, vorher, spiel, y]) => {
+  const x = (m) => 98 + m * 4.4
+  return (
+    <g key={minuten}>
+      <text className="kr-text-klein" x="88" y={y + 4.5} textAnchor="end">{minuten} Min.</text>
+      <path d={`M${x(0)} ${y}H${x(minuten)}M${x(0)} ${y - 6}V${y + 6}M${x(minuten)} ${y - 6}V${y + 6}`} />
+      <path className="kr-rot kr-dauer" d={`M${x(vorher) + 3} ${y}H${x(vorher + spiel) - 3}`} />
+    </g>
+  )
+})
+
 const BLAETTER = [[62, -3, 'Sek I'], [147, 1, 'Sek II'], [232, -1, 'Lösung']]
 
 // Drei angeheftete Arbeitsblätter.

@@ -4,6 +4,7 @@
 // absoluter Zurück-Pfeil oben links, zentrierter Serif-Titel, optionaler
 // Thema-Block (Label · Linie · Lead). Reine Hülle — Inhalt kommt als children.
 
+import { useLayoutEffect, useRef } from 'react'
 import { useTeacherClassroom } from '../TeacherClassroomContext'
 
 export default function ClassroomSubScreen({
@@ -18,8 +19,12 @@ export default function ClassroomSubScreen({
   const { dispatch } = useTeacherClassroom()
   const handleBack = onBack || (() => dispatch({ type: 'GO_TO_INDEX' }))
 
+  // Jede Unterseite beginnt oben, auch wenn die vorige gescrollt war.
+  const seite = useRef(null)
+  useLayoutEffect(() => { seite.current?.scrollIntoView?.({ block: 'start', behavior: 'instant' }) }, [])
+
   return (
-    <div className="screen selection-screen classroom-subscreen" data-testid={testId}>
+    <div ref={seite} className="screen selection-screen classroom-subscreen" data-testid={testId}>
       {/* Kompakte Titel-Leiste bleibt beim Scrollen oben (sticky) — Zurück +
           Titel immer erreichbar. Der back-btn (globals: position:absolute)
           positioniert sich relativ zu dieser sticky (= positionierten) Leiste. */}

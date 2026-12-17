@@ -72,7 +72,7 @@ test('Lehrkraft: Code der Sitzung auf der Tafel, Beitritt mit Leerzeichen statt 
   const { id, code } = await neu.json()
 
   await oeffneKlassenraum(page)
-  await expect(eintraege(page)).toHaveCount(3)
+  await expect(eintraege(page)).toHaveCount(4)
   await expect(page.locator('.kr-tafel-code')).toHaveText(code.toUpperCase())
   await page.getByTestId('classroom-index-open').click()
   await expect(page.getByTestId('classroom-index')).toHaveCount(0)
@@ -98,7 +98,7 @@ test('Lehrkraft: Code der Sitzung auf der Tafel, Beitritt mit Leerzeichen statt 
     byLemma: [wort('Geschwindigkeitsbegrenzung', 31), wort('Applaus', 82), wort('Entscheidung', 64)],
   } }))
   await oeffneKlassenraum(page)
-  await expect(eintraege(page)).toHaveCount(4)
+  await expect(eintraege(page)).toHaveCount(5)
   await geheZu(page, 'Auswertung')
   await expect(page.getByTestId('classroom-index-balken').getByRole('listitem')).toHaveText([/Applaus/, /Entscheidung/, /Geschwindigkeit/])
   await ohneSeitlichesScrollen(page)
@@ -107,3 +107,37 @@ test('Lehrkraft: Code der Sitzung auf der Tafel, Beitritt mit Leerzeichen statt 
   await page.getByRole('button', { name: 'Zurück zum Klassenraum' }).click()
   await expect(page.getByTestId('classroom-index-auswertung')).toBeInViewport()
 })
+
+for (const [breite, hoehe] of [[320, 568], [390, 844], [1280, 800]]) {
+  test(`Stundenideen bei ${breite} px: Ablauf öffnen, Sitzung mit gewählten Modi, zurück zur Idee`, async ({ page }) => {
+    await page.setExtraHTTPHeaders(LEHRKRAFT)
+    await page.setViewportSize({ width: breite, height: hoehe })
+    await oeffneKlassenraum(page)
+    await geheZu(page, 'Stundenideen')
+    await page.getByTestId('classroom-index-ideen').click()
+    await expect(page.getByRole('heading', { name: 'Stundenideen', level: 1 })).toBeInViewport()
+    await expect(hauptnavigation(page)).toHaveCount(0)
+    await expect(page.getByText('Alle wählen die typischsten Kollokatoren.')).toBeVisible()
+
+    const idee = page.getByRole('button', { name: /Vom Wort zum Text/ })
+    await idee.click()
+    await expect(idee).toHaveAttribute('aria-expanded', 'true')
+    await ohneSeitlichesScrollen(page)
+    const anlegen = page.getByTestId('classroom-idee-wort-zum-text')
+    await anlegen.scrollIntoViewIfNeeded()
+    await anlegen.click()
+
+    await expect(page.getByRole('heading', { name: 'Neue Sitzung', level: 1 })).toBeInViewport()
+    await expect(page.getByText('Modus 1 von 2')).toBeInViewport()
+    await expect(page.getByTestId('classroom-block-0')).toContainText('Kollokationen')
+    await expect(page.getByTestId('classroom-block-1')).toContainText('Lückenfüller')
+    await expect(page.getByTestId('classroom-setup-submit')).toBeDisabled()
+
+    await page.getByRole('button', { name: 'Zurück zu den Stundenideen' }).click()
+    await expect(idee).toHaveAttribute('aria-expanded', 'true')
+    await expect(idee).toBeInViewport()
+    await page.getByRole('button', { name: 'Zurück zum Klassenraum' }).click()
+    await expect(page.getByTestId('classroom-index-ideen')).toBeInViewport()
+    await expect(hauptnavigation(page)).toBeVisible()
+  })
+}

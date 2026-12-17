@@ -13,6 +13,7 @@ import SetupStep       from './steps/SetupStep'
 import LobbyStep       from './steps/LobbyStep'
 import LiveStep        from './steps/LiveStep'
 import EndStep         from './steps/EndStep'
+import StundenideenStep from './steps/StundenideenStep'
 import './TeacherClassroomTab.css'
 
 const Arbeitsblaetter = lazy(() => import('../einstieg/Arbeitsblaetter'))
@@ -20,9 +21,9 @@ const Arbeitsblaetter = lazy(() => import('../einstieg/Arbeitsblaetter'))
 // Unterseiten, die als Vollbild-Takeover rendern (eigener Zurück-Pfeil +
 // zentrierter Titel, wie ein Modus-Klick auf der Spielmodi-Seite) — OHNE den
 // großen App-Header. Der Rest läuft (noch) in der Landing-Shell.
-const TAKEOVER = new Set([STEPS.LIST, STEPS.SETUP, STEPS.LOBBY, STEPS.LIVE, STEPS.END])
+const TAKEOVER = new Set([STEPS.LIST, STEPS.SETUP, STEPS.LOBBY, STEPS.LIVE, STEPS.END, STEPS.IDEEN])
 
-function StepRouter() {
+function StepRouter({ aktiv }) {
   const { state } = useTeacherClassroom()
   switch (state.currentStep) {
     case STEPS.LIST:  return <SessionListStep />
@@ -30,6 +31,7 @@ function StepRouter() {
     case STEPS.LOBBY: return <LobbyStep />
     case STEPS.LIVE:  return <LiveStep />
     case STEPS.END:   return <EndStep />
+    case STEPS.IDEEN: return <StundenideenStep aktiv={aktiv} />
     case STEPS.INDEX:
     default:          return <ClassroomIndexStep />
   }
@@ -58,7 +60,7 @@ function TeacherClassroomBody({ aktiv, gesamtausgabe, onNavigateToKonto }) {
   if (TAKEOVER.has(state.currentStep)) {
     return (
       <div className="classroom-teacher" lang="de">
-        <StepRouter />
+        <StepRouter aktiv={aktiv} />
       </div>
     )
   }

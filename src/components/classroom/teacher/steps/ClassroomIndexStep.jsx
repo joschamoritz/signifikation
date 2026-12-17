@@ -1,6 +1,7 @@
 // Klassenraum-Index: die Übersicht des Lehrer-Tabs (Aufbau: einstieg/KlassenraumIndex).
 //
 //   Sitzungen      — auf der Tafel der Code der laufenden Sitzung, sonst der Ablauf
+//   Stundenideen   — fertige Abläufe, aus denen direkt eine Sitzung wird
 //   Auswertung     — die letzte Stunde; erst da, wenn es eine mit Abgaben gibt
 //   Arbeitsblätter — derselbe Bereich wie im Kurs-Tab
 //   Beitreten      — selbst mitspielen, zum Ausprobieren oder mit Kolleg:innen
@@ -14,7 +15,7 @@ import { localDateStr } from '../../../../utils/homeUtils'
 import ClassroomHowItWorksNote from '../components/ClassroomHowItWorksNote'
 import JoinCodeForm from '../../student/JoinCodeForm'
 import KlassenraumIndex, { Cta, Zweitweg } from '../../einstieg/KlassenraumIndex'
-import Tafel, { TafelCode, ABLAUF } from '../../einstieg/Tafel'
+import Tafel, { TafelCode, ABLAUF, ZEITEN } from '../../einstieg/Tafel'
 import { arbeitsblaetterEintrag } from '../../einstieg/arbeitsblaetterEintrag'
 
 const SCHWER_UNTER = 40 // wie „hoher Klärbedarf“ in der Auswertung (EndStep)
@@ -83,6 +84,20 @@ function sitzungenEintrag({ sessions, loading, error, dispatch }) {
   }
 }
 
+function ideenEintrag(dispatch) {
+  return {
+    id: 'stundenideen',
+    wort: 'Stundenideen',
+    ipa: '[ˈʃtʊndn̩ʔiˌdeːən]',
+    rolle: 'Lehrkraft',
+    kategorie: 'Ablauf',
+    rand: 'PLAN',
+    text: 'Drei fertige Abläufe für 10, 20 oder 45 Minuten. Wörter wählen, loslegen.',
+    tafel: <Tafel zeichnung={ZEITEN} />,
+    rechts: <Cta onClick={() => dispatch({ type: 'GO_TO_IDEEN' })} data-testid="classroom-index-ideen">Ideen ansehen</Cta>,
+  }
+}
+
 function auswertungEintrag({ session, byLemma }, dispatch) {
   return {
     id: 'auswertung',
@@ -137,6 +152,7 @@ export default function ClassroomIndexStep({ gesamtausgabe = false }) {
     <KlassenraumIndex
       eintraege={[
         sitzungenEintrag({ sessions, loading, error, dispatch }),
+        ideenEintrag(dispatch),
         ...(auswertung ? [auswertungEintrag(auswertung, dispatch)] : []),
         arbeitsblaetterEintrag({ gesamtausgabe, onOeffnen: () => dispatch({ type: 'GO_TO_MATERIAL' }) }),
         beitreten,

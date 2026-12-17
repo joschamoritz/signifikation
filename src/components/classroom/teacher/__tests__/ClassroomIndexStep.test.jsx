@@ -46,7 +46,7 @@ describe('ClassroomIndexStep', () => {
     zeige([])
     fireEvent.click(await screen.findByRole('button', { name: /Erste Sitzung starten/ }))
     expect(stand()).toMatch(/^list\|/)
-    expect(eintraege()).toEqual(['Sitzungen', 'Arbeitsblätter', 'Beitreten'])
+    expect(eintraege()).toEqual(['Sitzungen', 'Stundenideen', 'Arbeitsblätter', 'Beitreten'])
     expect(getSessionResults).not.toHaveBeenCalled()
   })
 
@@ -77,7 +77,7 @@ describe('ClassroomIndexStep', () => {
     expect(balken.map((li) => li.textContent)).toEqual(['Applaus82 %', 'Maßnahme31 %'])
     expect(balken[1].className).toBe('ist-schwer')
     expect(screen.getByText('Deutsch 8b, heute')).toBeTruthy()
-    expect(eintraege()).toEqual(['Sitzungen', 'Auswertung', 'Arbeitsblätter', 'Beitreten'])
+    expect(eintraege()).toEqual(['Sitzungen', 'Stundenideen', 'Auswertung', 'Arbeitsblätter', 'Beitreten'])
     fireEvent.click(screen.getByTestId('classroom-index-auswertung'))
     expect(stand()).toBe('end|s1|true')
   })
