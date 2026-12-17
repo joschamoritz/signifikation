@@ -8,7 +8,9 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-26
+    # Eigenes Image fuer Xcode 27 (macOS 27); auf macos-26 gibt es kein Xcode 27.
+    # Zurueck auf Xcode 26: hier macos-26 und unten XCODE_VERSION 26.6.
+    runs-on: xcode-27
     # Signier- und Upload-Secrets gehoeren ins Environment "release" (nur
     # Branch main). Solange sie noch auf Repo-Ebene liegen, greifen die auch
     # hier – das Environment legt GitHub beim ersten Lauf selbst an.
@@ -21,13 +23,14 @@ jobs:
           persist-credentials: false
 
       - name: Select Xcode
-        # Xcode fest waehlen statt den Standard des Runner-Images zu nehmen:
-        # Wechselt GitHub den Standard auf Xcode 27, wuerde die App still mit
-        # dem iOS-27-SDK gebaut, und das verlangt den Scene-Lifecycle (sonst
-        # Absturz beim Start). Umstellen bewusst ueber die Repository-Variable
-        # IOS_XCODE_VERSION. Verfuegbare Versionen: Readme des Runner-Images.
+        # Xcode fest waehlen statt den Standard des Runner-Images zu nehmen: Der
+        # ist auf xcode-27 die 27.1, und deren SDK ist nur fuer das iPhone Duo.
+        # Das iOS-27-SDK ist ab April 2027 Pflicht und verlangt den
+        # Scene-Lifecycle (SceneDelegate.swift). Umstellen bewusst ueber die
+        # Repository-Variable IOS_XCODE_VERSION. Verfuegbare Versionen: Readme
+        # des Runner-Images (xcode-27-arm64).
         env:
-          XCODE_VERSION: ${{ vars.IOS_XCODE_VERSION || '26.6' }}
+          XCODE_VERSION: ${{ vars.IOS_XCODE_VERSION || '27.2' }}
         run: |
           XCODE_APP="/Applications/Xcode_${XCODE_VERSION}.app"
           if [ ! -d "$XCODE_APP" ]; then
@@ -87,8 +90,12 @@ jobs:
         run: |
           PP_PATH=$RUNNER_TEMP/build_pp.mobileprovision
           echo -n "$BUILD_PROVISION_PROFILE_BASE64" | base64 --decode -o $PP_PATH
-          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
-          cp $PP_PATH ~/Library/MobileDevice/Provisioning\ Profiles
+          # Alter und neuer Ablageort (seit Xcode 16), damit es nicht davon
+          # abhaengt, welchen die gewaehlte Xcode-Version liest
+          for DIR in ~/Library/MobileDevice/Provisioning\ Profiles ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles; do
+            mkdir -p "$DIR"
+            cp "$PP_PATH" "$DIR"
+          done
 
       - name: Inspect Provisioning Profile
         run: |
@@ -238,3 +245,4 @@ jobs:
           # Falls ein Schritt vor dem eigenen Loeschen abbrach
           rm -f "$RUNNER_TEMP/build_certificate.p12" "$RUNNER_TEMP/build_pp.mobileprovision"
           rm -f ~/Library/MobileDevice/Provisioning\ Profiles/build_pp.mobileprovision
+          rm -f ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles/build_pp.mobileprovision
