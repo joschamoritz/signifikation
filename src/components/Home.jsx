@@ -4,11 +4,12 @@ import DayComplete from './DayComplete'
 import Sheet from './ui/Sheet'
 import {
   WEEKDAYS, MONTHS,
-  localDateStr, getISOWeek, parseISODateLocal, computeStreak, streakFlames, buildShareText,
+  localDateStr, getISOWeek, parseISODateLocal, streakFlames, buildShareText,
 } from '../utils/homeUtils'
 import { shareAsImage } from '../utils/shareImage'
 import { lsGet, lsSet } from '../utils/storage'
 import { tagesabschlussAbholen } from '../utils/tagesabschluss'
+import { useSerie } from '../hooks/useSerie'
 import { logError } from '../utils/logError'
 import { useActiveSnapCard } from '../hooks/useActiveSnapCard'
 import { useSnapCardNav } from '../hooks/useSnapCardNav'
@@ -54,7 +55,8 @@ function Home({
     }
   }, [])
 
-  const streak     = computeStreak()
+  const serie      = useSerie()
+  const streak     = serie.laenge
   const today      = new Date()
   const dateStr    = localDateStr(today)
   // Angezeigtes Datum folgt dem Server (Europe/Berlin), nicht der Geraetezeit —
@@ -196,6 +198,11 @@ function Home({
               {streak} {streak === 1 ? 'Tag' : 'Tage'} am Stück
             </span>
           </div>
+        )}
+        {serie.gesternUeberbrueckt && (
+          <p className="test-streak-schutz">
+            Gestern ausgesetzt – die Serie hält. Spiel heute, damit sie weiterläuft.
+          </p>
         )}
 
         {/* ── Raster: Thema / Wörter des Tages ────────────── */}

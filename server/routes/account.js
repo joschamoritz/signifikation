@@ -43,10 +43,14 @@ const getUserCreatedAtStmt = db.prepare(`
 
 // Spieltage für Serie und Kalender: Tage, an denen nur das Wort der Woche (`woche_*`) gespielt wurde, zählen nicht
 // (wie in notifications/streak.js und im Client, der Serie und Kalender nur aus den vier Tagesspielen bildet).
+// Spieltage für Serie und Statistik: Tagesspiele (ohne Wort der Woche) plus
+// Tage mit einem eigenen Wort (custom_lemma_usage, seit 2026-12-17) – dieselbe
+// Menge wie im Streak-Push (server/notifications/streak.js).
 const getPlayedDatesStmt = db.prepare(`
-  SELECT DISTINCT datum
-  FROM stats
-  WHERE user_id = ? AND spiel NOT LIKE 'woche\\_%' ESCAPE '\\'
+  SELECT datum FROM stats
+  WHERE user_id = @userId AND spiel NOT LIKE 'woche\\_%' ESCAPE '\\'
+  UNION
+  SELECT date AS datum FROM custom_lemma_usage WHERE user_id = @userId
   ORDER BY datum
 `)
 
@@ -143,7 +147,7 @@ router.get('/api/v1/account/entitlements', optionalAuthUser, (req, res) => {
 router.get('/api/v1/account/stats', requireAuthUser, (req, res) => {
   try {
     const userId = req.user.id
-    const playedDates = getPlayedDatesStmt.all(userId).map((row) => row.datum)
+    const playedDates = getPlayedDatesStmt.all({ userId }).map((row) => row.datum)
 
     const payload = { playedDates, plays: {} }
     for (const spiel of SPIELE) {

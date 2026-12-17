@@ -1,5 +1,6 @@
 import { lsGet, lsParse } from './storage'
 import { getMedal } from './gameLogic'
+import { berechneSerie, laengsteSerie, verschiebeTag } from '@shared/serie.js'
 
 export const WEEKDAYS = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag']
 export const MONTHS   = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']
@@ -39,30 +40,28 @@ export function readLocalPlayedDates() {
   return new Set([...activity, ...legacy])
 }
 
-export function computeStreak(dateSet = readLocalPlayedDates()) {
-  if (!dateSet.size) return 0
-  const msDay = 86_400_000
-  const today = new Date(); today.setHours(0, 0, 0, 0)
-  const todayStr     = localDateStr(today)
-  const yesterdayStr = localDateStr(new Date(today - msDay))
-  if (!dateSet.has(todayStr) && !dateSet.has(yesterdayStr)) return 0
-  let d = dateSet.has(todayStr) ? new Date(today) : new Date(today - msDay)
-  let streak = 0
-  while (dateSet.has(localDateStr(d))) { streak++; d = new Date(d - msDay) }
-  return streak
+// Serie nach der gemeinsamen Regel (shared/serie.js, mit Schutztag) – dieselbe
+// Regel rechnet der Server für den Streak-Push.
+// gesternUeberbrueckt: gestern verpasst, heute noch nicht gespielt → die Serie
+// hängt am heutigen Spiel (Hinweis auf der Startseite).
+export function computeStreakInfo(dateSet = readLocalPlayedDates(), heute = localDateStr(new Date())) {
+  const { laenge, ueberbrueckt } = berechneSerie(dateSet, heute)
+  const gestern = verschiebeTag(heute, -1)
+  return {
+    laenge,
+    ueberbrueckt,
+    gesternUeberbrueckt: laenge > 0 && !dateSet.has(heute) && ueberbrueckt.includes(gestern),
+  }
 }
 
+export function computeStreak(dateSet = readLocalPlayedDates()) {
+  return computeStreakInfo(dateSet).laenge
+}
+
+// Vorwärts gerechnet kann die Schutztag-Regel an einer anderen Lücke greifen
+// als rückwärts; die aktuelle Serie ist deshalb die Untergrenze.
 export function computeLongestStreak(dateSet = readLocalPlayedDates()) {
-  const dates = [...dateSet].sort()
-  if (!dates.length) return 0
-  const msDay = 86_400_000
-  let longest = 1, current = 1
-  for (let i = 1; i < dates.length; i++) {
-    const diff = (new Date(dates[i]) - new Date(dates[i - 1])) / msDay
-    if (diff === 1) { current++; if (current > longest) longest = current }
-    else current = 1
-  }
-  return longest
+  return Math.max(laengsteSerie(dateSet), computeStreak(dateSet))
 }
 
 export function computePlayedDays(dateSet = readLocalPlayedDates()) {

@@ -57,12 +57,18 @@ describe('computeStreakFromDates (reine Funktion)', () => {
     expect(computeStreakFromDates(['2026-06-19', '2026-06-18'], TODAY)).toBe(2)
   })
 
-  it('ist 0, wenn weder heute noch gestern gespielt wurde', () => {
-    expect(computeStreakFromDates(['2026-06-18', '2026-06-17'], TODAY)).toBe(0)
+  it('ist 0, wenn die letzten zwei Tage verpasst wurden', () => {
+    expect(computeStreakFromDates(['2026-06-17', '2026-06-16'], TODAY)).toBe(0)
   })
 
-  it('bricht bei einer Lücke ab', () => {
-    expect(computeStreakFromDates(['2026-06-20', '2026-06-18', '2026-06-17'], TODAY)).toBe(1)
+  it('überbrückt einen einzelnen verpassten Tag (Schutztag, shared/serie.js)', () => {
+    expect(computeStreakFromDates(['2026-06-20', '2026-06-18', '2026-06-17'], TODAY)).toBe(3)
+    // gestern verpasst, heute noch offen: die Serie hält
+    expect(computeStreakFromDates(['2026-06-18', '2026-06-17'], TODAY)).toBe(2)
+  })
+
+  it('bricht bei zwei verpassten Tagen ab', () => {
+    expect(computeStreakFromDates(['2026-06-20', '2026-06-17', '2026-06-16'], TODAY)).toBe(1)
   })
 
   it('ist 0 bei leerer Menge', () => {
@@ -163,15 +169,48 @@ describe('Serie ignoriert Spiele zum Wort der Woche (Schlüssel woche_*)', () =>
     expect(computeServerStreak(userW, NOW)).toBe(0)
     // Wort der Woche UND Tagesspiel am selben Tag: der Tag zählt (durch das Tagesspiel), nicht doppelt
     expect(computeServerStreak(userM, NOW)).toBe(3)
-    // Wort der Woche gestern und heute füllt die Lücke nicht: die Serie endet bei vorgestern
-    expect(computeServerStreak(userG, NOW)).toBe(0)
+    // Wort der Woche gestern und heute zählt nicht; gestern ist dann ein Schutztag,
+    // die drei Tage davor bleiben die Serie (heute noch offen)
+    expect(computeServerStreak(userG, NOW)).toBe(3)
   })
 
   it('eligibleStreakSavers: wer nur das Wort der Woche spielt, hat keine Serie zu retten', () => {
     const byId = new Map(eligibleStreakSavers(NOW).map((s) => [s.userId, s.streak]))
     expect(byId.has(userW)).toBe(false)
     expect(byId.get(userM)).toBe(3)
-    expect(byId.has(userG)).toBe(false)
+    // Serie hängt über den Schutztag am heutigen Spiel → Erinnerung
+    expect(byId.get(userG)).toBe(3)
+  })
+})
+
+describe('Eigenes Wort zählt für die Serie (custom_lemma_usage)', () => {
+  const userE = uid('e') // Tagesspiele vorgestern und davor, gestern nur ein eigenes Wort
+  const userV = uid('v') // vorgestern gespielt, gestern nichts → Schutztag, Erinnerung heute
+
+  beforeAll(() => {
+    for (const u of [userE, userV]) { addUser(u); addSub(u) }
+    play(userE, '2026-06-17'); play(userE, '2026-06-18')
+    db.prepare('INSERT INTO custom_lemma_usage (user_id, date, count) VALUES (?, ?, 1)').run(userE, '2026-06-19')
+    play(userV, '2026-06-16'); play(userV, '2026-06-17'); play(userV, '2026-06-18')
+  })
+
+  afterAll(() => {
+    for (const u of [userE, userV]) {
+      db.prepare('DELETE FROM stats WHERE user_id = ?').run(u)
+      db.prepare('DELETE FROM custom_lemma_usage WHERE user_id = ?').run(u)
+      db.prepare('DELETE FROM push_subscriptions WHERE user_id = ?').run(u)
+      db.prepare('DELETE FROM user WHERE id = ?').run(u)
+    }
+  })
+
+  it('ein Tag mit eigenem Wort hält die Serie', () => {
+    expect(computeServerStreak(userE, NOW)).toBe(3)
+    expect(new Map(eligibleStreakSavers(NOW).map((x) => [x.userId, x.streak])).get(userE)).toBe(3)
+  })
+
+  it('Erinnerung auch, wenn gestern ein Schutztag war', () => {
+    expect(computeServerStreak(userV, NOW)).toBe(3)
+    expect(new Map(eligibleStreakSavers(NOW).map((x) => [x.userId, x.streak])).get(userV)).toBe(3)
   })
 })
 

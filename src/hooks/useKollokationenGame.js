@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getMedal } from '../utils/gameLogic'
-import { getPlayedToday, savePlayedGame } from '../utils/dailyProgress'
+import { getPlayedToday, markActivity, savePlayedGame } from '../utils/dailyProgress'
 import { postStat } from '../api/stats'
 
 export function useKollokationenGame({ keys, serverDatum, lemmata }) {
@@ -50,7 +50,10 @@ export function useKollokationenGame({ keys, serverDatum, lemmata }) {
   const handleRoundComplete = useCallback((score, selectedWords) => {
     setRoundScores([score])
 
-    if (!selectedLemma || selectedLemma.isCustom) return
+    if (!selectedLemma) return
+    // Eigenes Wort: kein Tagesergebnis und keine Statistik, aber der Tag zählt
+    // für die Serie (seit 2026-12-17; der Server zählt ihn über custom_lemma_usage).
+    if (selectedLemma.isCustom) { markActivity(keys.dateStr); return }
 
     const total     = score
     const maxPoints = 10

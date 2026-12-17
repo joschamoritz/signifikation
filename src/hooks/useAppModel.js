@@ -13,6 +13,7 @@ import { useSpezialwocheResults } from './useSpezialwocheResults'
 import { useDayRollover } from './useDayRollover'
 import { useGameScreenProps } from './useGameScreenProps'
 import { makeDailyKeys } from '../utils/dailyProgress'
+import { useSpieltageAbgleich } from './useSpieltageAbgleich'
 import { startVT } from '../utils/viewTransition'
 
 export function useAppModel() {
@@ -50,6 +51,7 @@ export function useAppModel() {
   } = useDailyContent()
   const { gesamtausgabeUnlocked, gesamtausgabePermanent, loggedIn, classroomTeacher, customLemma: customLemmaQuota, refreshEntitlements } = useEntitlements()
   usePaywall({ refreshEntitlements })
+  useSpieltageAbgleich(loggedIn)
 
   const appRef = useRef(null)
 

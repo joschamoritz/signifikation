@@ -594,6 +594,15 @@
   gap: 5px;
   white-space: nowrap;
 }
+/* Schutztag: gestern verpasst, die Serie hängt am heutigen Spiel */
+.test-streak-schutz {
+  margin: 0;
+  padding: 0 16px 4px;
+  text-align: center;
+  color: var(--t-muted);
+  font-family: var(--t-sans);
+  font-size: 0.75rem;
+}
 
 /* ── Gespielte Wörter (in Einträgen) ──────────────────────── */
 .test-played-list {

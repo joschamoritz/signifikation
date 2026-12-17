@@ -6,6 +6,7 @@ import LueckenfuellerSelection from './LueckenfuellerSelection'
 import { useEdgeSwipeBack } from '../hooks/useEdgeSwipeBack'
 import { naechstesLemma, naechsterModus } from '../utils/weiterAktionen'
 import { tagesabschlussAnfragen } from '../utils/tagesabschluss'
+import { markActivity } from '../utils/dailyProgress'
 // Quiz ist groß und wird erst nach Lemma-Wahl gebraucht.
 // BelegePanel mit logDice-Sortierung wird automatisch mit-lazy-geladen.
 const Quiz = lazy(() => import('./Quiz'))
@@ -137,6 +138,12 @@ export default function AppGameScreens({
     ], currentKey)
     return mode && onGoToPhase ? { label: mode.label, onPlay: () => onGoToPhase(mode.phase) } : null
   }, [lemmata, playedIds, wortzwilling, wzPlayed, zeitenwende, zwPlayed, lueckenfuellerLemma, lfPlayed, onGoToPhase])
+
+  // Eigenes Wort fertig gespielt: kein Tagesergebnis, aber der Tag zählt für
+  // die Serie (seit 2026-12-17; der Server zählt ihn über custom_lemma_usage).
+  const eigenesWortGespielt = useCallback(() => {
+    if (serverDatum) markActivity(serverDatum)
+  }, [serverDatum])
 
   // „Tagesbilanz“: zur Startseite, die dort den Tagesabschluss öffnet.
   const zumTagesabschluss = useCallback(() => {
@@ -375,7 +382,7 @@ export default function AppGameScreens({
           <Zeitenwende
             data={customGame.data}
             onBack={onExitCustomGame}
-            onFinish={() => {}}
+            onFinish={eigenesWortGespielt}
             savedResult={null}
             initialProgress={null}
             weiter={weiterSpiel}
@@ -388,7 +395,7 @@ export default function AppGameScreens({
           <WortZwilling
             data={customGame.data}
             onBack={onExitCustomGame}
-            onFinish={() => {}}
+            onFinish={eigenesWortGespielt}
             savedResult={null}
             weiter={weiterSpiel}
             onHome={onBackToHome}
@@ -401,7 +408,7 @@ export default function AppGameScreens({
             data={customGame.data.lueckenfueller}
             lemmaName={customGame.data.lemma}
             onBack={onExitCustomGame}
-            onFinish={() => {}}
+            onFinish={eigenesWortGespielt}
             savedResult={null}
             initialProgress={null}
             weiter={weiterSpiel}

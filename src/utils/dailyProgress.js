@@ -14,11 +14,36 @@ export function getPlayedToday(key) {
   return Array.isArray(value) ? value : []
 }
 
+// Spieltage (Serie 🔥, Statistik) liegen unter sig_activity; nach jeder
+// Änderung meldet SPIELTAGE_EVENT das der Startseite und dem Kopf (useSerie).
+export const SPIELTAGE_EVENT = 'sig-spieltage'
+const SPIELTAGE_MAX = 365
+
+function meldeSpieltage() {
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(SPIELTAGE_EVENT))
+}
+
 export function markActivity(dateStr) {
   const activity = lsParse(lsGet('sig_activity'), [])
   if (!activity.includes(dateStr)) {
-    lsSet('sig_activity', JSON.stringify([dateStr, ...activity].slice(0, 365)))
+    lsSet('sig_activity', JSON.stringify([dateStr, ...activity].slice(0, SPIELTAGE_MAX)))
+    meldeSpieltage()
   }
+}
+
+// Spieltage aus dem Konto (/account/stats › playedDates) übernehmen: So gilt
+// die Serie auf jedem Gerät, auf dem man angemeldet ist. Nur hinzufügen, nie
+// lokale Tage entfernen (anonym gespielte Tage kennt der Server nicht).
+export function uebernehmeSpieltage(dates) {
+  if (!Array.isArray(dates) || !dates.length) return false
+  const activity = lsParse(lsGet('sig_activity'), [])
+  const vorhanden = new Set(activity)
+  const neu = dates.filter((d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && !vorhanden.has(d))
+  if (!neu.length) return false
+  const alle = [...vorhanden, ...neu].sort().reverse().slice(0, SPIELTAGE_MAX)
+  lsSet('sig_activity', JSON.stringify(alle))
+  meldeSpieltage()
+  return true
 }
 
 function saveHistory(storageKey, dateStr, medal, emoji) {

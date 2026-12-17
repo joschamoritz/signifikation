@@ -5,7 +5,8 @@
  * die Serie reißt – einmal abends um 19:00 Europe/Berlin, zusätzlich zum
  * 08:00-Broadcast (scheduler.js). Zielgruppe (alle Bedingungen):
  *   1. eingeloggt (stats.user_id != '')
- *   2. hat GESTERN (Berlin) gespielt  → Serie ist „lebendig“
+ *   2. Serie läuft noch: gestern gespielt, oder vorgestern gespielt und
+ *      gestern als Schutztag überbrückt (shared/serie.js)
  *   3. hat HEUTE (Berlin) noch NICHT gespielt → Serie in Gefahr
  *   4. hat mindestens ein Push-Gerät registriert
  *   5. aktuelle Serienlänge >= MIN_STREAK
@@ -17,7 +18,9 @@
  * NICHT: ein Tag, an dem nur das Wort der Woche gespielt wurde, hält die Serie
  * nicht (Entscheidung 2026-10; der Client zählt nur die vier Tagesspiele).
  * Der Streak ist die Zahl aufeinanderfolgender Tage, die in
- * Berlin-heute oder Berlin-gestern endet. Reichweite ehrlich: nur eingeloggte
+ * Berlin-heute oder Berlin-gestern endet; seit 2026-12-17 mit Schutztag
+ * (ein verpasster Tag pro sieben Tage, Regel in shared/serie.js) und mit
+ * Tagen, an denen ein eigenes Wort gespielt wurde (custom_lemma_usage). Reichweite ehrlich: nur eingeloggte
  * Abonnenten – anonyme Spieler haben keinen Server-Streak.
  *
  * Catch-up wie scheduler.js: app_state.streak_push_last_sent merkt sich den
@@ -32,6 +35,7 @@ import logger from '../logger.js'
 import { reportAlert } from '../alerting.js'
 import { sendPushToUser } from './sender.js'
 import { buildStreakPayload } from './templates.js'
+import { berechneSerie } from '../../shared/serie.js'
 
 const TIMEZONE = 'Europe/Berlin'
 const SEND_HOUR = 19
@@ -78,53 +82,55 @@ function markSent(now = new Date()) {
   setStateStmt.run(STATE_KEY, berlinDateStr(now), Date.now())
 }
 
-// ── Streak-Ableitung aus stats ───────────────────────────────────
+// ── Streak-Ableitung aus stats (+ Eigenes Lemma) ─────────────────
+// Spieltage eines Kontos: die vier Tagesspiele aus stats (ohne Wort der Woche)
+// und – seit 2026-12-17 – Tage mit einem eigenen Wort (custom_lemma_usage,
+// Berlin-Datum, gezählt beim Start über /custom-lemma/play). Dieselbe Menge
+// liefert /api/v1/account/stats als playedDates an die App.
 const getUserPlayDatesStmt = db.prepare(`
-  SELECT DISTINCT datum
-  FROM stats
-  WHERE user_id = ? AND datum >= ?
+  SELECT datum FROM stats
+  WHERE user_id = @userId AND datum >= @since
     AND spiel NOT LIKE 'woche\\_%' ESCAPE '\\'
+  UNION
+  SELECT date AS datum FROM custom_lemma_usage
+  WHERE user_id = @userId AND date >= @since
   ORDER BY datum DESC
 `)
 
-// Kandidaten: gestern gespielt, heute NICHT, mit mindestens einem Push-Gerät.
-// JOIN auf push_subscriptions.user_id (nullable) schließt anonyme Subs (NULL)
-// automatisch aus, da s.user_id != ''.
+// Kandidaten: gestern oder vorgestern gespielt (vorgestern: gestern ist dann
+// ein Schutztag, die Serie hängt an heute), heute NICHT, mit mindestens einem
+// Push-Gerät. Ob die Serie wirklich noch läuft (Schutztag frei?), prüft
+// danach berechneSerie. JOIN auf push_subscriptions.user_id (nullable)
+// schließt anonyme Subs (NULL) automatisch aus.
 const getStreakCandidatesStmt = db.prepare(`
-  SELECT DISTINCT s.user_id AS userId
-  FROM stats s
-  JOIN push_subscriptions p ON p.user_id = s.user_id
-  WHERE s.user_id != ''
-    AND s.datum = @yesterday
-    AND s.spiel NOT LIKE 'woche\\_%' ESCAPE '\\'
+  WITH tage AS (
+    SELECT user_id, datum FROM stats
+    WHERE user_id != '' AND datum >= @vorgestern
+      AND spiel NOT LIKE 'woche\\_%' ESCAPE '\\'
+    UNION
+    SELECT user_id, date AS datum FROM custom_lemma_usage
+    WHERE date >= @vorgestern
+  )
+  SELECT DISTINCT t.user_id AS userId
+  FROM tage t
+  JOIN push_subscriptions p ON p.user_id = t.user_id
+  WHERE t.datum IN (@yesterday, @vorgestern)
     AND NOT EXISTS (
-      SELECT 1 FROM stats t
-      WHERE t.user_id = s.user_id AND t.datum = @today
-        AND t.spiel NOT LIKE 'woche\\_%' ESCAPE '\\'
+      SELECT 1 FROM tage h WHERE h.user_id = t.user_id AND h.datum = @today
     )
 `)
 
 /**
- * Reine Streak-Berechnung aus einer Menge von Spieltagen (YYYY-MM-DD).
- * Spiegelt computeStreak im Client: Anker ist heute, sonst gestern; von dort
- * werden aufeinanderfolgende Tage rückwärts gezählt.
+ * Reine Streak-Berechnung aus einer Menge von Spieltagen (YYYY-MM-DD) nach
+ * der gemeinsamen Regel in shared/serie.js (mit Schutztag) – deckungsgleich
+ * mit computeStreak in der App.
  *
  * @param {Iterable<string>} playedDates
  * @param {string} todayStr  Berlin-Datum „heute“ (YYYY-MM-DD)
  * @returns {number}
  */
 export function computeStreakFromDates(playedDates, todayStr) {
-  const set = playedDates instanceof Set ? playedDates : new Set(playedDates)
-  if (!set.size) return 0
-  const yesterdayStr = shiftDate(todayStr, -1)
-  if (!set.has(todayStr) && !set.has(yesterdayStr)) return 0
-  let cursor = set.has(todayStr) ? todayStr : yesterdayStr
-  let streak = 0
-  while (set.has(cursor)) {
-    streak += 1
-    cursor = shiftDate(cursor, -1)
-  }
-  return streak
+  return berechneSerie(playedDates, todayStr).laenge
 }
 
 /**
@@ -134,7 +140,7 @@ export function computeStreakFromDates(playedDates, todayStr) {
 export function computeServerStreak(userId, now = new Date()) {
   const today = berlinDateStr(now)
   const since = shiftDate(today, -STREAK_LOOKBACK_DAYS)
-  const rows = getUserPlayDatesStmt.all(String(userId), since)
+  const rows = getUserPlayDatesStmt.all({ userId: String(userId), since })
   return computeStreakFromDates(rows.map((r) => r.datum), today)
 }
 
@@ -147,7 +153,7 @@ export function computeServerStreak(userId, now = new Date()) {
 export function eligibleStreakSavers(now = new Date(), { minStreak = MIN_STREAK } = {}) {
   const today = berlinDateStr(now)
   const yesterday = shiftDate(today, -1)
-  const candidates = getStreakCandidatesStmt.all({ today, yesterday })
+  const candidates = getStreakCandidatesStmt.all({ today, yesterday, vorgestern: shiftDate(today, -2) })
 
   const result = []
   for (const { userId } of candidates) {

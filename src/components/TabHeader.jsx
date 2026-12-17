@@ -2,11 +2,11 @@ import {
   WEEKDAYS,
   MONTHS,
   localDateStr,
-  computeStreak,
 } from '../utils/homeUtils'
+import { useSerie } from '../hooks/useSerie'
 
 export default function TabHeader({ extraRight = null }) {
-  const streak = computeStreak()
+  const streak = useSerie().laenge
   const today = new Date()
   const dateStr = localDateStr(today)
 
