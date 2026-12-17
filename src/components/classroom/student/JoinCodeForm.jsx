@@ -8,6 +8,7 @@
 // ohne Extra-Klick zur separaten Beitritts-Seite).
 import { useState, useRef, lazy, Suspense } from 'react'
 import { navigate } from '../routing'
+import { useOhneTastaturSchub } from '../../../hooks/useOhneTastaturSchub'
 
 const QrScanner = lazy(() => import('./QrScanner'))
 
@@ -25,6 +26,7 @@ export default function JoinCodeForm({ initialError = null, scanButtonClassName 
   const [shake, setShake]       = useState(false)
   const [scanning, setScanning] = useState(false)
   const inputRef                = useRef(null)
+  const ohneTastaturSchub       = useOhneTastaturSchub()
 
   function handleChange(e) {
     const v = normalizeCode(e.target.value)
@@ -89,6 +91,7 @@ export default function JoinCodeForm({ initialError = null, scanButtonClassName 
           value={code}
           onChange={handleChange}
           onPaste={handlePaste}
+          {...ohneTastaturSchub}
           placeholder="hier eintippen"
           maxLength={30}
           aria-invalid={!!error}
