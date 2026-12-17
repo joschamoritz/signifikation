@@ -1,5 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { getMedal } from '../utils/gameLogic'
+import WeiterLeiste from './WeiterLeiste'
+import { weiterAktionen } from '../utils/weiterAktionen'
 import '../styles/lueckenfueller.css'
 
 // ── Hilfsfunktion: Satz mit Lücke(n) rendern ──────────────
@@ -50,7 +52,7 @@ const BackArrow = () => (
 )
 
 // ── Ergebnisseite ─────────────────────────────────────────
-function ResultsScreen({ data, scores, onBack }) {
+function ResultsScreen({ data, scores, onBack, onHome, weiter = null }) {
   const maxPoints = data.reduce((s, r) => s + r.punkte, 0)
   const total  = scores.reduce((s, p) => s + p, 0)
   const medal  = getMedal(total, maxPoints)
@@ -114,7 +116,7 @@ function ResultsScreen({ data, scores, onBack }) {
   }
 
   return (
-    <div className="screen lf-screen">
+    <div className="screen lf-screen lf-screen--results">
       <button className="back-btn" type="button" onClick={onBack} aria-label="Zurück zur Startseite"><BackArrow /></button>
       <header className="lf-header">
         <span className="quiz-game-badge">Lückenfüller</span>
@@ -134,6 +136,9 @@ function ResultsScreen({ data, scores, onBack }) {
         </div>
         <p className="results-medal">{medal.emoji} {medal.label}</p>
       </div>
+
+      {/* Weiter-Leiste: schwebt wie die Tab-Leiste über dem Inhalt */}
+      <WeiterLeiste onHome={onHome ?? onBack} actions={weiterAktionen(weiter)} />
     </div>
   )
 }
@@ -444,10 +449,16 @@ export default function Lueckenfueller({
   onFinish,
   savedResult,
   initialProgress,
+  weiter = null,            // Weiter-Leiste im Ergebnis (utils/weiterAktionen.js)
+  onHome,                   // „Start“ der Weiter-Leiste; ohne Angabe onBack
 }) {
   const [phase,  setPhase]  = useState(savedResult ? 'results' : 'play')
   const [round,  setRound]  = useState(initialProgress?.round ?? 0)
   const [scores, setScores] = useState(initialProgress?.scores ?? [])
+
+  // Jedes Wort beginnt oben – auch über die Weiter-Leiste aus einem
+  // heruntergescrollten Ergebnis.
+  useEffect(() => { window.scrollTo(0, 0) }, [])
 
   // Wird an Unterrunden weitergegeben – speichert den aktuellen Spielstand beim Zurück-Klick
   function handleMidGameBack() {
@@ -460,6 +471,8 @@ export default function Lueckenfueller({
         data={data}
         scores={savedResult ? savedResult.scores : scores}
         onBack={() => onBack(null)}
+        onHome={onHome}
+        weiter={weiter}
       />
     )
   }

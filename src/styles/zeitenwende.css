@@ -389,8 +389,9 @@
 .zw-results-score--top .zw-results-label  { font-size: 0.78rem; margin-top: 0 }
 
 /* Ergebnis-Screen-Layout: scrollbarer Mittelteil + sticky Footer */
+/* Unten Platz für die schwebende Weiter-Leiste (WeiterLeiste.jsx). */
 .zw-screen--results {
-  padding-block: 32px 0;
+  padding-block: 32px calc(var(--tabbar-reserve) + 20px);
 }
 .zw-header--results {
   margin-bottom: 12px;
@@ -407,15 +408,6 @@
   margin: 0 -4px;
   padding: 0 4px 8px;
 }
-.zw-results-footer {
-  position: sticky;
-  bottom: 0;
-  background: var(--bg);
-  padding: 12px 0 max(8px, env(safe-area-inset-bottom));
-  border-top: 1px solid var(--border);
-  z-index: 5;
-}
-
 .zw-results-medal {
   font-size: 2.5rem;
   line-height: 1;

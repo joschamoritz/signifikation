@@ -5,7 +5,7 @@ import EigenesLemma from './EigenesLemma'
 import ExternalLink from './ExternalLink'
 import WiktionaryHinweis from './WiktionaryHinweis'
 
-export default function LueckenfuellerSelection({ data, thema, themaKurz, themaQuelle, onPlay, onViewDaily, lfPlayed = null, onBack, spezialwoche = null, swLfPlayed = null, onPlaySpezial, onViewSpezial, customLemma = null, onCustomPlay, onShowPremium }) {
+export default function LueckenfuellerSelection({ data, thema, themaKurz, themaQuelle, onPlay, onViewDaily, lfPlayed = null, onBack, spezialwoche = null, swLfPlayed = null, onPlaySpezial, onViewSpezial, customLemma = null, onCustomPlay, onShowPremium, openCustom = false }) {
   const { lemma, pos, notiz, link } = data ?? {}
   const [notizOpen, setNotizOpen] = useState(false)
   const isPlayed = !!lfPlayed
@@ -107,7 +107,7 @@ export default function LueckenfuellerSelection({ data, thema, themaKurz, themaQ
         )}
 
         {/* ── Eigenes Lemma (Premium) ─── */}
-        <EigenesLemma mode="lueckenfueller" customLemma={customLemma} onPlay={onCustomPlay} onShowPremium={onShowPremium} />
+        <EigenesLemma mode="lueckenfueller" customLemma={customLemma} onPlay={onCustomPlay} onShowPremium={onShowPremium} initialOpen={openCustom} />
 
         <WiktionaryHinweis />
       </div>

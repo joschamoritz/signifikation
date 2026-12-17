@@ -5,7 +5,7 @@ import EigenesLemma from './EigenesLemma'
 import ExternalLink from './ExternalLink'
 import WiktionaryHinweis from './WiktionaryHinweis'
 
-export default function ZeitenwendeSelection({ data, thema, themaKurz, themaQuelle, onPlay, onViewDaily, zwPlayed = null, onBack, spezialwoche = null, swZwPlayed = null, onPlaySpezial, onViewSpezial, customLemma = null, onCustomPlay, onShowPremium }) {
+export default function ZeitenwendeSelection({ data, thema, themaKurz, themaQuelle, onPlay, onViewDaily, zwPlayed = null, onBack, spezialwoche = null, swZwPlayed = null, onPlaySpezial, onViewSpezial, customLemma = null, onCustomPlay, onShowPremium, openCustom = false }) {
   const { lemma, ipa: savedIpa, definitionen: savedDefs, notiz, link } = data ?? {}
   const [notizOpen, setNotizOpen] = useState(false)
   const isPlayed = !!zwPlayed
@@ -106,7 +106,7 @@ export default function ZeitenwendeSelection({ data, thema, themaKurz, themaQuel
         )}
 
         {/* ── Eigenes Lemma (Premium) ─── */}
-        <EigenesLemma mode="zeitenwende" customLemma={customLemma} onPlay={onCustomPlay} onShowPremium={onShowPremium} />
+        <EigenesLemma mode="zeitenwende" customLemma={customLemma} onPlay={onCustomPlay} onShowPremium={onShowPremium} initialOpen={openCustom} />
 
         <WiktionaryHinweis />
       </div>

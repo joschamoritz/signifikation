@@ -3,6 +3,8 @@
    ============================================================ */
 
 .lf-screen { gap: 12px }
+/* Ergebnis: unten Platz für die schwebende Weiter-Leiste (WeiterLeiste.jsx). */
+.lf-screen--results { padding-bottom: calc(var(--tabbar-reserve) + 20px) }
 
 /* ── Header ───────────────────────────────────────────────── */
 

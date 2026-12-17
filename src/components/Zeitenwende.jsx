@@ -5,6 +5,8 @@ import { getMedal } from '../utils/gameLogic'
 import { hapticLight, hapticMedium } from '../utils/haptics'
 import { API } from '../config'
 import { apiGet } from '../api/client'
+import WeiterLeiste from './WeiterLeiste'
+import { weiterAktionen } from '../utils/weiterAktionen'
 import '../styles/zeitenwende.css'
 
 const TOTAL                   = 10
@@ -20,7 +22,7 @@ function PeriodChip({ periode }) {
 }
 
 /** Ergebnisansicht */
-function ZWResults({ lemma, words, answers, onBack, ipa }) {
+function ZWResults({ lemma, words, answers, onBack, onHome, weiter = null, ipa }) {
   const score     = answers.filter((a, i) => a === words[i].periode).length
   const medal     = getMedal(score, TOTAL)
   const zwHistory = lsParse(lsGet('sig_zw_history'), []).slice(0, 14).reverse()
@@ -85,12 +87,8 @@ function ZWResults({ lemma, words, answers, onBack, ipa }) {
         </div>
       </div>
 
-      {/* Sticky Footer */}
-      <div className="zw-results-footer">
-        <button type="button" className="btn-primary btn-full" onClick={onBack}>
-          Zur Startseite
-        </button>
-      </div>
+      {/* Weiter-Leiste: schwebt wie die Tab-Leiste über dem Inhalt */}
+      <WeiterLeiste onHome={onHome ?? onBack} actions={weiterAktionen(weiter)} />
     </div>
   )
 }
@@ -109,6 +107,8 @@ export default function Zeitenwende({
   onProgress,
   disableProgress = false,
   hideHeader = false,
+  weiter = null,            // Weiter-Leiste im Ergebnis (utils/weiterAktionen.js)
+  onHome,                   // „Start“ der Weiter-Leiste; ohne Angabe onBack
 }) {
   const { lemma, words, ipa = '', definitionen = [] } = data
 
@@ -119,6 +119,13 @@ export default function Zeitenwende({
   const isClassroom = mode === 'classroom'
   const total = isClassroom ? (Array.isArray(words) ? words.length : 0) : TOTAL
   const submittedRef = useRef(false)
+
+  // Jedes Wort beginnt oben – auch über die Weiter-Leiste aus einem
+  // heruntergescrollten Ergebnis.
+  useEffect(() => {
+    if (!isClassroom) window.scrollTo(0, 0)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const [round,   setRound]   = useState(initialProgress?.round ?? 0)
   const [answers, setAnswers] = useState(initialProgress?.answers ?? savedResult?.answers ?? [])
@@ -344,7 +351,7 @@ export default function Zeitenwende({
   }, [feedback, swiping])
 
   if (phase === 'results') {
-    return <ZWResults lemma={lemma} words={words} answers={answers} onBack={() => onBack(null)} ipa={ipa} definitionen={definitionen} />
+    return <ZWResults lemma={lemma} words={words} answers={answers} onBack={() => onBack(null)} onHome={onHome} weiter={weiter} ipa={ipa} definitionen={definitionen} />
   }
 
   const currentWord   = words[round]

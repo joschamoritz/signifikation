@@ -154,30 +154,62 @@ export default function AppGameScreens({
     }
   }, [phase, selectedLemma, lemmata, spezialwoche, playedIds, handleLemmaSelect, naechsterModusFuer, onCustomLemmaOpen])
 
-  // Wort-Zwilling: das andere Paar des Tages (Tagespaar ↔ Wort der Woche),
-  // solange es offen ist; danach eigenes Paar + nächster Modus.
-  const weiterWz = useMemo(() => {
-    const quelle = phase === 'wortzwilling' ? 'tag'
-      : phase === 'sw-wz' ? 'woche'
-      : phase === 'custom-play' && customGame?.mode === 'wortzwilling' ? 'eigen'
-      : null
-    if (!quelle) return null
+  // Wort-Zwilling, Zeitenwende, Lückenfüller: je ein Tagesspiel und ein Wort
+  // der Woche. Die Leiste führt zum jeweils anderen, solange es offen ist;
+  // danach eigenes Wort/Paar + nächster Modus.
+  const weiterSpiel = useMemo(() => {
     const paar = (d) => `${d.wortA} · ${d.wortB}`
-    const swWz = spezialwoche?.wortzwilling ?? null
+    const spiele = {
+      wortzwilling: {
+        phasen: { wortzwilling: 'tag', 'sw-wz': 'woche' },
+        auswahl: 'wortzwilling-selection',
+        tag: wortzwilling && { label: paar(wortzwilling), played: wzPlayed, onPlay: onWortzwillingPlay },
+        woche: spezialwoche?.wortzwilling && { label: paar(spezialwoche.wortzwilling), played: swWzPlayed, onPlay: onSwWzPlay },
+        nextOverline: 'Nächstes Paar',
+        customLabel: 'Eigenes Paar',
+      },
+      zeitenwende: {
+        phasen: { zeitenwende: 'tag', 'sw-zeitenwende': 'woche' },
+        auswahl: 'zeitenwende-selection',
+        tag: zeitenwende && { label: zeitenwende.lemma, played: zwPlayed, onPlay: onZeitenwendePlay },
+        woche: spezialwoche?.zeitenwende && { label: spezialwoche.zeitenwende.lemma, played: swZwPlayed, onPlay: onSwZwPlay },
+        nextOverline: 'Nächstes Wort',
+        customLabel: 'Eigenes Wort',
+      },
+      lueckenfueller: {
+        phasen: { lueckenfueller: 'tag', 'sw-lf': 'woche' },
+        auswahl: 'lueckenfueller-selection',
+        tag: lueckenfuellerLemma?.lueckenfueller && { label: lueckenfuellerLemma.lemma, played: lfPlayed, onPlay: onLueckenfuellerPlay },
+        woche: spezialwoche?.lueckenfuellerLemma?.lueckenfueller && { label: spezialwoche.lueckenfuellerLemma.lemma, played: swLfPlayed, onPlay: onSwLfPlay },
+        nextOverline: 'Nächstes Wort',
+        customLabel: 'Eigenes Wort',
+      },
+    }
+    const key = phase === 'custom-play'
+      ? (spiele[customGame?.mode] ? customGame.mode : null)
+      : Object.keys(spiele).find((k) => spiele[k].phasen[phase])
+    if (!key) return null
+    const spiel = spiele[key]
+    const quelle = phase === 'custom-play' ? 'eigen' : spiel.phasen[phase]
     let next = null
-    if (quelle !== 'tag' && wortzwilling && !wzPlayed) {
-      next = { overline: 'Nächstes Paar', label: paar(wortzwilling), onPlay: onWortzwillingPlay }
-    } else if (quelle !== 'woche' && swWz && !swWzPlayed) {
-      next = { overline: 'Wort der Woche', label: paar(swWz), onPlay: onSwWzPlay }
+    if (quelle !== 'tag' && spiel.tag && !spiel.tag.played) {
+      next = { overline: spiel.nextOverline, label: spiel.tag.label, onPlay: spiel.tag.onPlay }
+    } else if (quelle !== 'woche' && spiel.woche && !spiel.woche.played) {
+      next = { overline: 'Wort der Woche', label: spiel.woche.label, onPlay: spiel.woche.onPlay }
     }
     return {
       next,
-      mode: naechsterModusFuer('wortzwilling'),
-      onCustom: onCustomLemmaOpen ? () => onCustomLemmaOpen('wortzwilling-selection') : null,
-      customLabel: 'Eigenes Paar',
+      mode: naechsterModusFuer(key),
+      onCustom: onCustomLemmaOpen ? () => onCustomLemmaOpen(spiel.auswahl) : null,
+      customLabel: spiel.customLabel,
       isCustom: quelle === 'eigen',
     }
-  }, [phase, customGame, spezialwoche, wortzwilling, wzPlayed, swWzPlayed, onWortzwillingPlay, onSwWzPlay, naechsterModusFuer, onCustomLemmaOpen])
+  }, [
+    phase, customGame, spezialwoche, naechsterModusFuer, onCustomLemmaOpen,
+    wortzwilling, wzPlayed, swWzPlayed, onWortzwillingPlay, onSwWzPlay,
+    zeitenwende, zwPlayed, swZwPlayed, onZeitenwendePlay, onSwZwPlay,
+    lueckenfuellerLemma, lfPlayed, swLfPlayed, onLueckenfuellerPlay, onSwLfPlay,
+  ])
 
   return (
     <>
@@ -236,6 +268,7 @@ export default function AppGameScreens({
           customLemma={customLemmaQuota}
           onCustomPlay={onCustomPlay}
           onShowPremium={onShowPremium}
+          openCustom={selectionOpenCustom}
         />
       )}
       {phase === 'quiz' && selectedLemma && (
@@ -262,7 +295,7 @@ export default function AppGameScreens({
             onBack={onWortzwillingBack}
             onFinish={handleWZFinish}
             savedResult={wzViewOnly ? wzPlayed : null}
-            weiter={weiterWz}
+            weiter={weiterSpiel}
             onHome={onBackToHome}
           />
         </Suspense>
@@ -275,6 +308,8 @@ export default function AppGameScreens({
             onFinish={handleZeitenwendeFinish}
             savedResult={zwViewOnly ? zwPlayed : null}
             initialProgress={zwViewOnly ? null : zwProgress}
+            weiter={weiterSpiel}
+            onHome={onBackToHome}
           />
         </Suspense>
       )}
@@ -295,6 +330,7 @@ export default function AppGameScreens({
           customLemma={customLemmaQuota}
           onCustomPlay={onCustomPlay}
           onShowPremium={onShowPremium}
+          openCustom={selectionOpenCustom}
         />
       )}
       {phase === 'lueckenfueller' && lueckenfuellerLemma?.lueckenfueller && (
@@ -306,6 +342,8 @@ export default function AppGameScreens({
             onFinish={handleLFFinish}
             savedResult={lfViewOnly ? lfPlayed : null}
             initialProgress={lfViewOnly ? null : lfProgress}
+            weiter={weiterSpiel}
+            onHome={onBackToHome}
           />
         </Suspense>
       )}
@@ -319,6 +357,8 @@ export default function AppGameScreens({
             onFinish={() => {}}
             savedResult={null}
             initialProgress={null}
+            weiter={weiterSpiel}
+            onHome={onBackToHome}
           />
         </Suspense>
       )}
@@ -329,7 +369,7 @@ export default function AppGameScreens({
             onBack={onExitCustomGame}
             onFinish={() => {}}
             savedResult={null}
-            weiter={weiterWz}
+            weiter={weiterSpiel}
             onHome={onBackToHome}
           />
         </Suspense>
@@ -343,6 +383,8 @@ export default function AppGameScreens({
             onFinish={() => {}}
             savedResult={null}
             initialProgress={null}
+            weiter={weiterSpiel}
+            onHome={onBackToHome}
           />
         </Suspense>
       )}
@@ -355,7 +397,7 @@ export default function AppGameScreens({
             onBack={onSwBack}
             onFinish={handleSwWZFinish}
             savedResult={swWzViewOnly ? swWzPlayed : null}
-            weiter={weiterWz}
+            weiter={weiterSpiel}
             onHome={onBackToHome}
           />
         </Suspense>
@@ -370,6 +412,8 @@ export default function AppGameScreens({
             onFinish={handleSwZeitenwendeFinish}
             savedResult={swZwViewOnly ? swZwPlayed : null}
             initialProgress={null}
+            weiter={weiterSpiel}
+            onHome={onBackToHome}
           />
         </Suspense>
       )}
@@ -384,6 +428,8 @@ export default function AppGameScreens({
             onFinish={handleSwLFFinish}
             savedResult={swLfViewOnly ? swLfPlayed : null}
             initialProgress={null}
+            weiter={weiterSpiel}
+            onHome={onBackToHome}
           />
         </Suspense>
       )}
