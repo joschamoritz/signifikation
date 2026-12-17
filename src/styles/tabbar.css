@@ -280,6 +280,10 @@
   padding-bottom: calc(var(--tabbar-reserve) + 16px);
 }
 
+/* Unterseite offen (useUnterseite.js): Die Leiste ist weg, alle daran gekoppelten
+   Abstände schrumpfen auf den Sicherheitsrand des Geräts. */
+.app--unterseite { --tabbar-reserve: env(safe-area-inset-bottom, 0px); }
+
 /* Desktop: Kolophon-Footer braucht Abstand zur Tab Bar */
 .app--has-tabbar .test-colophon {
   padding-bottom: calc(var(--tabbar-reserve) + 24px);
@@ -295,6 +299,8 @@
     bottom: var(--tabbar-reserve);
     height: auto;
   }
+  /* Unterseiten reichen bis zum Rand, ihr Fuß bringt den Sicherheitsrand selbst mit. */
+  .app--unterseite.app--home .test-page { bottom: 0; }
   .app--has-tabbar .snap-footer {
     display: none;
   }

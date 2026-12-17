@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useUnterseiteOffen } from './useUnterseite'
 
 // Deep-Link von der Lehrer-Landingpage (/lehrer): /?tab=klassenraum öffnet
 // direkt den Klassenraum-Tab (für nicht eingeloggte Lehrkräfte → Schüler-/
@@ -23,6 +24,7 @@ function initialTab() {
 
 export function useAppNavigation({ activePhase, backToHome, startVT }) {
   const [activeTab, setActiveTab] = useState(initialTab)
+  const unterseite = useUnterseiteOffen()
 
   // Konto-Tab: einmal gemounted, immer gemounted (lazy-once wie Classroom).
   const kontoMountedRef = useRef(false)
@@ -62,6 +64,7 @@ export function useAppNavigation({ activePhase, backToHome, startVT }) {
     setActiveTab,
     kontoMounted,
     handleTabChange,
-    showTabBar: activePhase === 'home' || activeTab !== 'spielmodi',
+    unterseite,
+    showTabBar: !unterseite && (activePhase === 'home' || activeTab !== 'spielmodi'),
   }
 }

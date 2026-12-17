@@ -16,6 +16,8 @@ const fuss = (page, name) => page.locator('.lek-fuss').getByRole('button', { nam
 
 async function oeffne(page, niveau, id = ID) {
   await page.addInitScript((n) => { localStorage.setItem('kurs:niveau', n) }, niveau)
+  // Frisch laden: Aus einer offenen Station heraus gäbe es keine Tab-Leiste zum Antippen.
+  if (page.url() !== 'about:blank') await page.goto('about:blank')
   await page.goto(`/#kurs/${id}`)
   await page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('button', { name: /Kurs/ }).click()
   await expect(page.locator('.lek-koerper')).toBeVisible()
@@ -79,13 +81,13 @@ async function beantworte(page, x) {
   }
 }
 
-/** Die schwebende Reiterleiste darf den Fuß mit „Weiter“ nicht verdecken. */
+/** In der Station gibt es keine Tab-Leiste; der Fuß mit „Weiter“ schließt den Bildschirm ab. */
 async function fussIstFrei(page) {
   const fussBox = await page.locator('.lek-fuss').boundingBox()
   const cta = await page.locator('.lek-fuss .lek-cta').boundingBox()
   expect(cta.x + cta.width).toBeLessThanOrEqual(fussBox.x + fussBox.width + 0.5)
-  const leiste = await page.getByRole('navigation', { name: 'Hauptnavigation' }).boundingBox()
-  expect(fussBox.y + fussBox.height).toBeLessThanOrEqual(leiste.y)
+  await expect(page.getByRole('navigation', { name: 'Hauptnavigation' })).toHaveCount(0)
+  expect(Math.abs(fussBox.y + fussBox.height - page.viewportSize().height)).toBeLessThanOrEqual(1)
 }
 
 async function passtInDieBreite(page) {

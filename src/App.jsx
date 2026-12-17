@@ -7,7 +7,7 @@ import TabTransition from './components/TabTransition'
 import { useAppModel } from './hooks/useAppModel'
 import { useTheme, ThemeContext } from './hooks/useTheme'
 import { useLocationPath, matchClassroomRoute } from './components/classroom/routing'
-import { isCourseStationOpen, closeCourseStation } from './components/course/courseRouting'
+import { schliesseUnterseite } from './hooks/useUnterseite'
 import { setBackHandler } from './utils/androidBackButton'
 
 // Classroom zieht socket.io-client (~32 KB) und Mollie-Flows mit; nur laden,
@@ -46,6 +46,7 @@ function MainAppShell() {
     kontoMounted,
     handleTabChange,
     showTabBar,
+    unterseite,
     phase,
     backToHome,
     tabScreens,
@@ -54,11 +55,11 @@ function MainAppShell() {
     classroomTeacher,
   } = useAppModel()
 
-  // Android-Zurück-Taste: Spiel verlassen → Kursstation schließen → Tab
+  // Android-Zurück-Taste: Spiel verlassen → Unterseite schließen → Tab
   // „Spielmodi“. Was danach kommt, regelt utils/androidBackButton.js.
   useEffect(() => setBackHandler(() => {
     if (activeTab === 'spielmodi' && phase !== 'home') { backToHome(); return true }
-    if (activeTab === 'kurs' && isCourseStationOpen()) { closeCourseStation(); return true }
+    if (schliesseUnterseite()) return true
     if (activeTab !== 'spielmodi') { handleTabChange('spielmodi'); return true }
     return false
   }), [activeTab, phase, backToHome, handleTabChange])
@@ -80,7 +81,7 @@ function MainAppShell() {
 
   return (
     <>
-      <AppShell phase={phase} showTabBar={showTabBar} activeTab={activeTab} appRef={appRef}>
+      <AppShell phase={phase} showTabBar={showTabBar} unterseite={unterseite} activeTab={activeTab} appRef={appRef}>
         {/* Eigene Grenzen fuer Spiele und Tabs: ohne sie riss eine Exception in
             Quiz/Home/Archiv/Kurs die GESAMTE App auf die globale Fehler-UI, und
             der Nutzer kam nicht einmal mehr zur TabBar zurueck. */}

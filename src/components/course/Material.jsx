@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { API } from '../../config'
 import { apiGet } from '../../api/client'
+import { useUnterseite } from '../../hooks/useUnterseite'
 import { downloadAuthenticatedPdf } from '../../utils/downloadPdf'
 import NiveauSwitcher from './NiveauSwitcher'
 import { NIVEAU_LABELS } from './useGlobalNiveau'
@@ -21,6 +22,7 @@ const THEMEN = [
 ]
 
 export default function Material({ niveau, onNiveau, gesamtausgabe, onBack, onNavigateToKonto }) {
+  useUnterseite(onBack)
   const [auf, setAuf] = useState(null)
   const titel = useRef(null)
   useEffect(() => { titel.current?.focus({ preventScroll: true }) }, [])

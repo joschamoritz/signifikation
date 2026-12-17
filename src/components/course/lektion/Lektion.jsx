@@ -7,6 +7,7 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { API } from '../../../config'
 import { ApiError, apiGet } from '../../../api/client'
+import { useUnterseite } from '../../../hooks/useUnterseite'
 import { apiFetch } from '../../../utils/apiFetch'
 import { NIVEAU_LABELS } from '../useGlobalNiveau'
 import Aufgabe from './Aufgabe'
@@ -25,6 +26,7 @@ function gemerkteHilfe() {
 }
 
 export default function Lektion({ stationId, glyph, niveau, stufe = lektionsStufe(niveau), onBack, loginHinweis }) {
+  useUnterseite(onBack)
   const [zustand, setZustand] = useState('laedt') // laedt | bereit | anmelden | fehler
   const [versuch, setVersuch] = useState(0)
   const [inhalt, setInhalt] = useState(null)

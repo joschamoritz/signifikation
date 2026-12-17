@@ -29,7 +29,7 @@ const datumLang = (iso) => {
 /** Erstes Wort der Wortart („Substantiv, feminin“ → Substantiv). */
 const basisWortart = (wortart) => String(wortart || '').split(/[,\s/]/)[0]
 
-function Eintrag({ slug, data, onOpen, onPlayToday, scrollRef }) {
+function Eintrag({ slug, data, onPlayToday, scrollRef }) {
   const breit = useBreit()
   const detail = data.detail || {}
   const profil = detail.profil?.relationen?.length ? detail.profil : null
@@ -82,7 +82,6 @@ function Eintrag({ slug, data, onOpen, onPlayToday, scrollRef }) {
   }
 
   const letztesDatum = data.dates?.length ? datumLang(data.dates[data.dates.length - 1]) : ''
-  const nachbarn = data.nachbarn || {}
 
   return (
     <article className="ae">
@@ -145,12 +144,6 @@ function Eintrag({ slug, data, onOpen, onPlayToday, scrollRef }) {
       )}
 
       <footer className="ae-fuss">
-        {nachbarn.vor && nachbarn.nach ? (
-          <nav className="ae-blaettern" aria-label="Im Archiv blättern">
-            <button type="button" onClick={() => onOpen(nachbarn.vor.slug)}>‹ {nachbarn.vor.lemma}</button>
-            <button type="button" onClick={() => onOpen(nachbarn.nach.slug)}>{nachbarn.nach.lemma} ›</button>
-          </nav>
-        ) : null}
         <p className="av-play">
           <button type="button" className="av-play-link" onClick={() => onPlayToday?.()}>Heutiges Wort spielen →</button>
         </p>
@@ -162,10 +155,12 @@ function Eintrag({ slug, data, onOpen, onPlayToday, scrollRef }) {
 /**
  * Eintragsansicht des Archivs: Kopf mit Zurück-Pfeil, darunter der Eintrag in
  * vier Reitern. Schmal bleibt die Kopfleiste stehen und nur der Eintrag scrollt
- * (siehe archiv.css), ab 768 px scrollt die ganze Seite.
+ * (siehe archiv.css), ab 768 px scrollt die ganze Seite. Zum vorigen und nächsten
+ * Wort geht es am unteren Bildschirmrand.
  */
 export default function WortEintrag({ slug, data, loading, error, onRetry, onBack, onOpen, onPlayToday }) {
   const scrollRef = useRef(null)
+  const { vor, nach } = data?.nachbarn || {}
   return (
     <>
       <div className="av-detail-kopf">
@@ -183,9 +178,20 @@ export default function WortEintrag({ slug, data, loading, error, onRetry, onBac
             <button type="button" className="av-more" onClick={onRetry}>Erneut versuchen</button>
           </div>
         ) : (
-          <Eintrag key={slug} slug={slug} data={data} onOpen={onOpen} onPlayToday={onPlayToday} scrollRef={scrollRef} />
+          <Eintrag key={slug} slug={slug} data={data} onPlayToday={onPlayToday} scrollRef={scrollRef} />
         )}
       </div>
+      {/* Beim Laden bleibt die Leiste leer stehen, damit nichts springt. */}
+      {loading || (vor && nach) ? (
+        <nav className="ae ae-blaettern" aria-label="Im Archiv blättern">
+          {vor && nach ? (
+            <>
+              <button type="button" onClick={() => onOpen(vor.slug)}>‹ {vor.lemma}</button>
+              <button type="button" onClick={() => onOpen(nach.slug)}>{nach.lemma} ›</button>
+            </>
+          ) : null}
+        </nav>
+      ) : null}
     </>
   )
 }

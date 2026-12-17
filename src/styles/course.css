@@ -1622,7 +1622,7 @@
 .course-note-levels { margin-bottom: 0.9em; font-family: var(--font-serif); font-size: 0.875rem; line-height: 1.7; }
 
 /* ── Arbeitsblätter (Material.jsx) ─────────────────────────── */
-.kurs-material { padding: 14px 0 28px; font-family: var(--font-serif); font-size: 1.02rem; line-height: 1.55; color: var(--text); }
+.kurs-material { padding: 14px 0 28px; font-family: var(--font-serif); font-size: 0.93rem; line-height: 1.55; color: var(--text); }
 .kurs-material > p { text-wrap: pretty; margin-bottom: 14px; }
 .kurs-material-themen { list-style: none; margin-top: 18px; border-top: 3px double var(--border); border-bottom: 3px double var(--border); }
 .kurs-material-themen > li { padding: 12px 0; }
@@ -1647,5 +1647,6 @@
 .kurs-material-themen > li > p { font-size: 0.95rem; color: var(--muted); }
 .kurs-material-themen .course-panel { padding-top: 12px; }
 @media (max-width: 699px) {
-  .kurs-material { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; }
+  .app--unterseite .course-detail { padding-bottom: 0; }
+  .kurs-material { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; padding-bottom: calc(28px + var(--tabbar-reserve)); }
 }

@@ -283,14 +283,24 @@ button.ae-zeit-zeile { min-height: 44px; border-bottom: 0.5px solid var(--border
 
 /* ── Fuß: Blättern und Rückweg ins Spiel ── */
 .ae-fuss { margin-top: 28px; }
-.ae-blaettern { display: flex; justify-content: space-between; gap: 16px; border-top: 0.9px solid var(--border); }
-.ae-blaettern button.ae-blaettern-knopf, .ae-blaettern button { min-height: 44px; font-family: var(--font-serif); font-size: 1.02rem; color: var(--primary); overflow-wrap: anywhere; }
+.ae-blaettern {
+  position: sticky; bottom: 0; z-index: 3;
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  min-height: calc(58px + var(--tabbar-reserve)); padding-bottom: var(--tabbar-reserve);
+  background: var(--bg); border-top: 1px solid var(--border);
+}
+.ae-blaettern button { min-height: 48px; font-family: var(--font-serif); font-size: 1.02rem; color: var(--primary); overflow-wrap: anywhere; }
 .ae-blaettern button:last-child { text-align: right; }
 @media (hover: hover) {
   .ae-blaettern button:hover { text-decoration: underline; text-underline-offset: 3px; }
   .ae-kol:hover .ae-kol-wort, .ae-rel:hover .ae-rel-name, .ae-zeit-zeile:hover .ae-zeit-wort,
   .ae-chip:hover, .ae-reiter-knopf:hover { color: var(--primary); }
   .ae-kw:hover .ae-kw-l, .ae-kw:hover .ae-kw-r { color: var(--text); }
+}
+
+/* Ab 768px scrollt die ganze Seite. Auch beim Laden und bei kurzen Einträgen steht das Blättern unten. */
+@media (min-width: 768px) {
+  .av-scroll--detail { min-height: calc(100dvh - 120px); }
 }
 
 /* ── Breit (≥ 1000px): Liste und Auswahl nebeneinander ── */
@@ -354,7 +364,8 @@ button.ae-zeit-zeile { min-height: 44px; border-bottom: 0.5px solid var(--border
      Buchstabenregister, deshalb symmetrische Ränder (die 38px weiter unten
      gelten nur der Liste). */
   .archiv-page .av-detail-kopf { flex-shrink: 0; padding-inline: 20px; }
-  .archiv-page .av-scroll.av-scroll--detail { padding: 0 20px calc(24px + var(--tabbar-reserve)); }
+  .archiv-page .av-scroll.av-scroll--detail { padding: 0 20px 24px; }
+  .ae-blaettern { position: static; flex-shrink: 0; padding-inline: 20px; }
   .ae-reiter, .ae-chips { margin-inline: -20px; padding-inline: 20px; }
 
   /* Suchfeld bleibt oben stehen, nur die Liste scrollt. Horizontaler Abstand

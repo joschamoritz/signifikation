@@ -6,7 +6,8 @@
 //
 //   1. offener Dialog → per Escape schließen (Sheet, Kiosk-Modal, QR-Scanner)
 //   2. Hauptansicht (setBackHandler aus App.jsx): Spiel verlassen,
-//      Kursstation schließen, zurück auf den Tab „Spielmodi“
+//      Unterseite schließen (Kursstation, Wortseite im Archiv), zurück auf
+//      den Tab „Spielmodi“
 //   3. Klassenraum-Beitritt (/c) → zurück in die App
 //   4. sonst App minimieren – NICHT beenden, damit ein laufendes Kiosk-Quiz
 //      oder ein halbes Spiel beim Zurückholen noch da ist

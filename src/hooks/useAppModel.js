@@ -237,6 +237,7 @@ export function useAppModel() {
     kontoMounted: navigation.kontoMounted,
     handleTabChange: navigation.handleTabChange,
     showTabBar: navigation.showTabBar,
+    unterseite: navigation.unterseite,
     classroomTeacher,
     phase,
     backToHome,

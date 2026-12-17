@@ -3,6 +3,7 @@ import TabHeader from './TabHeader'
 import Colophon from './Colophon'
 import ArchivLetterRail from './archiv/ArchivLetterRail'
 import WortEintrag from './archiv/WortEintrag'
+import { useUnterseite } from '../hooks/useUnterseite'
 import { apiGet } from '../api/client'
 import { API } from '../config'
 import '../styles/archiv.css'
@@ -55,6 +56,8 @@ function ArchivTab({ onPlayToday }) {
     setDetail(null)
     setDetailError(false)
   }, [])
+
+  useUnterseite(closeWort, selected !== null)
 
   // Alphabetisch gruppiert (nach erstem Buchstaben), lokal gefiltert.
   const groups = useMemo(() => {
