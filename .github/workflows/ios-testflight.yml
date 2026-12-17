@@ -174,17 +174,9 @@ jobs:
             -exportPath $RUNNER_TEMP/export
 
       - name: Upload to TestFlight
-        # Weg 1 (Standard): App-Store-Connect-API-Key (Team-Schluessel, Rolle
+        # Upload nur per App-Store-Connect-API-Key (Team-Schluessel, Rolle
         # Developer) – kein persoenliches Apple-ID-Passwort noetig.
-        # Weg 2 (Uebergang): Apple-ID + App-spezifisches Passwort, nur wenn
-        # KEINES der drei ASC_API_*-Secrets gesetzt ist. Nach dem ersten
-        # erfolgreichen Upload ueber Weg 1 entfernen, dazu die Secrets
-        # APPLE_ID/APPLE_APP_SPECIFIC_PASSWORD loeschen und das Passwort bei
-        # Apple widerrufen.
         env:
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
           ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
           ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
@@ -196,46 +188,31 @@ jobs:
           fi
           echo "IPA found: $IPA_PATH"
 
-          ASC_GESETZT=0
-          for v in "$ASC_API_KEY_ID" "$ASC_API_ISSUER_ID" "$ASC_API_KEY_P8"; do
-            if [ -n "$v" ]; then ASC_GESETZT=$((ASC_GESETZT + 1)); fi
-          done
-
-          if [ "$ASC_GESETZT" = "3" ]; then
-            echo "Upload mit App-Store-Connect-API-Key"
-            # Haeufigster Einrichtungsfehler: nur die Base64-Zeilen ohne
-            # BEGIN/END eingefuegt – dann scheitert altool mit einer unklaren Meldung.
-            if ! printf '%s' "$ASC_API_KEY_P8" | grep -q 'BEGIN PRIVATE KEY'; then
-              echo "::error::ASC_API_KEY_P8 muss der komplette Inhalt der .p8-Datei sein (mit -----BEGIN/END PRIVATE KEY-----)."
+          for name in ASC_API_KEY_ID ASC_API_ISSUER_ID ASC_API_KEY_P8; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Secret $name fehlt."
               exit 1
             fi
-            # altool sucht den Schluessel unter ~/.appstoreconnect/private_keys
-            KEY_DIR=~/.appstoreconnect/private_keys
-            mkdir -p "$KEY_DIR"
-            # umask im Subshell: die Datei entsteht gleich mit 600, nicht erst 644
-            ( umask 077; printf '%s\n' "$ASC_API_KEY_P8" > "$KEY_DIR/AuthKey_${ASC_API_KEY_ID}.p8" )
-            xcrun altool --upload-app \
-              --type ios \
-              --file "$IPA_PATH" \
-              --apiKey "$ASC_API_KEY_ID" \
-              --apiIssuer "$ASC_API_ISSUER_ID" \
-              --output-format json
-          elif [ "$ASC_GESETZT" = "0" ]; then
-            echo "::warning::Upload mit Apple-ID – ASC_API_*-Secrets fehlen. Uebergangsweg, bitte auf API-Key umstellen."
-            # @env: liest das Passwort aus der Umgebung, statt es auf die
-            # Kommandozeile zu legen (dort waere es in `ps` sichtbar)
-            xcrun altool --upload-app \
-              --type ios \
-              --file "$IPA_PATH" \
-              --username "$APPLE_ID" \
-              --password "@env:APPLE_APP_SPECIFIC_PASSWORD" \
-              --team-id "$APPLE_TEAM_ID" \
-              --output-format json
-          else
-            # Nicht still auf die Apple-ID zurueckfallen, wenn der Key halb eingerichtet ist
-            echo "::error::Nur $ASC_GESETZT von 3 ASC_API_*-Secrets gesetzt (ASC_API_KEY_ID, ASC_API_ISSUER_ID, ASC_API_KEY_P8)."
+          done
+
+          echo "Upload mit App-Store-Connect-API-Key"
+          # Haeufigster Einrichtungsfehler: nur die Base64-Zeilen ohne
+          # BEGIN/END eingefuegt – dann scheitert altool mit einer unklaren Meldung.
+          if ! printf '%s' "$ASC_API_KEY_P8" | grep -q 'BEGIN PRIVATE KEY'; then
+            echo "::error::ASC_API_KEY_P8 muss der komplette Inhalt der .p8-Datei sein (mit -----BEGIN/END PRIVATE KEY-----)."
             exit 1
           fi
+          # altool sucht den Schluessel unter ~/.appstoreconnect/private_keys
+          KEY_DIR=~/.appstoreconnect/private_keys
+          mkdir -p "$KEY_DIR"
+          # umask im Subshell: die Datei entsteht gleich mit 600, nicht erst 644
+          ( umask 077; printf '%s\n' "$ASC_API_KEY_P8" > "$KEY_DIR/AuthKey_${ASC_API_KEY_ID}.p8" )
+          xcrun altool --upload-app \
+            --type ios \
+            --file "$IPA_PATH" \
+            --apiKey "$ASC_API_KEY_ID" \
+            --apiIssuer "$ASC_API_ISSUER_ID" \
+            --output-format json
 
       - name: Clean up keychain
         if: always()
