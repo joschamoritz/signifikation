@@ -378,7 +378,9 @@ button.ae-zeit-zeile { min-height: 44px; border-bottom: 0.5px solid var(--border
   /* Eintragsansicht: Kopfleiste steht fest, der Eintrag scrollt darunter. Kein
      Buchstabenregister, deshalb symmetrische Ränder (die 38px weiter unten
      gelten nur der Liste). */
-  .archiv-page .av-detail-kopf { flex-shrink: 0; padding-inline: 20px; }
+  /* Die Seite beginnt hier schon unter dem oberen Sicherheitsrand (tabbar.css),
+     --overlay-top-inset zählte ihn ein zweites Mal. 10px wie die Kopfzeile im Kurs. */
+  .archiv-page .av-detail-kopf { flex-shrink: 0; padding: 10px 20px 0; }
   .archiv-page .av-scroll.av-scroll--detail { padding: 0 20px 24px; }
   .ae-blaettern { position: static; flex-shrink: 0; padding-inline: 20px; }
   .ae-reiter, .ae-chips { margin-inline: -20px; padding-inline: 20px; }

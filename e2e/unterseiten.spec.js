@@ -21,6 +21,26 @@ const tabs = (page) => page.getByRole('navigation', { name: 'Hauptnavigation' })
 // Home-Indikator des iPhones: 34 px unter den Knöpfen bleiben frei.
 const mitRand = (page) => page.locator('#main-content').evaluate((e) => e.style.setProperty('--tabbar-reserve', '34px'))
 
+// iPhone mit Dynamic Island: 62 px oben, 34 px unten. Chromium kennt keine
+// Sicherheitsränder, deshalb setzt der Test sie in die ausgelieferten Stylesheets ein.
+const RAND = { top: 62, bottom: 34 }
+const mitGeraeterand = (page) => page.route('**/*.css', async (route) => {
+  const antwort = await route.fetch()
+  const css = (await antwort.text()).replace(
+    /env\(\s*safe-area-inset-(top|bottom|left|right)\s*(,[^()]*)?\)/g,
+    (_, seite) => `${RAND[seite] ?? 0}px`,
+  )
+  return route.fulfill({ response: antwort, body: css })
+})
+
+async function archivDaten(page) {
+  await page.route('**/api/v1/woerter', (r) => r.fulfill({ json: { woerter: WOERTER.map((_, i) => ({ ...kurz(i), definition: 'Probe' })) } }))
+  await page.route('**/api/v1/woerter/*', (r) => {
+    const slug = decodeURIComponent(r.request().url().split('/').pop())
+    return r.fulfill({ json: eintrag(WOERTER.findIndex((w) => w.toLowerCase() === slug)) })
+  })
+}
+
 /** Abstand der Unterkante zum Bildschirmrand. */
 async function bisUnten(page, ort) {
   const box = await ort.boundingBox()
@@ -29,11 +49,7 @@ async function bisUnten(page, ort) {
 
 for (const [breite, hoehe] of [[320, 640], [390, 800], [820, 1180], [1280, 800]]) {
   test(`Archiv bei ${breite} px: Wortseite ohne Tab-Leiste, Blättern am unteren Rand`, async ({ page }) => {
-    await page.route('**/api/v1/woerter', (r) => r.fulfill({ json: { woerter: WOERTER.map((_, i) => ({ ...kurz(i), definition: 'Probe' })) } }))
-    await page.route('**/api/v1/woerter/*', (r) => {
-      const slug = decodeURIComponent(r.request().url().split('/').pop())
-      return r.fulfill({ json: eintrag(WOERTER.findIndex((w) => w.toLowerCase() === slug)) })
-    })
+    await archivDaten(page)
     await page.setViewportSize({ width: breite, height: hoehe })
     await page.goto('/')
     await tabs(page).getByRole('button', { name: /Archiv/ }).click()
@@ -82,4 +98,45 @@ test('Kurs: Übersicht mit Tab-Leiste, Station und Arbeitsblätter ohne, Sicherh
   await expect(tabs(page)).toHaveCount(0)
   await page.getByRole('button', { name: 'Zurück zum Lernpfad' }).click()
   await expect(tabs(page)).toBeVisible()
+})
+
+// Mit dem oberen Sicherheitsrand beginnt die Seite tiefer. Sie darf dadurch weder
+// unten aus dem Bild ragen (Fuß abgeschnitten) noch den Rand im Kopf doppelt zählen.
+test.describe('mit den Sicherheitsrändern des iPhones', () => {
+  // Der Service Worker würde die Stylesheets an der Umleitung vorbei ausliefern.
+  test.use({ serviceWorkers: 'block' })
+
+  const kopfUnterDemRand = async (knopf) => {
+    const oben = (await knopf.boundingBox()).y
+    expect(oben).toBeGreaterThanOrEqual(RAND.top)
+    expect(oben).toBeLessThanOrEqual(RAND.top + 16)
+  }
+  const fussImBild = async (page, fuss, knopf) => {
+    await expect.poll(() => bisUnten(page, fuss)).toBe(0)
+    expect(await bisUnten(page, knopf)).toBeGreaterThanOrEqual(RAND.bottom)
+    expect(await bisUnten(page, knopf)).toBeLessThanOrEqual(RAND.bottom + 10)
+  }
+
+  test('Archiv und Kurs: Kopf direkt unter dem oberen Rand, Fuß ganz im Bild', async ({ page }) => {
+    await mitGeraeterand(page)
+    await archivDaten(page)
+    await page.setViewportSize({ width: 402, height: 874 })
+    await page.addInitScript(() => { localStorage.setItem('kurs:niveau', 'SekI') })
+    await page.goto('/')
+
+    await tabs(page).getByRole('button', { name: /Archiv/ }).click()
+    await page.getByRole('button', { name: /Abend/ }).click()
+    await expect(page.getByRole('heading', { name: 'Abend' })).toBeVisible()
+    const blaettern = page.getByRole('navigation', { name: 'Im Archiv blättern' })
+    await kopfUnterDemRand(page.getByRole('button', { name: 'Zurück zum Archiv' }))
+    await fussImBild(page, blaettern, blaettern.getByRole('button').first())
+    await page.getByRole('button', { name: 'Zurück zum Archiv' }).click()
+
+    await tabs(page).getByRole('button', { name: /Kurs/ }).click()
+    await page.locator('.test-entry').first().locator('.test-cta').click()
+    const fuss = page.locator('.lek-fuss')
+    await expect(fuss).toBeVisible()
+    await kopfUnterDemRand(page.getByRole('button', { name: 'Zurück zum Lernpfad' }))
+    await fussImBild(page, fuss, fuss.locator('.lek-cta'))
+  })
 })

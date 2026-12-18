@@ -299,8 +299,11 @@
     bottom: var(--tabbar-reserve);
     height: auto;
   }
-  /* Unterseiten reichen bis zum Rand, ihr Fuß bringt den Sicherheitsrand selbst mit. */
-  .app--unterseite.app--home .test-page { bottom: 0; }
+  /* Unterseiten reichen bis zum Rand, ihr Fuß bringt den Sicherheitsrand selbst mit.
+     min-height: .test-page verlangt sonst 100dvh. Weil die Seite erst unter dem
+     oberen Sicherheitsrand beginnt, ragte sie um dessen Höhe unter den Bildschirm
+     und der Fuß war abgeschnitten. */
+  .app--unterseite.app--home .test-page { bottom: 0; min-height: 0; }
   .app--has-tabbar .snap-footer {
     display: none;
   }
