@@ -143,7 +143,25 @@ body::after {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
 }
 
+/* Streifen unter Uhr und Dynamic Island: Die WebView reicht in der App bis an
+   den oberen Rand. Ohne Abdeckung scrollte Inhalt der Spielbildschirme unter
+   die Uhr. z-index 40: über Inhalt und klebenden Leisten (bis 10), unter
+   Sheets und Overlays (ab 50), die ihre eigene Fläche mitbringen. Im Web ist
+   der Rand 0 und der Streifen leer. */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: env(safe-area-inset-top, 0px);
+  z-index: 40;
+  pointer-events: none;
+  background: var(--bg);
+}
+
 @media print {
+  body::before,
   body::after { display: none; }
 }
 

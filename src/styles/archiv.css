@@ -361,6 +361,10 @@ button.ae-zeit-zeile { min-height: 44px; border-bottom: 0.5px solid var(--border
 @media (max-width: 767px) {
   /* Tabbar-Reserve wandert auf den Scroller (die Seite ist fix & overflow:hidden). */
   .archiv-page { padding-bottom: 0; }
+  /* In der Flex-Spalte schrumpft der zentrierte Wrapper (margin-inline: auto) auf
+     seinen Inhalt. Beim Laden ist das nur „Lädt …“: Die Kopfleiste wurde
+     schmaler als der Zurück-Pfeil braucht, und er lag auf dem Schildchen. */
+  .archiv-page .test-wrapper { width: 100%; }
 
   .archiv-page .av-scroll {
     flex: 1;

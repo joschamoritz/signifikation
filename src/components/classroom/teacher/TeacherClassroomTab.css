@@ -1759,6 +1759,13 @@
 .classroom-mode-badge--zeitenwende    { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
 .classroom-mode-badge--lueckenfueller { background: #f3f4f6; border-color: #d1d5db; color: #374151; }
 .classroom-mode-badge--wortzwilling   { background: #fdf8ee; border-color: #c9a84c; color: #a07830; }
+/* Dunkelmodus: Die Pastellflächen oben (DESIGN.md › Badge-Farben) standen als
+   helle Kästchen auf dem dunklen Grund. Hier dieselben Tokens wie die Schildchen
+   in den Spielen selbst (.quiz-game-badge, .zw-badge, .wz-badge). */
+[data-theme="dark"] .classroom-mode-badge--kollokationen,
+[data-theme="dark"] .classroom-mode-badge--zeitenwende    { background: var(--error-bg); border-color: var(--wrong-border); color: var(--primary-hi); }
+[data-theme="dark"] .classroom-mode-badge--lueckenfueller { background: var(--surface2); border-color: var(--border); color: var(--muted); }
+[data-theme="dark"] .classroom-mode-badge--wortzwilling   { background: var(--surface-warm); border-color: var(--accent); color: var(--accent); }
 
 /* Pro-Lemma Kopf: Label + Sortier-Umschalter. */
 .classroom-prolemma-head {

@@ -111,6 +111,10 @@
   border-bottom: 2px solid var(--border);
 }
 
+/* Vor der Abgabe schließt die Haarlinie des Fußes die Liste ab. Mit dem
+   eigenen unteren Rand lagen dort zwei Linien knapp übereinander. */
+.options-grid-wrap:has(~ .quiz-footer) .options-grid { border-bottom: none; }
+
 .option {
   background: transparent;
   border: none;
