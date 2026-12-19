@@ -79,17 +79,28 @@
 }
 
 /* Sticky bottom CTA */
+/* Fuß mit dem Hauptknopf. Reicht bis zum unteren Rand und hält den Platz der
+   Tab-Leiste (--tabbar-reserve: schwebende Kapsel, native Leiste oder nur der
+   Sicherheitsrand) frei. Vorher stand er fest 60px über dem Rand: Unter und
+   neben der Kapsel scrollte Inhalt durch, und auf dem iPhone (Leiste samt
+   Home-Indikator rund 98px) rutschte der Knopf teils unter die Leiste. */
 .classroom-sticky-cta {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
-  background: linear-gradient(to top, var(--classroom-bg) 70%, rgba(250, 249, 247, 0));
+  padding: 16px 20px calc(16px + var(--tabbar-reserve));
+  background: linear-gradient(to bottom, transparent, var(--classroom-bg) 24px);
   display: flex;
   justify-content: center;
   z-index: 10;
   pointer-events: none;
+}
+
+/* Platz, damit das Letzte einer Seite über den Fuß gescrollt werden kann
+   (Fuß = 87px + Tab-Leiste). Die Übersicht (.test-page) hat keinen Fuß. */
+.classroom-teacher:not(.test-page) {
+  padding-bottom: calc(104px + var(--tabbar-reserve));
 }
 
 .classroom-sticky-cta__inner {
@@ -98,13 +109,6 @@
   pointer-events: auto;
   border-top: 1px solid var(--border);
   padding-top: 6px;
-}
-
-/* Mit aktivem TabBar (60px) – CTA muss darueber sitzen */
-@media (min-width: 1px) {
-  .classroom-sticky-cta {
-    bottom: 60px;
-  }
 }
 
 /* Floating + Outline-Buttons im Wörterbuch-Stil */
@@ -264,6 +268,21 @@
   min-height: calc(44px + var(--subscreen-bar-pad, 16px));
   padding-top: var(--subscreen-bar-pad, 16px);
   margin-bottom: 14px;
+  background: var(--classroom-bg);
+}
+
+/* Die Leiste klebt an der Kante des Sicherheitsrands. Ohne diese Fläche
+   scrollte Inhalt durch den Streifen darüber (unter Uhr und Dynamic Island).
+   z-index -1 im Stapelkontext der Leiste: über ihrem Hintergrund, unter
+   Pfeil und Titel. Im Web ist der Rand 0, die Fläche deckt sich mit der Leiste. */
+.classroom-subscreen__bar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: calc(-1 * env(safe-area-inset-top, 0px));
   background: var(--classroom-bg);
 }
 
